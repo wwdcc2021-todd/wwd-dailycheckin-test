@@ -11,11 +11,11 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c16">
+<meta name="wwd-standalone" content="c17">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script src="config.js?v=c16"></script>
+<script src="config.js?v=c17"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -305,7 +305,7 @@
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <p class="resetrow"><button type="button" class="tiny" id="reset-btn" data-i18n="resetBtn">清除 indexDB</button> <button type="button" class="tiny" id="redo-btn" hidden data-i18n="redoBtn">重新做第一次設定</button></p>
 </main>
-<footer id="appVersion">版本 c16 · 2026-12-05</footer>
+<footer id="appVersion">版本 c17 · 2026-12-05</footer>
 <div class="scan" id="scan-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="scan-title">
   <h2 id="scan-title" data-i18n="scanTitle">臉部掃描</h2>
   <div class="scan-stage" aria-hidden="true">
@@ -1211,7 +1211,7 @@
     if (o.hist != null) { var h = cleanHistory(o.hist); if (h) r.hist = h; }
     return r;
   }
-  /** c16：這個半個月的打卡紀錄（精簡格式）。{ok:true, from, to, days:[{d:'yyyy-MM-dd', i:'HH:mm', is:店, o:'HH:mm', os:店}]} 或 {ok:false}（讀不到）。只收格式正確的；沒有姓名、沒有工號。 */
+  /** c16／c17：這個半個月的打卡紀錄（精簡格式）。{ok:true, from, to, today?, days:[{d:'yyyy-MM-dd', i:'HH:mm', is:店, o:'HH:mm', os:店}]} 或 {ok:false}（讀不到）。today 是伺服器給的芝加哥營業日，用來把表格補滿 from 到今天；沒有 today 就只顯示有紀錄的日子。只收格式正確的；沒有姓名、沒有工號。 */
   var HIST_DATE_RE = /^\d{4}-\d{2}-\d{2}$/, HIST_TIME_RE = /^\d{1,2}:\d{2}$/;
   function cleanHistory(h) {
     if (!h || typeof h !== 'object') return null;
@@ -1225,13 +1225,15 @@
       if ((t1 && !HIST_TIME_RE.test(t1)) || (t2 && !HIST_TIME_RE.test(t2))) return null;
       days.push({ d: String(d.d), i: t1, is: String(d.is == null ? '' : d.is).slice(0, 40), o: t2, os: String(d.os == null ? '' : d.os).slice(0, 40) });
     }
-    return { ok: true, from: String(h.from), to: String(h.to), days: days };
+    var out = { ok: true, from: String(h.from), to: String(h.to), days: days };
+    if (HIST_DATE_RE.test(String(h.today))) out.today = String(h.today);
+    return out;
   }
   /** 伺服器 getMyPunchHistory 的回傳 → 精簡格式；不是 ok:true（沒有這個函式的舊後端、沒有權限、逾時）→ {ok:false}。 */
   function historyFromServer(res) {
     if (!res || res.ok !== true || !Array.isArray(res.days)) return { ok: false };
     var days = res.days.map(function (x) { x = x || {}; return { d: x.date, i: x['in'] ? x['in'].time : '', is: x['in'] ? x['in'].store : '', o: x.out ? x.out.time : '', os: x.out ? x.out.store : '' }; });
-    return cleanHistory({ ok: true, from: res.from, to: res.to, days: days }) || { ok: false };
+    return cleanHistory({ ok: true, from: res.from, to: res.to, today: res.today, days: days }) || { ok: false };
   }
   /** 子視窗：打卡成功當下就送出（不等「離開」）。 */
   function publishPunchResult(sp) {
@@ -1940,7 +1942,31 @@
     var w = wd[new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))).getUTCDay()] || '';
     return lang === 'zh' ? histMd(ymd) + ' ' + w : w + ' ' + histMd(ymd);
   }
-  /** c16：啟動頁成功畫面下方的「這半個月打卡紀錄」。全部用純文字（textContent）；沒有按鈕、沒有連結。 */
+  /** c17：從 h.from 走到 min(h.today, h.to)（含），每天一列；有紀錄的日子併進去，沒有的兩邊都是空（畫面顯示 待補）。沒有 today 就退回伺服器給的紀錄列。不會超過今天、也不會超過 h.to。由早到晚（跟 c16 一樣，1 日在上）。 */
+  function histNextDay(ymd) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
+    if (!m) return '';
+    var dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + 1)), z = function (n) { return (n < 10 ? '0' : '') + n; };
+    return dt.getUTCFullYear() + '-' + z(dt.getUTCMonth() + 1) + '-' + z(dt.getUTCDate());
+  }
+  function fillHistoryDays(h) {
+    if (!h || h.ok !== true || !Array.isArray(h.days)) return [];
+    var today = h.today && HIST_DATE_RE.test(String(h.today)) ? String(h.today) : '';
+    if (!today) return h.days.slice();
+    var end = today > String(h.to) ? String(h.to) : today, start = String(h.from), by = {}, i, d, cur, next, out = [];
+    for (i = 0; i < h.days.length; i++) { d = h.days[i]; if (d && d.d) by[d.d] = d; }
+    if (!HIST_DATE_RE.test(start) || end < start) return [];
+    cur = start;
+    while (cur && cur <= end) {
+      out.push(by[cur] || { d: cur, i: '', is: '', o: '', os: '' });
+      next = histNextDay(cur);
+      if (!next || next <= cur) break;
+      cur = next;
+      if (out.length >= 31) break;
+    }
+    return out;
+  }
+  /** c16／c17：啟動頁成功畫面下方的「這半個月打卡紀錄」。全部用純文字（textContent）；沒有按鈕、沒有連結。c17 起列出 from 到今天的每一天（空的顯示 待補）。 */
   function renderHistory(r) {
     var box = $('launch-hist'), body = $('hist-body'), title = $('hist-title');
     body.textContent = '';
@@ -1957,7 +1983,7 @@
     }
     if (!h.ok) { title.textContent = ''; msg(t('histUnavail')); return; }
     title.textContent = t('histTitle', { from: histMd(h.from), to: histMd(h.to) });
-    if (!h.days.length) { msg(t('histPending')); return; }
+    var days = fillHistoryDays(h);
     var tbl = document.createElement('table'), thead = document.createElement('thead'), hr = document.createElement('tr'), tb = document.createElement('tbody');
     tbl.className = 'hist-table';
     [['histDate', '34%'], ['histIn', '33%'], ['histOut', '33%']].forEach(function (c) { var th = document.createElement('th'); th.scope = 'col'; th.style.width = c[1]; th.textContent = t(c[0]); hr.appendChild(th); });
@@ -1968,7 +1994,7 @@
       else { td.textContent = fmtEndedTime(time, state.lang); if (store && r.store && store !== r.store) { var sp = document.createElement('span'); sp.className = 'st'; sp.textContent = store; td.appendChild(sp); } }
       tr.appendChild(td);
     };
-    h.days.forEach(function (d) {
+    days.forEach(function (d) {
       var tr = document.createElement('tr'), td = document.createElement('td');
       td.className = 'd'; td.textContent = histDay(d.d, state.lang); tr.appendChild(td);
       cell(tr, d.i, d.is); cell(tr, d.o, d.os); tb.appendChild(tr);
@@ -2653,7 +2679,7 @@
     onEnrollScan: onEnrollScan, onFaceBack: onFaceBack, localLoad: localLoad, enrollLoad: enrollLoad, enrollSave: enrollSave, FACEID_ENABLED: FACEID_ENABLED,
     scanHint: scanHint, averageDescriptor: averageDescriptor, scanFace: scanFace, onSaveInfo: onSaveInfo, onScanPunch: onScanPunch, onFaceIdPunch: onFaceIdPunch,
     defaultType: defaultType, faceIdCreate: faceIdCreate, faceIdGet: faceIdGet,
-    exitApp: exitApp, showEnded: showEnded, endedScreenText: endedScreenText, punchResultText: punchResultText, cleanHistory: cleanHistory, historyFromServer: historyFromServer, publishHistory: publishHistory, loadHistory: loadHistory, onExitClick: onExitClick, publishPunchResult: publishPunchResult, acceptPunchResult: acceptPunchResult, launcherSync: launcherSync, launcherStage: launcherStage, cleanPunchResult: cleanPunchResult, PUNCH_KEY: PUNCH_KEY, PUNCH_MSG: PUNCH_MSG, LAUNCHER_KEY: LAUNCHER_KEY, TAB_KEY: TAB_KEY, loadLauncherTabs: loadLauncherTabs, fmtEndedTime: fmtEndedTime, endedStoreLabel: endedStoreLabel, onLaunch: onLaunch, needLauncher: needLauncher, inStandalone: inStandalone, isChildWindow: isChildWindow, childUrl: childUrl, refreshToday: refreshToday, todayLoadKey: todayLoadKey, EXIT_FALLBACK_MS: EXIT_FALLBACK_MS,
+    exitApp: exitApp, showEnded: showEnded, endedScreenText: endedScreenText, punchResultText: punchResultText, cleanHistory: cleanHistory, historyFromServer: historyFromServer, fillHistoryDays: fillHistoryDays, histNextDay: histNextDay, publishHistory: publishHistory, loadHistory: loadHistory, onExitClick: onExitClick, publishPunchResult: publishPunchResult, acceptPunchResult: acceptPunchResult, launcherSync: launcherSync, launcherStage: launcherStage, cleanPunchResult: cleanPunchResult, PUNCH_KEY: PUNCH_KEY, PUNCH_MSG: PUNCH_MSG, LAUNCHER_KEY: LAUNCHER_KEY, TAB_KEY: TAB_KEY, loadLauncherTabs: loadLauncherTabs, fmtEndedTime: fmtEndedTime, endedStoreLabel: endedStoreLabel, onLaunch: onLaunch, needLauncher: needLauncher, inStandalone: inStandalone, isChildWindow: isChildWindow, childUrl: childUrl, refreshToday: refreshToday, todayLoadKey: todayLoadKey, EXIT_FALLBACK_MS: EXIT_FALLBACK_MS,
     detectEnv: detectEnv, probeFaceId: probeFaceId, SCAN: SCAN, cartoonTarget: cartoonTarget, cartoonState: cartoon, drawCartoon: drawCartoon, loadEngine: loadEngine, detectFrame: detectFrameWithFaceApi, grabFrame: grabFrame, rotateCanvas: rotateCanvas, scanOrient: scanOrient, withTimeout: withTimeout, HINT_KEYS: HINT_KEYS, stylizePixels: stylizePixels, liveCrop: liveCrop, rawToPreviewBox: rawToPreviewBox, liveState: live, scanGrabState: scanGrab, setFormGender: setFormGender, cartoonGender: cartoonGender };
 
   document.addEventListener('DOMContentLoaded', function () {
