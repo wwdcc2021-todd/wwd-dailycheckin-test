@@ -11,11 +11,11 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c19">
+<meta name="wwd-standalone" content="c20">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script src="config.js?v=c19"></script>
+<script src="config.js?v=c20"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -333,7 +333,7 @@
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <p class="resetrow"><button type="button" class="tiny" id="reset-btn" data-i18n="resetBtn">清除 indexDB</button> <button type="button" class="tiny" id="redo-btn" hidden data-i18n="redoBtn">重新做第一次設定</button></p>
 </main>
-<footer id="appVersion">版本 c19 · 2026-12-05</footer>
+<footer id="appVersion">版本 c20 · 2026-12-05</footer>
 <div class="hist-sheet" id="hist-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="hist-sheet-who">
   <div class="hist-sheet-backdrop" id="hist-sheet-backdrop"></div>
   <div class="hist-sheet-panel">
@@ -1684,23 +1684,60 @@
       'faces=' + (d.faces == null ? '' : d.faces), 'size=' + (d.size == null ? '' : d.size), 'warm=' + (state.warmMs == null ? '' : state.warmMs) + 'ms', 'timeouts=' + (d.slow || 0)].join(' ');
   }
   // ---------- c12：即時卡通風格預覽（只顯示；偵測與臉部特徵永遠用原始畫面，絕不使用這張畫布）----------
-  /** 預覽專用的畫布與狀態：live.tmp／live.tmp2 是縮小後的暫存，結束時全部清掉。這些畫布不會被傳給 face-api，也不會被輸出成圖片。 */
-  var live = { active: false, raf: 0, last: 0, tmp: null, tmp2: null, lum: null, frames: 0, fail: 0 };
-  /** 把「預覽用小畫面」（RGBA）原地改成卡通風格：顏色分成幾階（posterize、稍微提亮）＋沿著明暗邊緣描深色線。只看這一張小圖，不碰其他東西。 */
+  /** 預覽專用的畫布與狀態：live.blur／live.lum 是濾鏡暫存，結束時全部清掉。這些畫布與緩衝不會被傳給 face-api，也不會被輸出成圖片。 */
+  var live = { active: false, raf: 0, last: 0, tmp: null, tmp2: null, lum: null, blur: null, frames: 0, fail: 0 };
+  /** 分離式 3-tap box blur（先橫後直），用在 176×229 預覽上做一點膚質平滑。整數平均，結果可重現。 */
+  function previewBlur3(d, w, h, tmp) {
+    var x, y, o, p, q, r, up, dn;
+    for (y = 0; y < h; y++) {
+      for (x = 0; x < w; x++) {
+        o = (y * w + x) * 4;
+        p = x > 0 ? o - 4 : o;
+        q = o;
+        r = x < w - 1 ? o + 4 : o;
+        tmp[o] = (d[p] + d[q] + d[r]) / 3;
+        tmp[o + 1] = (d[p + 1] + d[q + 1] + d[r + 1]) / 3;
+        tmp[o + 2] = (d[p + 2] + d[q + 2] + d[r + 2]) / 3;
+        tmp[o + 3] = 255;
+      }
+    }
+    for (y = 0; y < h; y++) {
+      up = y > 0 ? y - 1 : y;
+      dn = y < h - 1 ? y + 1 : y;
+      for (x = 0; x < w; x++) {
+        o = (y * w + x) * 4;
+        p = (up * w + x) * 4;
+        q = o;
+        r = (dn * w + x) * 4;
+        d[o] = (tmp[p] + tmp[q] + tmp[r]) / 3;
+        d[o + 1] = (tmp[p + 1] + tmp[q + 1] + tmp[r + 1]) / 3;
+        d[o + 2] = (tmp[p + 2] + tmp[q + 2] + tmp[r + 2]) / 3;
+        d[o + 3] = 255;
+      }
+    }
+  }
+  /** 把「預覽用小畫面」（RGBA）原地改成卡通風格。c20：先 3-tap 平滑，再較多階、較柔的 posterize，加一點暖色提亮，邊緣較細較淡。
+   *  參數（c19 → c20）：階數 4 → 7；提亮 1.08+8（各通道相同）→ R 1.12+16 / G 1.09+12 / B 1.02+6；
+   *  邊緣門檻 (e-22)/38、最深 0.85 混向 30 → (e-40)/48、最深 0.42 混向 50；量化改為 22% 原值 + 78% 階值（仍明顯分階）。只看這一張小圖，不碰偵測。 */
   function stylizePixels(d, w, h) {
-    var n = w * h, i, x, y, lum = (live.lum && live.lum.length === n) ? live.lum : (live.lum = new Uint8Array(n)), L = 4, step = 255 / L;
+    var n = w * h, i, x, y;
+    var tmp = (live.blur && live.blur.length === n * 4) ? live.blur : (live.blur = new Uint8ClampedArray(n * 4));
+    previewBlur3(d, w, h, tmp);
+    var lum = (live.lum && live.lum.length === n) ? live.lum : (live.lum = new Uint8Array(n)), L = 7, step = 255 / L;
     for (i = 0; i < n; i++) lum[i] = (d[i * 4] * 77 + d[i * 4 + 1] * 150 + d[i * 4 + 2] * 29) >> 8;
     for (y = 0; y < h; y++) {
       for (x = 0; x < w; x++) {
         i = y * w + x;
         var e = 0;
         if (x > 0 && y > 0 && x < w - 1 && y < h - 1) { var gx = lum[i + 1] - lum[i - 1], gy = lum[i + w] - lum[i - w]; e = (gx < 0 ? -gx : gx) + (gy < 0 ? -gy : gy); }
-        var t = (e - 22) / 38; t = t < 0 ? 0 : (t > 1 ? 1 : t);
+        var t = (e - 40) / 48; t = t < 0 ? 0 : (t > 1 ? 1 : t);
         var o = i * 4;
+        var wr = [1.12, 1.09, 1.02], wb = [16, 12, 6];
         for (var c = 0; c < 3; c++) {
-          var v = d[o + c] * 1.08 + 8; v = v > 255 ? 255 : v;
-          v = Math.round(v / step) * step;
-          d[o + c] = v * (1 - 0.85 * t) + 30 * 0.85 * t;
+          var v = d[o + c] * wr[c] + wb[c]; v = v > 255 ? 255 : v;
+          var q = Math.round(v / step) * step;
+          v = v * 0.22 + q * 0.78;
+          d[o + c] = v * (1 - 0.42 * t) + 50 * 0.42 * t;
         }
         d[o + 3] = 255;
       }
@@ -1713,8 +1750,10 @@
     if (vw / vh > A) { sh = vh; sw = vh * A; } else { sw = vw; sh = vw / A; }
     return { sx: (vw - sw) / 2, sy: (vh - sh) / 2, sw: sw, sh: sh };
   }
-  /** 原始畫面（偵測用座標）的臉框 → 預覽畫布座標：先照 liveCrop 裁切，再左右鏡像（像自拍）。只給診斷框用；偵測本身完全不看預覽。rot=0 時成立。 */
-  function rawToPreviewBox(box, w, h, pw, ph) {
+  /** 原始畫面（偵測用座標）的臉框 → 預覽畫布座標：先照 liveCrop 裁切，再左右鏡像（像自拍）。只給診斷框用；偵測本身完全不看預覽。
+   *  c20：預覽永不旋轉。若偵測是在轉過的畫布上做的（deg 為 90／180／270），臉框屬於旋轉座標，畫在直立預覽上會錯位 → 回傳 null（不畫框）。 */
+  function rawToPreviewBox(box, w, h, pw, ph, deg) {
+    if (!box || deg) return null;
     var cr = liveCrop(w, h), k = pw / cr.sw, k2 = ph / cr.sh;
     return { x: pw - ((box.x - cr.sx) * k + box.width * k), y: (box.y - cr.sy) * k2, width: box.width * k, height: box.height * k2 };
   }
@@ -1722,18 +1761,11 @@
     var cv = $('scan-live'), W = SCAN.liveW, H = SCAN.liveH, vw = video.videoWidth, vh = video.videoHeight;
     if (!cv || !cv.getContext || !vw || !vh || video.readyState < 2) return false;
     var g = cv.getContext('2d'); if (!g) return false;
-    var src = video, sw = vw, sh = vh, deg = scanOrient.deg;
-    if (deg) {   // 偵測發現畫面是橫的／倒的 → 預覽也轉正（用自己的暫存畫布，不碰偵測用的畫布）
-      var sc = Math.min(1, SCAN.liveSrcMax / Math.max(vw, vh));
-      var t1 = live.tmp || (live.tmp = document.createElement('canvas')); t1.width = Math.round(vw * sc); t1.height = Math.round(vh * sc);
-      t1.getContext('2d').drawImage(video, 0, 0, t1.width, t1.height);
-      var t2 = live.tmp2 || (live.tmp2 = document.createElement('canvas'));
-      src = rotateCanvas(t1, deg, t2); sw = src.width; sh = src.height;
-    }
-    var cr = liveCrop(sw, sh);
+    // c20：預覽永遠畫原始鏡頭畫面、不旋轉（偵測仍可在自己的畫布上試 90／270／180 度）。左右鏡像不變。
+    var cr = liveCrop(vw, vh);
     if (cv.width !== W) cv.width = W; if (cv.height !== H) cv.height = H;
     g.setTransform(-1, 0, 0, 1, W, 0);   // 左右鏡像（自拍視角）
-    g.drawImage(src, cr.sx, cr.sy, cr.sw, cr.sh, 0, 0, W, H);
+    g.drawImage(video, cr.sx, cr.sy, cr.sw, cr.sh, 0, 0, W, H);
     g.setTransform(1, 0, 0, 1, 0, 0);
     var img = g.getImageData(0, 0, W, H);
     stylizePixels(img.data, W, H);
@@ -1766,7 +1798,7 @@
     var cv = $('scan-live');
     if (cv) { try { var g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); } catch (e) {} cv.width = 1; cv.height = 1; cv.hidden = true; }
     [live.tmp, live.tmp2, scanGrab.a, scanGrab.b].forEach(function (c) { if (c) { try { c.getContext('2d').clearRect(0, 0, c.width, c.height); } catch (e) {} c.width = 1; c.height = 1; } });
-    live.lum = null;
+    live.lum = null; live.blur = null;
   }
   // ---------- c12：抓畫面（先畫到畫布再辨識；方向由畫布決定）----------
   var scanGrab = { a: null, b: null }, scanOrient = { deg: 0, misses: 0 }, ROT_TRY = [0, 90, 270, 180];
@@ -3022,7 +3054,7 @@
     scanHint: scanHint, averageDescriptor: averageDescriptor, scanFace: scanFace, onSaveInfo: onSaveInfo, onScanPunch: onScanPunch, onFaceIdPunch: onFaceIdPunch,
     defaultType: defaultType, faceIdCreate: faceIdCreate, faceIdGet: faceIdGet,
     exitApp: exitApp, showEnded: showEnded, endedScreenText: endedScreenText, punchResultText: punchResultText, cleanHistory: cleanHistory, historyFromServer: historyFromServer, fillHistoryDays: fillHistoryDays, histNextDay: histNextDay, publishHistory: publishHistory, loadHistory: loadHistory, applyLoadedHistory: applyLoadedHistory, onExitClick: onExitClick, todayHistoryDay: todayHistoryDay, histHmToMin: histHmToMin, histLunchOverlapMin: histLunchOverlapMin, histNetMinutes: histNetMinutes, histHoursText: histHoursText, renderHistList: renderHistList, renderLaunchToday: renderLaunchToday, openHistSheet: openHistSheet, closeHistSheet: closeHistSheet, paintHistSheet: paintHistSheet, sessionWhoLabel: sessionWhoLabel, mountHistSheet: mountHistSheet, punchHistResult: punchHistResult, publishPunchResult: publishPunchResult, acceptPunchResult: acceptPunchResult, launcherSync: launcherSync, launcherStage: launcherStage, armLaunchExpiry: armLaunchExpiry, expireLaunchSession: expireLaunchSession, onLauncherHidden: onLauncherHidden, onLauncherVisible: onLauncherVisible, dropLauncherTab: dropLauncherTab, pageIsVisible: pageIsVisible, navigationType: navigationType, shouldKeepLauncherSession: shouldKeepLauncherSession, resetLauncherForNavigate: resetLauncherForNavigate, EXPIRED_KEY: EXPIRED_KEY, cleanPunchResult: cleanPunchResult, PUNCH_KEY: PUNCH_KEY, PUNCH_MSG: PUNCH_MSG, LAUNCHER_KEY: LAUNCHER_KEY, TAB_KEY: TAB_KEY, loadLauncherTabs: loadLauncherTabs, fmtEndedTime: fmtEndedTime, endedStoreLabel: endedStoreLabel, onLaunch: onLaunch, needLauncher: needLauncher, inStandalone: inStandalone, isChildWindow: isChildWindow, childUrl: childUrl, refreshToday: refreshToday, todayLoadKey: todayLoadKey, EXIT_FALLBACK_MS: EXIT_FALLBACK_MS,
-    detectEnv: detectEnv, probeFaceId: probeFaceId, SCAN: SCAN, cartoonTarget: cartoonTarget, cartoonState: cartoon, drawCartoon: drawCartoon, loadEngine: loadEngine, detectFrame: detectFrameWithFaceApi, grabFrame: grabFrame, rotateCanvas: rotateCanvas, scanOrient: scanOrient, withTimeout: withTimeout, HINT_KEYS: HINT_KEYS, stylizePixels: stylizePixels, liveCrop: liveCrop, rawToPreviewBox: rawToPreviewBox, liveState: live, scanGrabState: scanGrab, setFormGender: setFormGender, cartoonGender: cartoonGender };
+    detectEnv: detectEnv, probeFaceId: probeFaceId, SCAN: SCAN, cartoonTarget: cartoonTarget, cartoonState: cartoon, drawCartoon: drawCartoon, loadEngine: loadEngine, detectFrame: detectFrameWithFaceApi, grabFrame: grabFrame, rotateCanvas: rotateCanvas, scanOrient: scanOrient, withTimeout: withTimeout, HINT_KEYS: HINT_KEYS, stylizePixels: stylizePixels, liveFrame: liveFrame, liveCrop: liveCrop, rawToPreviewBox: rawToPreviewBox, liveState: live, scanGrabState: scanGrab, setFormGender: setFormGender, cartoonGender: cartoonGender };
 
   document.addEventListener('DOMContentLoaded', function () {
     bind();
