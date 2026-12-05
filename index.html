@@ -11,11 +11,11 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c11">
+<meta name="wwd-standalone" content="c12">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script src="config.js?v=c11"></script>
+<script src="config.js?v=c12"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -125,6 +125,7 @@
   .scan { --sw:min(300px, 80vw, calc(55vh * 0.7692)); }   /* c6：相框比 c5 大約 36%（300px 寬，手機小螢幕自動縮到放得下） */
   .scan-stage { position:relative; width:var(--sw); height:calc(var(--sw) * 1.3); }
   .scan-stage { border-radius:20px; background:rgba(255,255,255,.06); overflow:hidden; }
+  .scan-live { position:absolute; inset:0; width:100%; height:100%; }   /* c12：即時卡通風格預覽（只顯示、不偵測、不存） */
   .scan-cartoon { position:absolute; inset:0; width:100%; height:100%; }
   .scan-face { position:absolute; inset:0; width:100%; height:100%; }
   .scan-face ellipse { fill:none; stroke:rgba(255,255,255,.55); stroke-width:3; stroke-dasharray:6 6; }
@@ -139,7 +140,9 @@
   .scan-bar i { display:block; height:100%; width:0; background:#5be08a; transition:width .2s; }
   .scan .sub { color:#b8c7d6; text-align:center; max-width:300px; }
   .scan .btn.sec { max-width:300px; }
-  .scan-video { position:absolute; left:0; top:0; width:2px; height:2px; opacity:0; pointer-events:none; }
+  /* c12：從 2×2 像素改成 96×96（opacity .01，看不到、不能點）。Safari 對極小／完全透明的 video 可能不更新畫面；偵測也改成先把畫面畫到畫布再辨識。 */
+  .scan-video { position:absolute; left:0; top:0; width:96px; height:96px; object-fit:cover; opacity:.01; pointer-events:none; z-index:-1; }
+  .scan .scan-diag { margin:6px 0 0; max-width:320px; font-size:11px; color:#7f93a8; text-align:center; word-break:break-all; }
   footer { position:fixed; left:0; right:0; bottom:0; text-align:center; font-size:11px; font-weight:600; letter-spacing:.06em; color:#536579; background:rgba(246,247,249,.95); border-top:1px solid #e3e9ef; padding:5px 10px calc(5px + env(safe-area-inset-bottom,0px)); }
 </style>
 </head>
@@ -289,10 +292,11 @@
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <p class="resetrow"><button type="button" class="tiny" id="reset-btn" data-i18n="resetBtn">清除 indexDB</button> <button type="button" class="tiny" id="redo-btn" hidden data-i18n="redoBtn">重新做第一次設定</button></p>
 </main>
-<footer id="appVersion">版本 c11 · 2026-12-04</footer>
+<footer id="appVersion">版本 c12 · 2026-12-04</footer>
 <div class="scan" id="scan-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="scan-title">
   <h2 id="scan-title" data-i18n="scanTitle">臉部掃描</h2>
   <div class="scan-stage" aria-hidden="true">
+    <canvas class="scan-live" id="scan-live" width="176" height="229" hidden></canvas>
     <canvas class="scan-cartoon" id="scan-cartoon" width="900" height="1170"></canvas>
     <svg class="scan-face" viewBox="0 0 220 286">
       <ellipse cx="110" cy="143" rx="86" ry="116"/>
@@ -301,8 +305,9 @@
     <div class="scan-line"></div>
   </div>
   <p class="scan-hint" id="scan-hint" aria-live="assertive"></p>
+  <p class="scan-diag" id="scan-diag" hidden></p>
   <div class="scan-bar"><i id="scan-bar"></i></div>
-  <p class="sub" data-i18n="scanPrivacy">不顯示鏡頭畫面、不拍照、不存圖片；只在這支手機上計算。</p>
+  <p class="sub" data-i18n="scanPrivacy">畫面是簡化成卡通線條的樣子，只顯示在這支手機上；不拍照、不存圖片、不上傳。</p>
   <button type="button" class="btn sec" id="scan-cancel" data-i18n="testCancel">取消</button>
   <video id="scan-video" class="scan-video" playsinline muted autoplay aria-hidden="true"></video>
 </div>
@@ -405,7 +410,10 @@
    * 臉在原始畫面左邊 = 人偏到自己的右邊 → 提示「請靠左」。MIRROR 設 true 可反過來（iPhone 實測後再定）。
    */
   var SCAN = { minSize: 0.28, maxSize: 0.70, centerTolX: 0.13, centerTolY: 0.13, targetY: 0.45, maxMove: 0.05,
-    needSteady: 3, samples: 5, maxSpread: 0.35, intervalMs: 120, timeoutMs: 25000, MIRROR: false };
+    needSteady: 3, samples: 5, maxSpread: 0.35, intervalMs: 120, timeoutMs: 25000, MIRROR: false,
+    // c12：每次偵測最多等 detectTimeoutMs（超過算「太慢」，重試；連續 maxDetectTimeouts 次就結束）；整個偵測迴圈 timeoutMs 由獨立計時器強制；
+    // 模型載入最多等 engineWaitMs；抓畫面時長邊縮到 grabMaxSide；連續 rotateAfterMisses 次找不到臉 → 輪流試 90/270/180 度。
+    liveFps: 24, liveW: 176, liveH: 229, liveSrcMax: 320, detectTimeoutMs: 8000, maxDetectTimeouts: 2, engineWaitMs: 30000, engineLoadMaxMs: 45000, warmUpMaxMs: 15000, grabMaxSide: 640, rotateAfterMisses: 3 };
 
   var I18N = {
     zh: {
@@ -468,14 +476,14 @@
       fbTail: '可以先用自拍打卡：照片只在這支手機上比對，不會上傳。', selfieBtn: '改用自拍打卡',
       mScan: '自研掃描', mFaceId: 'iPhone Face ID', 
       faceidNotSupported: '這支手機或瀏覽器不支援 Face ID 驗證（需要 iPhone Safari 並開啟 Face ID）。',
-      scanTitle: '臉部掃描', scanPrivacy: '不顯示鏡頭畫面、不拍照、不存圖片；只在這支手機上計算。',
-      hintStart: '正在開啟鏡頭…', hintNone: '找不到臉，請把臉移到框內', hintMany: '畫面裡不只一個人', hintLeft: '請靠左', hintRight: '請靠右',
+      scanTitle: '臉部掃描', scanPrivacy: '畫面是簡化成卡通線條的樣子，只顯示在這支手機上；不拍照、不存圖片、不上傳。',
+      hintStart: '正在開啟鏡頭…', hintLoading: '正在載入臉部辨識（第一次要幾秒）…', hintDetecting: '正在找臉，請稍候…', hintSlow: '辨識有點慢，正在重試…', hintNone: '找不到臉，請把臉移到框內', hintMany: '畫面裡不只一個人', hintLeft: '請靠左', hintRight: '請靠右',
       hintUp: '請靠上', hintDown: '請靠下', hintCloser: '請靠近', hintFarther: '請退後一點', hintHold: '請保持不動', hintOk: '位置剛好，請保持不動…',
       notMe: '掃描不對，人不是本人', notMeSub: '沒有打卡（差異 {d}，需 ≤ {t}）。請本人再掃一次。',
       scanUnsupported: '這個瀏覽器不能直接開鏡頭掃描。請改用下面的自拍打卡。',
       scanBlocked: '無法開啟鏡頭：這個網頁放在 Google 的框架裡，框架可能不允許使用鏡頭，也可能剛剛按了「不允許」。請改用下面的自拍打卡。',
       scanDenied: '相機權限被拒絕。請到「設定 › Safari › 相機」允許，或改用下面的自拍打卡。',
-      scanNoCam: '找不到可用的前鏡頭。請改用下面的自拍打卡。', scanTimeout: '掃描逾時，沒有找到穩定的臉。請正對手機、光線充足再試。',
+      scanNoCam: '找不到可用的前鏡頭。請改用下面的自拍打卡。', scanSlow: '手機辨識太慢，沒有完成。請關掉其他程式後再按一次掃描。', scanTimeout: '掃描逾時，沒有找到穩定的臉。請正對手機、光線充足再試。',
       faceidBlocked: 'Face ID 無法使用：這個網頁放在 Google 的框架裡，框架不允許使用密碼金鑰（Face ID）。',
       faceidCancel: 'Face ID 沒有完成（取消、逾時，或這個網頁框架不允許使用 Face ID）。沒有打卡。',
       faceidSecurity: 'Face ID 被瀏覽器擋下（網址與登錄時不同或不安全）。',
@@ -543,14 +551,14 @@
       fbTail: 'You can clock with a selfie for now: the photo is matched on this phone only and is not uploaded.', selfieBtn: 'Use a selfie instead',
       mScan: 'Custom scan', mFaceId: 'iPhone Face ID', 
       faceidNotSupported: 'This phone or browser does not support Face ID verification (needs iPhone Safari with Face ID on).',
-      scanTitle: 'Face scan', scanPrivacy: 'No camera picture is shown, no photo is taken or saved; everything runs on this phone.',
-      hintStart: 'Turning on the camera…', hintNone: 'No face found. Move your face into the frame', hintMany: 'More than one person', hintLeft: 'Move left', hintRight: 'Move right',
+      scanTitle: 'Face scan', scanPrivacy: 'The picture is a simplified cartoon-style version, shown only on this phone. No photo is taken, saved or uploaded; everything runs on this phone.',
+      hintStart: 'Turning on the camera…', hintLoading: 'Loading face recognition (first time takes a few seconds)…', hintDetecting: 'Looking for your face, please wait…', hintSlow: 'Recognition is slow, retrying…', hintNone: 'No face found. Move your face into the frame', hintMany: 'More than one person', hintLeft: 'Move left', hintRight: 'Move right',
       hintUp: 'Move up', hintDown: 'Move down', hintCloser: 'Move closer', hintFarther: 'Move back a little', hintHold: 'Hold still', hintOk: 'Position is good, hold still…',
       notMe: 'Scan failed, not the registered person', notMeSub: 'Not clocked (distance {d}, needs ≤ {t}). The registered person should scan again.',
       scanUnsupported: 'This browser cannot open the camera for scanning. Please use the selfie option below.',
       scanBlocked: 'Cannot open the camera: this page runs inside a Google frame that may not allow the camera, or "Don\'t Allow" was tapped. Please use the selfie option below.',
       scanDenied: 'Camera permission was denied. Allow it in Settings › Safari › Camera, or use the selfie option below.',
-      scanNoCam: 'No front camera found. Please use the selfie option below.', scanTimeout: 'Scan timed out without a steady face. Face the phone in good light and try again.',
+      scanNoCam: 'No front camera found. Please use the selfie option below.', scanSlow: 'Face recognition on this phone was too slow and did not finish. Close other apps and tap scan again.', scanTimeout: 'Scan timed out without a steady face. Face the phone in good light and try again.',
       faceidBlocked: 'Face ID is not available: this page runs inside a Google frame that does not allow passkeys (Face ID).',
       faceidCancel: 'Face ID did not finish (cancelled, timed out, or this page frame does not allow Face ID). Not clocked.',
       faceidSecurity: 'Face ID was blocked by the browser (different or insecure address from setup).',
@@ -618,14 +626,14 @@
       fbTail: 'Por ahora puede marcar con una selfie: la foto se compara solo en este teléfono y no se sube.', selfieBtn: 'Usar una selfie',
       mScan: 'Escaneo propio', mFaceId: 'iPhone Face ID', 
       faceidNotSupported: 'Este teléfono o navegador no admite la verificación con Face ID (necesita Safari en iPhone con Face ID activado).',
-      scanTitle: 'Escaneo facial', scanPrivacy: 'No se muestra la cámara, no se toma ni se guarda ninguna foto; todo se calcula en este teléfono.',
-      hintStart: 'Encendiendo la cámara…', hintNone: 'No se ve la cara. Póngala dentro del marco', hintMany: 'Hay más de una persona', hintLeft: 'Muévase a la izquierda', hintRight: 'Muévase a la derecha',
+      scanTitle: 'Escaneo facial', scanPrivacy: 'La imagen es una versión simplificada tipo caricatura, que solo se muestra en este teléfono. No se toma, guarda ni sube ninguna foto; todo se calcula en este teléfono.',
+      hintStart: 'Encendiendo la cámara…', hintLoading: 'Cargando el reconocimiento facial (la primera vez tarda unos segundos)…', hintDetecting: 'Buscando su cara, espere…', hintSlow: 'El reconocimiento va lento, reintentando…', hintNone: 'No se ve la cara. Póngala dentro del marco', hintMany: 'Hay más de una persona', hintLeft: 'Muévase a la izquierda', hintRight: 'Muévase a la derecha',
       hintUp: 'Muévase hacia arriba', hintDown: 'Muévase hacia abajo', hintCloser: 'Acérquese', hintFarther: 'Aléjese un poco', hintHold: 'No se mueva', hintOk: 'Posición correcta, no se mueva…',
       notMe: 'Escaneo fallido, no es la persona registrada', notMeSub: 'No se marcó (distancia {d}, debe ser ≤ {t}). La persona registrada debe escanear otra vez.',
       scanUnsupported: 'Este navegador no puede abrir la cámara para escanear. Use la opción de selfie de abajo.',
       scanBlocked: 'No se pudo abrir la cámara: esta página está dentro de un marco de Google que quizá no permite la cámara, o se tocó "No permitir". Use la opción de selfie de abajo.',
       scanDenied: 'Se negó el permiso de la cámara. Permítalo en Ajustes › Safari › Cámara, o use la opción de selfie de abajo.',
-      scanNoCam: 'No se encontró la cámara frontal. Use la opción de selfie de abajo.', scanTimeout: 'Se acabó el tiempo sin una cara estable. Mire el teléfono con buena luz e intente otra vez.',
+      scanNoCam: 'No se encontró la cámara frontal. Use la opción de selfie de abajo.', scanSlow: 'El reconocimiento facial en este teléfono fue demasiado lento y no terminó. Cierre otras apps y vuelva a tocar escanear.', scanTimeout: 'Se acabó el tiempo sin una cara estable. Mire el teléfono con buena luz e intente otra vez.',
       faceidBlocked: 'Face ID no está disponible: esta página está dentro de un marco de Google que no permite llaves de acceso (Face ID).',
       faceidCancel: 'Face ID no terminó (cancelado, tiempo agotado, o el marco de la página no permite Face ID). No se marcó.',
       faceidSecurity: 'El navegador bloqueó Face ID (dirección distinta a la de la configuración o no segura).',
@@ -903,11 +911,27 @@
       document.head.appendChild(s);
     });
   }
-  function loadEngine() {
-    if (window.wwdClockEngineOverride_) return Promise.resolve(window.wwdClockEngineOverride_);
-    if (state.enginePromise) return state.enginePromise;
-    setModel(t('modelLoading'));
-    state.enginePromise = (window.faceapi ? Promise.resolve() : loadScript(LIB_URL)).then(function () {
+  /** c12：任何一步最多等 ms 毫秒；逾時就以 { code, name:'Timeout' } 拒絕（原本的工作不會被中止，只是不再等它）。 */
+  function withTimeout(p, ms, code) {
+    return new Promise(function (resolve, reject) {
+      var done = false, id = setTimeout(function () { if (!done) { done = true; reject({ code: code || 'timeout', name: 'Timeout' }); } }, ms);
+      Promise.resolve().then(function () { return p; }).then(function (v) { if (!done) { done = true; clearTimeout(id); resolve(v); } },
+        function (e) { if (!done) { done = true; clearTimeout(id); reject(e); } });
+    });
+  }
+  /** c12：預熱。用小畫布各跑一次三個網路（第一次執行會編譯 WebGL 程式，iPhone 上可能要好幾秒），之後第一次真正偵測就不會卡住。任何錯誤都吞掉（預熱失敗不影響使用）。 */
+  function warmUpEngine(fa) {
+    var t0 = Date.now();
+    function cv(n) { var c = document.createElement('canvas'); c.width = n; c.height = n; var g = c.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, n, n); return c; }
+    var swallow = function () {};
+    var run = Promise.resolve()
+      .then(function () { return fa.detectAllFaces(cv(160), new fa.SsdMobilenetv1Options({ minConfidence: MIN_CONFIDENCE, maxResults: 1 })); }).then(null, swallow)
+      .then(function () { return fa.nets.faceLandmark68Net.detectLandmarks(cv(112)); }).then(null, swallow)
+      .then(function () { return fa.nets.faceRecognitionNet.computeFaceDescriptor(cv(150)); }).then(null, swallow);
+    return withTimeout(run, SCAN.warmUpMaxMs, 'warm').then(null, swallow).then(function () { state.warmMs = Date.now() - t0; });
+  }
+  function loadEngineRaw() {
+    return (window.faceapi ? Promise.resolve() : loadScript(LIB_URL)).then(function () {
       var fa = window.faceapi;
       return (fa.tf && fa.tf.ready ? fa.tf.ready() : Promise.resolve()).then(function () {
         return Promise.all([
@@ -915,9 +939,21 @@
           fa.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
           fa.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
         ]);
-      }).then(function () { setModel(t('modelReady')); return { describe: describeWithFaceApi, detectFrame: detectFrameWithFaceApi }; });
-    }).catch(function (err) { state.enginePromise = null; setModel(t('modelFail')); throw err; });
+      }).then(function () { return warmUpEngine(fa); }).then(function () { setModel(t('modelReady')); state.engineReady = true; return { describe: describeWithFaceApi, detectFrame: detectFrameWithFaceApi }; });
+    });
+  }
+  function loadEngine() {
+    if (window.wwdClockEngineOverride_) return Promise.resolve(window.wwdClockEngineOverride_);
+    if (state.enginePromise) return state.enginePromise;
+    setModel(t('modelLoading'));
+    state.enginePromise = withTimeout(loadEngineRaw(), SCAN.engineLoadMaxMs, 'engine').catch(function (err) { state.enginePromise = null; state.engineReady = false; setModel(t('modelFail')); throw err; });
     return state.enginePromise;
+  }
+  /** c12：頁面一打開就在背景預先載入＋預熱（測試網址原本完全不預載，第一次掃描才開始下載模型）。省流量模式不預載。 */
+  function preloadEngine() {
+    if (window.wwdClockEngineOverride_) return;
+    try { var c = navigator.connection; if (c && c.saveData) return; } catch (e) {}
+    setTimeout(function () { loadEngine().then(null, function () {}); }, 400);
   }
   function fileToCanvas(file) {
     return new Promise(function (res, rej) {
@@ -1140,7 +1176,7 @@
     }, function () { state.faceIdSupport = 'noplatform'; return state.faceIdSupport; }).then(function (v) { paint(); return v; });
   }
 
-  // ---------- 選項 A：自研掃描（不顯示鏡頭畫面、不拍照、不存圖） ----------
+  // ---------- 選項 A：自研掃描（c12：顯示卡通風格的即時畫面，只在這支手機；不拍照、不存圖、不上傳） ----------
   /** 由臉框算提示。det = { count, box:{x,y,width,height}, w, h }（原始畫面座標）。 */
   function scanHint(det) {
     if (!det || !det.count) return 'none';
@@ -1169,7 +1205,8 @@
     return out;
   }
   var HINT_KEYS = { start: 'hintStart', none: 'hintNone', many: 'hintMany', left: 'hintLeft', right: 'hintRight', up: 'hintUp', down: 'hintDown',
-    closer: 'hintCloser', farther: 'hintFarther', hold: 'hintHold', ok: 'hintOk' };
+    closer: 'hintCloser', farther: 'hintFarther', hold: 'hintHold', ok: 'hintOk',
+    loading: 'hintLoading', detecting: 'hintDetecting', slow: 'hintSlow' };   // c12：載入模型／正在找臉／太慢重試（start = 正在開啟鏡頭）
   // ---------- c6：卡通臉（取代鏡頭畫面；只用臉框的位置和大小，不畫任何鏡頭影像）----------
   /** 臉框 → 卡通臉在相框（220×286）裡的位置。左右鏡像（像照鏡子：人往左，卡通臉也往左）。回傳 null = 沒有單一臉。 */
   var CARTOON = { W: 220, H: 286, midSizeW: 128, ease: 0.35 };
@@ -1182,7 +1219,7 @@
   }
   var cartoon = { cur: null, tgt: null, good: false, raf: 0 };
   function setCartoon(det, hint) {
-    cartoon.tgt = (hint === 'none' || hint === 'start' || hint === 'many') ? null : cartoonTarget(det);
+    cartoon.tgt = (hint === 'none' || hint === 'start' || hint === 'many' || hint === 'loading' || hint === 'detecting' || hint === 'slow') ? null : cartoonTarget(det);
     cartoon.good = hint === 'ok' || hint === 'hold';
     cartoon.goodExact = hint === 'ok';
     if (!cartoon.tgt) cartoon.cur = null;
@@ -1198,7 +1235,7 @@
       if ($('scan-overlay').hidden) { cartoon.cur = cartoon.tgt = null; return; }
       var c = cartoon.cur, g = cartoon.tgt;
       if (c && g) { ['x', 'y', 'w', 'h'].forEach(function (k) { c[k] += (g[k] - c[k]) * CARTOON.ease; }); }
-      drawCartoon($('scan-cartoon'), c, cartoon.good, cartoonGender());
+      drawCartoon($('scan-cartoon'), live.active ? null : c, cartoon.good, cartoonGender());
       cartoon.raf = raf(frame);
     })();
   }
@@ -1252,15 +1289,144 @@
     $('scan-hint').setAttribute('data-hint', hint);
     $('scan-bar').style.width = Math.round(Math.max(0, Math.min(1, progress || 0)) * 100) + '%';
   }
-  /** 只在記憶體裡偵測：face-api 直接讀 video 元素（不畫到畫布、不存檔）。 */
+  /** c12：網址加 ?scandiag=1 才顯示的小字診斷（階段、畫面大小、轉向、偵測毫秒、臉數、臉寬比例）。平常看不到。 */
+  function scanDiagOn() { try { return /[?&]scandiag=1(&|#|$)/.test(String(location.search || '')); } catch (e) { return false; } }
+  function setScanDiag(extra) {
+    var el = $('scan-diag'); if (!el || !scanDiagOn()) return;
+    var d = state.scanDiag || {}; if (extra) for (var k in extra) d[k] = extra[k]; state.scanDiag = d;
+    el.hidden = false;
+    el.textContent = ['stage=' + (d.stage || ''), 'video=' + (d.vw || 0) + 'x' + (d.vh || 0), 'frame=' + (d.w || 0) + 'x' + (d.h || 0), 'rot=' + (d.rot || 0), 'ms=' + (d.ms == null ? '' : d.ms),
+      'faces=' + (d.faces == null ? '' : d.faces), 'size=' + (d.size == null ? '' : d.size), 'warm=' + (state.warmMs == null ? '' : state.warmMs) + 'ms', 'timeouts=' + (d.slow || 0)].join(' ');
+  }
+  // ---------- c12：即時卡通風格預覽（只顯示；偵測與臉部特徵永遠用原始畫面，絕不使用這張畫布）----------
+  /** 預覽專用的畫布與狀態：live.tmp／live.tmp2 是縮小後的暫存，結束時全部清掉。這些畫布不會被傳給 face-api，也不會被輸出成圖片。 */
+  var live = { active: false, raf: 0, last: 0, tmp: null, tmp2: null, lum: null, frames: 0, fail: 0 };
+  /** 把「預覽用小畫面」（RGBA）原地改成卡通風格：顏色分成幾階（posterize、稍微提亮）＋沿著明暗邊緣描深色線。只看這一張小圖，不碰其他東西。 */
+  function stylizePixels(d, w, h) {
+    var n = w * h, i, x, y, lum = (live.lum && live.lum.length === n) ? live.lum : (live.lum = new Uint8Array(n)), L = 4, step = 255 / L;
+    for (i = 0; i < n; i++) lum[i] = (d[i * 4] * 77 + d[i * 4 + 1] * 150 + d[i * 4 + 2] * 29) >> 8;
+    for (y = 0; y < h; y++) {
+      for (x = 0; x < w; x++) {
+        i = y * w + x;
+        var e = 0;
+        if (x > 0 && y > 0 && x < w - 1 && y < h - 1) { var gx = lum[i + 1] - lum[i - 1], gy = lum[i + w] - lum[i - w]; e = (gx < 0 ? -gx : gx) + (gy < 0 ? -gy : gy); }
+        var t = (e - 22) / 38; t = t < 0 ? 0 : (t > 1 ? 1 : t);
+        var o = i * 4;
+        for (var c = 0; c < 3; c++) {
+          var v = d[o + c] * 1.08 + 8; v = v > 255 ? 255 : v;
+          v = Math.round(v / step) * step;
+          d[o + c] = v * (1 - 0.85 * t) + 30 * 0.85 * t;
+        }
+        d[o + 3] = 255;
+      }
+    }
+    return d;
+  }
+  /** 預覽的取景範圍：把影像裁成跟相框（220×286）同樣比例（置中、cover）。回傳來源影像上的矩形。 */
+  function liveCrop(vw, vh) {
+    var A = CARTOON.W / CARTOON.H, sw, sh;
+    if (vw / vh > A) { sh = vh; sw = vh * A; } else { sw = vw; sh = vw / A; }
+    return { sx: (vw - sw) / 2, sy: (vh - sh) / 2, sw: sw, sh: sh };
+  }
+  /** 原始畫面（偵測用座標）的臉框 → 預覽畫布座標：先照 liveCrop 裁切，再左右鏡像（像自拍）。只給診斷框用；偵測本身完全不看預覽。rot=0 時成立。 */
+  function rawToPreviewBox(box, w, h, pw, ph) {
+    var cr = liveCrop(w, h), k = pw / cr.sw, k2 = ph / cr.sh;
+    return { x: pw - ((box.x - cr.sx) * k + box.width * k), y: (box.y - cr.sy) * k2, width: box.width * k, height: box.height * k2 };
+  }
+  function liveFrame(video) {
+    var cv = $('scan-live'), W = SCAN.liveW, H = SCAN.liveH, vw = video.videoWidth, vh = video.videoHeight;
+    if (!cv || !cv.getContext || !vw || !vh || video.readyState < 2) return false;
+    var g = cv.getContext('2d'); if (!g) return false;
+    var src = video, sw = vw, sh = vh, deg = scanOrient.deg;
+    if (deg) {   // 偵測發現畫面是橫的／倒的 → 預覽也轉正（用自己的暫存畫布，不碰偵測用的畫布）
+      var sc = Math.min(1, SCAN.liveSrcMax / Math.max(vw, vh));
+      var t1 = live.tmp || (live.tmp = document.createElement('canvas')); t1.width = Math.round(vw * sc); t1.height = Math.round(vh * sc);
+      t1.getContext('2d').drawImage(video, 0, 0, t1.width, t1.height);
+      var t2 = live.tmp2 || (live.tmp2 = document.createElement('canvas'));
+      src = rotateCanvas(t1, deg, t2); sw = src.width; sh = src.height;
+    }
+    var cr = liveCrop(sw, sh);
+    if (cv.width !== W) cv.width = W; if (cv.height !== H) cv.height = H;
+    g.setTransform(-1, 0, 0, 1, W, 0);   // 左右鏡像（自拍視角）
+    g.drawImage(src, cr.sx, cr.sy, cr.sw, cr.sh, 0, 0, W, H);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    var img = g.getImageData(0, 0, W, H);
+    stylizePixels(img.data, W, H);
+    g.putImageData(img, 0, 0);
+    return true;
+  }
+  function startLive(video) {
+    if (live.raf || window.wwdClockNoLive_) return;
+    live.fail = 0; live.frames = 0;
+    var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 33); }, gap = 1000 / (SCAN.liveFps || 24);
+    (function frame(ts) {
+      live.raf = 0;
+      if (!state.scanning || $('scan-overlay').hidden) return;
+      var now = Date.now();
+      if (now - live.last >= gap) {
+        live.last = now;
+        var ok = false;
+        try { ok = liveFrame(video); } catch (e) { ok = false; }
+        if (ok) { live.frames++; live.fail = 0; if (!live.active) { live.active = true; $('scan-live').hidden = false; } }
+        else if (++live.fail > 40 && live.active) { live.active = false; $('scan-live').hidden = true; }   // 連續畫不出來 → 退回舊的卡通臉
+      }
+      live.raf = raf(frame);
+    })();
+  }
+  /** 鏡頭結束：停掉預覽、把畫布清空並縮到最小（不留任何畫面）。 */
+  function stopLive() {
+    live.active = false; live.last = 0;
+    try { if (live.raf && window.cancelAnimationFrame) window.cancelAnimationFrame(live.raf); } catch (e) {}
+    live.raf = 0;
+    var cv = $('scan-live');
+    if (cv) { try { var g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); } catch (e) {} cv.width = 1; cv.height = 1; cv.hidden = true; }
+    [live.tmp, live.tmp2, scanGrab.a, scanGrab.b].forEach(function (c) { if (c) { try { c.getContext('2d').clearRect(0, 0, c.width, c.height); } catch (e) {} c.width = 1; c.height = 1; } });
+    live.lum = null;
+  }
+  // ---------- c12：抓畫面（先畫到畫布再辨識；方向由畫布決定）----------
+  var scanGrab = { a: null, b: null }, scanOrient = { deg: 0, misses: 0 }, ROT_TRY = [0, 90, 270, 180];
+  /** 把 video 目前的畫面畫到畫布（長邊最多 SCAN.grabMaxSide，直式 480×640 就是 480×640）。失敗回 null。 */
+  function grabFrame(video) {
+    var vw = video.videoWidth, vh = video.videoHeight;
+    if (!vw || !vh) return null;
+    var sc = Math.min(1, SCAN.grabMaxSide / Math.max(vw, vh)), w = Math.max(1, Math.round(vw * sc)), h = Math.max(1, Math.round(vh * sc));
+    try {
+      var c = scanGrab.a || (scanGrab.a = document.createElement('canvas'));
+      if (c.width !== w) c.width = w; if (c.height !== h) c.height = h;
+      c.getContext('2d').drawImage(video, 0, 0, w, h);
+      return c;
+    } catch (e) { return null; }
+  }
+  /** 轉 deg 度（順時針 90／180／270）。回傳的畫布就是「轉正後」的畫面；偵測的臉框、w、h 都用這個畫面的座標（提示、卡通臉也都以它為準）。 */
+  function rotateCanvas(src, deg, dst) {
+    if (!deg) return src;
+    var swap = deg === 90 || deg === 270, c = dst || scanGrab.b || (scanGrab.b = document.createElement('canvas'));
+    c.width = swap ? src.height : src.width; c.height = swap ? src.width : src.height;
+    var g = c.getContext('2d');
+    if (deg === 90) { g.translate(c.width, 0); g.rotate(Math.PI / 2); }
+    else if (deg === 270) { g.translate(0, c.height); g.rotate(-Math.PI / 2); }
+    else { g.translate(c.width, c.height); g.rotate(Math.PI); }
+    g.drawImage(src, 0, 0);
+    return c;
+  }
+  /** 這一次要用幾度：平常用上次成功的角度；連續找不到臉 rotateAfterMisses 次之後，每次輪流試 0、90、270、180 度。 */
+  function pickRotation() {
+    if (scanOrient.misses < SCAN.rotateAfterMisses) return scanOrient.deg;
+    return ROT_TRY[(scanOrient.misses - SCAN.rotateAfterMisses) % ROT_TRY.length];
+  }
+  /** 只在記憶體裡偵測：face-api 讀的是畫布（不存檔）；回傳的 w、h = 這張畫布的大小（原始畫面座標，臉框同一個座標系）。 */
   function detectFrameWithFaceApi(video, wantDescriptor) {
-    var fa = window.faceapi, w = video.videoWidth, h = video.videoHeight;
-    var q = fa.detectAllFaces(video, new fa.SsdMobilenetv1Options({ minConfidence: MIN_CONFIDENCE, maxResults: 3 }));
+    var fa = window.faceapi, t0 = Date.now(), vw = video.videoWidth, vh = video.videoHeight;
+    var src = grabFrame(video), deg = src ? pickRotation() : 0, input = src ? rotateCanvas(src, deg) : video;
+    var w = src ? input.width : vw, h = src ? input.height : vh;
+    var q = fa.detectAllFaces(input, new fa.SsdMobilenetv1Options({ minConfidence: MIN_CONFIDENCE, maxResults: 3 }));
     return (wantDescriptor ? q.withFaceLandmarks().withFaceDescriptors() : q).then(function (r) {
       r = r || [];
-      if (r.length !== 1) return { count: r.length, w: w, h: h };
+      if (r.length) { scanOrient.deg = deg; scanOrient.misses = 0; } else scanOrient.misses++;
+      var info = { w: w, h: h, rot: deg, ms: Date.now() - t0, vw: vw, vh: vh };
+      if (r.length !== 1) return { count: r.length, w: w, h: h, rot: deg, ms: info.ms, vw: vw, vh: vh };
       var det = wantDescriptor ? r[0].detection : r[0], b = det.box;
-      return { count: 1, w: w, h: h, box: { x: b.x, y: b.y, width: b.width, height: b.height },
+      return { count: 1, w: w, h: h, rot: deg, ms: info.ms, vw: vw, vh: vh, box: { x: b.x, y: b.y, width: b.width, height: b.height },
         descriptor: wantDescriptor ? Array.prototype.slice.call(r[0].descriptor) : null };
     });
   }
@@ -1281,75 +1447,104 @@
       (function chk() { if (video.readyState >= 2 && video.videoWidth > 0) res(); else if (Date.now() - t0 > 8000) rej({ code: 'nocam', name: 'NoFrames' }); else setTimeout(chk, 60); })();
     });
   }
-  /** 回傳 { ok:true, descriptor } 或 { ok:false, code }。鏡頭一結束就關。 */
+  /** c12：單次偵測最多等 SCAN.detectTimeoutMs；逾時回 { timedOut:true }（原本那次偵測若之後才回來，結果直接丟掉）。 */
+  function capDetect(p) {
+    return new Promise(function (resolve, reject) {
+      var done = false, id = setTimeout(function () { if (!done) { done = true; resolve({ timedOut: true }); } }, SCAN.detectTimeoutMs);
+      Promise.resolve().then(function () { return p; }).then(function (v) { if (!done) { done = true; clearTimeout(id); resolve(v); } },
+        function (e) { if (!done) { done = true; clearTimeout(id); reject(e); } });
+    });
+  }
+  /**
+   * 回傳 { ok:true, descriptor } 或 { ok:false, code }。鏡頭一結束就關。
+   * c12：階段提示分開（loading 載入模型／start 正在開啟鏡頭／detecting 正在找臉／slow 太慢重試）；取消、逾時（整個偵測迴圈、模型載入、單次偵測）
+   * 都由獨立計時器或按鈕「立刻」結束並關鏡頭，不再等卡住的偵測回來。鏡頭和模型同時開始（在點擊裡同步呼叫 getUserMedia，保住 iPhone 的使用者手勢）。
+   */
   function scanFace() {
     if (state.scanning) return Promise.resolve({ ok: false, code: 'busy' });
     state.scanning = true;
-    var video = $('scan-video'), stream = null, cancelled = false;
-    state.scanCancel = function () { cancelled = true; };
-    state.lastScanError = null;
-    setCartoon(null, 'start');
-    showScan('start', 0);
+    var video = $('scan-video'), stream = null, finished = false, finish = null, timers = [];
+    var result = new Promise(function (res) { finish = function (r) { if (finished) return; finished = true; res(r); }; });
+    state.scanCancel = function () { finish({ ok: false, code: 'cancel' }); };
+    state.lastScanError = null; state.scanDiag = { stage: 'loading' };
+    function stopStream(s) { if (s) { try { s.getTracks().forEach(function (tr) { try { tr.stop(); } catch (e) {} }); } catch (e1) {} } }
     function stopCamera() {
-      if (stream) { stream.getTracks().forEach(function (tr) { try { tr.stop(); } catch (e) {} }); }
+      stopStream(stream);
       stream = null;
       try { video.pause(); } catch (e) {}
       try { video.srcObject = null; } catch (e) {}
       state.cameraOn = false;
     }
+    function stage(name) { state.scanDiag.stage = name; setCartoon(null, name); showScan(name, 0); setScanDiag(); }
     function loop(eng) {
-      var t0 = Date.now(), steady = 0, last = null, samples = [];
-      return new Promise(function (resolve) {
-        function tick() {
-          if (cancelled) { resolve({ ok: false, code: 'cancel' }); return; }
-          if (Date.now() - t0 > SCAN.timeoutMs) { resolve({ ok: false, code: 'timeout' }); return; }
-          var want = steady >= SCAN.needSteady;
-          Promise.resolve(eng.detectFrame(video, want)).then(function (d) {
-            if (cancelled) { resolve({ ok: false, code: 'cancel' }); return; }
-            var hint = scanHint(d);
-            if (hint === 'ok' && last && boxMove(last, d) > SCAN.maxMove) hint = 'hold';
-            if (hint === 'ok') {
-              steady++;
-              if (want && d.descriptor && d.descriptor.length === 128) samples.push(d.descriptor);
-            } else { steady = 0; samples = []; }
-            last = d && d.count === 1 ? d : null;
-            if (samples.length >= SCAN.samples) {
-              var avg = averageDescriptor(samples);
-              var spread = Math.max.apply(null, samples.map(function (x) { return distance(x, avg); }));
-              if (spread <= SCAN.maxSpread) { showScan('ok', 1); resolve({ ok: true, descriptor: avg, frames: samples.length }); return; }
-              samples = []; steady = 0; hint = 'hold';
-            }
-            setCartoon(d, hint);
-            showScan(hint, want ? samples.length / SCAN.samples : steady / (SCAN.needSteady + SCAN.samples));
-            setTimeout(tick, SCAN.intervalMs);
-          }, function () { resolve({ ok: false, code: 'engine' }); });
-        }
-        tick();
-      });
+      var t0 = Date.now(), steady = 0, last = null, samples = [], slow = 0;
+      timers.push(setTimeout(function () { finish({ ok: false, code: 'timeout' }); }, SCAN.timeoutMs));   // 獨立的總逾時：不管偵測有沒有回來
+      stage('detecting');
+      function tick() {
+        if (finished) return;
+        if (Date.now() - t0 > SCAN.timeoutMs) { finish({ ok: false, code: 'timeout' }); return; }
+        var want = steady >= SCAN.needSteady;
+        capDetect(eng.detectFrame(video, want)).then(function (d) {
+          if (finished) return;
+          if (d && d.timedOut) {
+            slow++; setScanDiag({ slow: slow, ms: SCAN.detectTimeoutMs });
+            if (slow >= SCAN.maxDetectTimeouts) { finish({ ok: false, code: 'slow' }); return; }
+            steady = 0; samples = []; last = null; stage('slow'); setTimeout(tick, SCAN.intervalMs); return;
+          }
+          slow = 0;
+          var hint = scanHint(d);
+          if (hint === 'ok' && last && boxMove(last, d) > SCAN.maxMove) hint = 'hold';
+          if (hint === 'ok') {
+            steady++;
+            if (want && d.descriptor && d.descriptor.length === 128) samples.push(d.descriptor);
+          } else { steady = 0; samples = []; }
+          last = d && d.count === 1 ? d : null;
+          if (d) setScanDiag({ stage: 'scan', w: d.w, h: d.h, vw: d.vw, vh: d.vh, rot: d.rot, ms: d.ms, faces: d.count, size: d.box && d.w ? Math.round(d.box.width / d.w * 100) / 100 : null, slow: 0 });
+          if (samples.length >= SCAN.samples) {
+            var avg = averageDescriptor(samples);
+            var spread = Math.max.apply(null, samples.map(function (x) { return distance(x, avg); }));
+            if (spread <= SCAN.maxSpread) { showScan('ok', 1); finish({ ok: true, descriptor: avg, frames: samples.length }); return; }
+            samples = []; steady = 0; hint = 'hold';
+          }
+          setCartoon(d, hint);
+          showScan(hint, want ? samples.length / SCAN.samples : steady / (SCAN.needSteady + SCAN.samples));
+          setTimeout(tick, SCAN.intervalMs);
+        }, function () { finish({ ok: false, code: 'engine' }); });
+      }
+      tick();
     }
-    return loadEngine().then(function (eng) {
-      if (cancelled) return { ok: false, code: 'cancel' };
-      return openCamera().then(function (s) {
-        stream = s; state.cameraOn = true;
-        if (cancelled) return { ok: false, code: 'cancel' };
-        video.muted = true; video.setAttribute('playsinline', ''); video.srcObject = s;
-        var pl = null; try { pl = video.play(); } catch (e) {}
-        return Promise.race([Promise.resolve(pl).catch(function () {}), new Promise(function (r) { setTimeout(r, 3000); })]).then(function () { return waitVideo(video); }).then(function () { return loop(eng); });
-      });
-    }, function () { return { ok: false, code: 'engine' }; }).then(null, function (e) {
+    var engineReady = !!(state.engineReady || window.wwdClockEngineOverride_);
+    stage(engineReady ? 'start' : 'loading');
+    var camP = openCamera().then(function (s) {   // 同步開始（點擊裡）；結果回來時若已經結束（取消／逾時）→ 馬上關掉
+      if (finished) { stopStream(s); return null; }
+      stream = s; state.cameraOn = true; return s;
+    });
+    var engP = withTimeout(loadEngine(), SCAN.engineWaitMs, 'engine').then(null, function (e) { var err = { code: 'engine', name: (e && e.name) || 'EngineError' }; throw err; });
+    camP.then(null, function () {}); engP.then(null, function () {});   // 避免「未處理的拒絕」；真正的錯誤在下面的 Promise.all 處理
+    Promise.all([engP, camP]).then(function (both) {
+      var eng = both[0], s = both[1];
+      if (finished || !s) return;
+      stage('start');
+      video.muted = true; video.setAttribute('playsinline', ''); video.srcObject = s;
+      var pl = null; try { pl = video.play(); } catch (e) {}
+      return Promise.race([Promise.resolve(pl).catch(function () {}), new Promise(function (r) { setTimeout(r, 3000); })]).then(function () { return waitVideo(video); }).then(function () { if (!finished) { startLive(video); loop(eng); } });
+    }).then(null, function (e) {
       state.lastScanError = e && e.name ? e.name : null;
-      return { ok: false, code: (e && e.code) || 'nocam' };
-    }).then(function (r) {
+      finish({ ok: false, code: (e && e.code) || 'nocam' });
+    });
+    return result.then(function (r) {
+      finished = true; timers.forEach(function (id) { clearTimeout(id); });
       stopCamera();
+      stopLive();
       $('scan-overlay').hidden = true;
       state.scanning = false; state.scanCancel = null;
       return r;
     });
   }
-  var SCAN_ERR = { unsupported: 'scanUnsupported', blocked: 'scanBlocked', denied: 'scanDenied', nocam: 'scanNoCam', timeout: 'scanTimeout', engine: 'modelFail' };
+  var SCAN_ERR = { unsupported: 'scanUnsupported', blocked: 'scanBlocked', denied: 'scanDenied', nocam: 'scanNoCam', timeout: 'scanTimeout', slow: 'scanSlow', engine: 'modelFail' };
   function scanErrorResult(code) {
     if (code === 'cancel' || code === 'busy') return { ok: false, msg: '' };
-    return { ok: false, msg: t(SCAN_ERR[code] || 'faceFail'), fallback: code !== 'timeout' && code !== 'engine', code: code };
+    return { ok: false, msg: t(SCAN_ERR[code] || 'faceFail'), fallback: code !== 'timeout' && code !== 'engine' && code !== 'slow', code: code };
   }
 
   // ---------- 選項 B：iPhone Face ID（WebAuthn 平台驗證器，只拿到通過／不通過） ----------
@@ -2204,11 +2399,11 @@
     scanHint: scanHint, averageDescriptor: averageDescriptor, scanFace: scanFace, onSaveInfo: onSaveInfo, onScanPunch: onScanPunch, onFaceIdPunch: onFaceIdPunch,
     defaultType: defaultType, faceIdCreate: faceIdCreate, faceIdGet: faceIdGet,
     exitApp: exitApp, showEnded: showEnded, onLaunch: onLaunch, needLauncher: needLauncher, inStandalone: inStandalone, isChildWindow: isChildWindow, childUrl: childUrl, refreshToday: refreshToday, todayLoadKey: todayLoadKey, EXIT_FALLBACK_MS: EXIT_FALLBACK_MS,
-    detectEnv: detectEnv, probeFaceId: probeFaceId, SCAN: SCAN, cartoonTarget: cartoonTarget, cartoonState: cartoon, drawCartoon: drawCartoon, setFormGender: setFormGender, cartoonGender: cartoonGender };
+    detectEnv: detectEnv, probeFaceId: probeFaceId, SCAN: SCAN, cartoonTarget: cartoonTarget, cartoonState: cartoon, drawCartoon: drawCartoon, loadEngine: loadEngine, detectFrame: detectFrameWithFaceApi, grabFrame: grabFrame, rotateCanvas: rotateCanvas, scanOrient: scanOrient, withTimeout: withTimeout, HINT_KEYS: HINT_KEYS, stylizePixels: stylizePixels, liveCrop: liveCrop, rawToPreviewBox: rawToPreviewBox, liveState: live, scanGrabState: scanGrab, setFormGender: setFormGender, cartoonGender: cartoonGender };
 
   document.addEventListener('DOMContentLoaded', function () {
     bind();
-    if (!STANDALONE) state.serverVersion = 'c11';
+    if (!STANDALONE) state.serverVersion = 'c12';
     tickClock(true); state.tickTimer = setInterval(function () { tickClock(false); }, 1000);
     state.env = detectEnv();
     initialBlocks();
@@ -2217,6 +2412,7 @@
     if (needLauncher()) { state.launcher = true; applyLang(saved); return; }   // c11：一般瀏覽器分頁 → 只顯示「開始打卡」；按下去才 window.open（不自動開）
     applyLang(saved);
     startApp();
+    preloadEngine();   // c12：背景預載＋預熱（測試網址原本不預載）
   });
   function startApp() {
     if (isTestDomain() && STANDALONE) {
