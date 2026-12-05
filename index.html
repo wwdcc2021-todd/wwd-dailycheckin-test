@@ -11,11 +11,11 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c9">
+<meta name="wwd-standalone" content="c10">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script src="config.js?v=c9"></script>
+<script src="config.js?v=c10"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -65,6 +65,19 @@
   .store-picks button { width:100%; min-height:54px; border:1px solid var(--brand); border-radius:12px; background:#fff; color:var(--brand); font:inherit; font-size:17px; font-weight:800; cursor:pointer; padding:10px 12px; text-align:center; }
   .store-picks button:active { background:#e8edf3; }
   .change-store { margin:8px 0 0; }
+  /* c10：主畫面（姓名、時鐘）、臉部掃描步驟 */
+  .names { margin:0; font-size:18px; font-weight:800; line-height:1.5; }
+  .names span { display:block; }
+  .names .lbl { display:inline; font-size:13px; font-weight:600; color:#5f7183; margin-right:6px; }
+  .clock { margin:10px 0 0; padding:10px 12px; border-radius:12px; background:#0d1b2a; color:#fff; text-align:center; }
+  .clock .t { font-size:34px; font-weight:800; letter-spacing:.04em; font-variant-numeric:tabular-nums; line-height:1.2; }
+  .clock .d { font-size:13px; opacity:.85; margin-top:2px; }
+  .punch-title { margin:14px 0 0; font-size:20px; font-weight:800; color:var(--brand); text-align:center; }
+  .big-row.single { grid-template-columns:1fr; }
+  .big-row.single .big { min-height:130px; font-size:24px; }
+  .punch-note { margin:12px 0 0; padding:12px; border-radius:12px; background:#eef3f8; border:1px solid #cfdbe7; color:#243b53; font-size:16px; font-weight:700; line-height:1.55; white-space:pre-line; }
+  .offline-note { margin:8px 0 0; font-size:12px; color:#8a5a00; }
+  .dist-note { margin:6px 0 0; font-size:11px; color:#7a8794; }
   /* c8：裝置綁定 */
   .tiny { background:none; border:0; color:#8a94a0; font:inherit; font-size:12px; text-decoration:underline; padding:8px 10px; cursor:pointer; }
   .resetrow { text-align:center; margin:18px 0 0; }
@@ -213,36 +226,37 @@
       <option value="es">Español</option>
     </select>
     <button type="button" class="btn" id="setup-save" data-i18n="setupSave">儲存，下一步</button>
-    <p class="sub" data-i18n="setupNoCam">這一頁只輸入資料，不會開鏡頭。</p>
+    <p class="sub" data-i18n="setupNoCam">這一頁只輸入資料，下一步要掃臉。</p>
+  </section>
+
+  <section class="card" id="face-card" hidden>
+    <h2 data-i18n="faceTitle">第二步：臉部掃描</h2>
+    <p data-i18n="faceIntro">要完成第一次設定，必須先掃臉成功。臉部資料只存在這支手機（IndexedDB），照片和臉部資料都不會上傳。沒有掃臉成功就不能打卡。</p>
+    <button type="button" class="btn" id="face-start" data-i18n="faceStart">開始掃臉</button>
+    <button type="button" class="btn sec" id="face-back" data-i18n="faceBack">上一步，修改資料</button>
   </section>
 
   <section class="card" id="punch-card" hidden>
-    <p class="who" id="who"></p>
+    <p class="names" id="who"><span><span class="lbl" data-i18n="nameLast">姓</span><b id="who-last"></b></span><span><span class="lbl" data-i18n="nameFirst">名</span><b id="who-first"></b></span></p>
     <p class="sub" id="who-sub"></p>
+    <p class="offline-note" id="offline-note" hidden data-i18n="offlineNote">目前連不上伺服器，姓名顯示的是這支手機上存的資料。</p>
     <p class="resetrow change-store"><button type="button" class="tiny" id="store-change-btn" hidden data-i18n="pickChange">更換店別</button></p>
-    <div class="types" role="radiogroup" aria-label="type">
-      <button type="button" id="type-in" data-type="上班" role="radio" data-i18n="typeIn">上班</button>
-      <button type="button" id="type-out" data-type="下班" role="radio" data-i18n="typeOut">下班</button>
+    <div class="clock" role="timer" aria-live="off"><div class="t" id="live-time">--:--:--</div><div class="d" id="live-date"></div></div>
+    <p class="punch-title" id="punch-title"></p>
+    <div class="big-row single" id="punch-row">
+      <button type="button" class="big b-scan" id="scan-btn"><span id="scan-label"></span><small id="scan-sub"></small></button>
+      <button type="button" class="big b-fid" id="faceid-btn" hidden><span data-i18n="mFaceId">iPhone Face ID</span><small id="faceid-sub"></small></button>
     </div>
-    <div class="big-row" id="punch-row">
-      <button type="button" class="big b-scan" id="scan-btn"><span data-i18n="mScan">自研掃描</span><small id="scan-sub"></small></button>
-      <button type="button" class="big b-fid" id="faceid-btn"><span data-i18n="mFaceId">iPhone Face ID</span><small id="faceid-sub"></small></button>
-    </div>
+    <p class="punch-note" id="punch-note" hidden></p>
     <div class="result" id="result" hidden></div>
-    <div class="fallback" id="fallback" hidden>
-      <p id="fallback-why"></p>
-      <p data-i18n="fbTail">可以先用自拍打卡：照片只在這支手機上比對，不會上傳。</p>
-      <label class="btn" id="selfie-btn" for="selfie-capture" role="button" data-i18n="selfieBtn">改用自拍打卡</label>
-      <input id="selfie-capture" class="file" type="file" accept="image/*" capture="user">
-    </div>
+    <p class="dist-note" id="dist-note" hidden></p>
     <p class="diag" id="diag" hidden></p>
-    <button type="button" class="btn sec" id="reenroll-btn" data-i18n="reenroll">重新設定這支手機</button>
   </section>
 
   <p class="status" id="status" role="status" aria-live="polite"></p>
-  <p class="resetrow"><button type="button" class="tiny" id="reset-btn" data-i18n="resetBtn">清除 indexDB</button></p>
+  <p class="resetrow"><button type="button" class="tiny" id="reset-btn" data-i18n="resetBtn">清除 indexDB</button> <button type="button" class="tiny" id="redo-btn" hidden data-i18n="redoBtn">重新做第一次設定</button></p>
 </main>
-<footer id="appVersion">版本 c9 · 2026-12-04</footer>
+<footer id="appVersion">版本 c10 · 2026-12-04</footer>
 <div class="scan" id="scan-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="scan-title">
   <h2 id="scan-title" data-i18n="scanTitle">臉部掃描</h2>
   <div class="scan-stage" aria-hidden="true">
@@ -339,6 +353,20 @@
   var SCAN_KEY = 'wwd-clock-scan-v1';       // 自研掃描的臉部特徵（只在這支手機）
   var FACEID_KEY = 'wwd-clock-faceid-v1';   // Face ID 密碼金鑰的 credential id（不是生物特徵）
   var METHODS = ['scan', 'faceid', 'selfie'];
+  /** c10：Face ID（密碼金鑰）預設不顯示——打卡一律掃臉並跟 IndexedDB 裡的臉部模板比對。待 Todd 確認要不要保留 Face ID 當次要選項。 */
+  var FACEID_ENABLED = false;
+  /** c10：營業日在 04:00（America/Chicago）換日；跟 Code.gs BUSINESS_DAY_ROLLOVER_MIN 相同（測試會比對）。 */
+  var BUSINESS_DAY_ROLLOVER_MIN = 240;
+  /**
+   * c10：下班打卡的開放時段（每店）。*** 暫定值，Todd 要確認 ***：目前程式和設定裡找不到任何打烊時間／營業時間，所以三家店先放同一個暫定值。
+   * from = 開始可以下班打卡的時間（America/Chicago 牆上時間）；to = 結束時間，空字串 = 營業日結束（04:00 換日）為止。
+   */
+  var STORE_CLOSING = {
+    plano1505: { from: '20:00', to: '' },
+    lewisville2505: { from: '20:00', to: '' },
+    fortworth3840: { from: '20:00', to: '' }
+  };
+  var STORE_CLOSING_DEFAULT = { from: '20:00', to: '' };
   /**
    * 自研掃描參數。臉框位置用「鏡頭原始畫面」座標（前鏡頭 getUserMedia 畫面沒有左右翻轉）：
    * 臉在原始畫面左邊 = 人偏到自己的右邊 → 提示「請靠左」。MIRROR 設 true 可反過來（iPhone 實測後再定）。
@@ -601,9 +629,78 @@
     }
   };
   if (STANDALONE) Object.keys(STANDALONE_I18N).forEach(function (l) { Object.keys(STANDALONE_I18N[l]).forEach(function (k) { I18N[l][k] = STANDALONE_I18N[l][k]; }); });
+  /** c10：完整設定（資料＋掃臉）、主畫面、非本人訊息。最後合併，蓋掉舊字串。 */
+  var C10_I18N = {
+    zh: {
+      consent1: '打卡時用前鏡頭掃臉確認本人，比對只在這支手機上做。臉部資料只存在這支手機（IndexedDB），照片和臉部資料都不會上傳。',
+      setupNoCam: '這一頁只輸入資料；下一步要掃臉，掃臉成功才算設定完成。', setupSave: '儲存，下一步（掃臉）',
+      faceTitle: '第二步：臉部掃描', faceIntro: '要完成第一次設定，必須先掃臉成功。臉部資料只存在這支手機（IndexedDB），照片和臉部資料都不會上傳。沒有掃臉成功就不能打卡。',
+      faceStart: '開始掃臉', faceBack: '上一步，修改資料',
+      enrollCancelled: '已取消掃臉。設定還沒完成，不能打卡。請再按「開始掃臉」。', enrollFail: '設定還沒完成，不能打卡。',
+      faceSaveFail: '臉部資料存不進這支手機（可能是私密瀏覽或儲存空間被關閉）。設定還沒完成。請改用一般 Safari 視窗再試。',
+      setupIncomplete: '這支手機的設定不完整（缺少員工資料或臉部資料），請重新完成第一次設定。',
+      setupDone: '設定完成。請按下面的大按鈕，掃臉打卡。', setupServerFail: '設定已存在這支手機，但姓名和工號沒有送到伺服器：{e}',
+      notMe: '非本人，無法使用此手機打卡', notMeSub: '比對距離 {d}（門檻 {t}）',
+      faceMissing: '這支手機沒有你的臉部資料，請重新完成第一次設定。',
+      punchTitleIn: '上班打卡', punchTitleOut: '下班打卡', punchTitleWait: '今天已上班打卡', punchTitleDone: '今天已完成打卡',
+      scanInBtn: '掃臉上班打卡', scanOutBtn: '掃臉下班打卡', nameLast: '姓', nameFirst: '名', empIdLine: '工號 {id}',
+      waitNote: '你今天 {inT} 已上班打卡。\n下班打卡 {from} 開放，現在還不能下班打卡。', doneNote: '今天已完成：上班 {inT}，下班 {outT}。',
+      offlineNote: '目前連不上伺服器，姓名顯示的是這支手機上存的資料。', redoBtn: '重新做第一次設定',
+      redoConfirm: '會刪除這支手機上的員工資料、臉部資料和綁定紀錄，然後重新做第一次設定。確定嗎？', redoStart: '這支手機的資料已刪除，請重新做第一次設定。',
+      scanUnsupported: '這個瀏覽器不能開鏡頭，無法掃臉。請改用 iPhone 的 Safari，或找主管。',
+      scanBlocked: '無法開啟鏡頭：可能剛剛按了「不允許」（iPhone 可到「設定 › Safari › 相機」改成「詢問」或「允許」）。',
+      scanDenied: '相機權限被拒絕。請到「設定 › Safari › 相機」允許後再試。', scanNoCam: '找不到可用的前鏡頭，無法掃臉。',
+      reenrollStart: '這支手機的資料已刪除，請重新做第一次設定。'
+    },
+    en: {
+      consent1: 'To check you in, the front camera scans your face. The match happens only on this phone. Your face data stays on this phone (IndexedDB); photos and face data are never uploaded.',
+      setupNoCam: 'This page only takes your details. The next step is a face scan; setup is complete only after the scan succeeds.', setupSave: 'Save and continue (face scan)',
+      faceTitle: 'Step 2: Face scan', faceIntro: 'To finish first-time setup you must complete a face scan. Your face data stays on this phone (IndexedDB); photos and face data are never uploaded. You cannot clock in until the scan succeeds.',
+      faceStart: 'Start face scan', faceBack: 'Back, edit my details',
+      enrollCancelled: 'Face scan cancelled. Setup is not finished and you cannot clock in. Tap "Start face scan" again.', enrollFail: 'Setup is not finished and you cannot clock in.',
+      faceSaveFail: 'The face data could not be saved on this phone (private browsing, or storage is off). Setup is not finished. Please use a normal Safari window and try again.',
+      setupIncomplete: 'Setup on this phone is incomplete (employee details or face data missing). Please do the first-time setup again.',
+      setupDone: 'Setup done. Tap the big button below and scan your face to clock.', setupServerFail: 'Setup is saved on this phone, but name and ID did not reach the server: {e}',
+      notMe: 'Not the registered person. This phone cannot be used to clock in.', notMeSub: 'Match distance {d} (limit {t})',
+      faceMissing: 'This phone has no face data for you. Please do the first-time setup again.',
+      punchTitleIn: 'Check in', punchTitleOut: 'Check out', punchTitleWait: 'Checked in today', punchTitleDone: 'Done for today',
+      scanInBtn: 'Scan face to check in', scanOutBtn: 'Scan face to check out', nameLast: 'Last name', nameFirst: 'First name', empIdLine: 'ID {id}',
+      waitNote: 'You checked in today at {inT}.\nCheck-out opens at {from}. You cannot check out yet.', doneNote: 'Done for today: checked in {inT}, checked out {outT}.',
+      offlineNote: 'Cannot reach the server right now. The name shown is the one saved on this phone.', redoBtn: 'Redo first-time setup',
+      redoConfirm: 'This deletes the employee details, face data and binding record on this phone, then starts first-time setup again. Continue?', redoStart: 'Data on this phone deleted. Please do the first-time setup again.',
+      scanUnsupported: 'This browser cannot open the camera, so it cannot scan your face. Use Safari on iPhone, or ask your manager.',
+      scanBlocked: 'Cannot open the camera: "Don\'t Allow" may have been tapped (on iPhone: Settings › Safari › Camera › Ask or Allow).',
+      scanDenied: 'Camera permission was denied. Allow it in Settings › Safari › Camera and try again.', scanNoCam: 'No usable front camera found, so the face cannot be scanned.',
+      reenrollStart: 'Data on this phone deleted. Please do the first-time setup again.'
+    },
+    es: {
+      consent1: 'Para marcar, la cámara frontal escanea su cara. La comparación se hace solo en este teléfono. Los datos de su cara se quedan en este teléfono (IndexedDB); las fotos y los datos faciales nunca se suben.',
+      setupNoCam: 'Esta página solo pide sus datos. El siguiente paso es el escaneo facial; la configuración termina solo cuando el escaneo funciona.', setupSave: 'Guardar y continuar (escaneo)',
+      faceTitle: 'Paso 2: Escaneo facial', faceIntro: 'Para terminar la primera configuración debe completar un escaneo facial. Los datos de su cara se quedan en este teléfono (IndexedDB); las fotos y los datos faciales nunca se suben. No puede marcar hasta que el escaneo funcione.',
+      faceStart: 'Empezar escaneo', faceBack: 'Atrás, cambiar mis datos',
+      enrollCancelled: 'Escaneo cancelado. La configuración no está terminada y no puede marcar. Toque "Empezar escaneo" otra vez.', enrollFail: 'La configuración no está terminada y no puede marcar.',
+      faceSaveFail: 'No se pudieron guardar los datos faciales en este teléfono (navegación privada o almacenamiento desactivado). La configuración no está terminada. Use una ventana normal de Safari e intente otra vez.',
+      setupIncomplete: 'La configuración de este teléfono está incompleta (faltan datos del empleado o de la cara). Haga la primera configuración otra vez.',
+      setupDone: 'Configuración lista. Toque el botón grande de abajo y escanee su cara para marcar.', setupServerFail: 'La configuración se guardó en este teléfono, pero el nombre y el número no llegaron al servidor: {e}',
+      notMe: 'No es la persona registrada. No se puede usar este teléfono para marcar.', notMeSub: 'Distancia {d} (límite {t})',
+      faceMissing: 'Este teléfono no tiene sus datos faciales. Haga la primera configuración otra vez.',
+      punchTitleIn: 'Marcar entrada', punchTitleOut: 'Marcar salida', punchTitleWait: 'Entrada marcada hoy', punchTitleDone: 'Listo por hoy',
+      scanInBtn: 'Escanear cara: entrada', scanOutBtn: 'Escanear cara: salida', nameLast: 'Apellido', nameFirst: 'Nombre', empIdLine: 'N.º {id}',
+      waitNote: 'Marcó entrada hoy a las {inT}.\nLa salida se abre a las {from}. Todavía no puede marcar salida.', doneNote: 'Listo por hoy: entrada {inT}, salida {outT}.',
+      offlineNote: 'No hay conexión con el servidor. El nombre mostrado es el guardado en este teléfono.', redoBtn: 'Repetir la primera configuración',
+      redoConfirm: 'Se borrarán los datos del empleado, los datos faciales y el registro de vinculación de este teléfono, y se empezará de nuevo. ¿Continuar?', redoStart: 'Se borraron los datos de este teléfono. Haga la primera configuración otra vez.',
+      scanUnsupported: 'Este navegador no puede abrir la cámara, así que no puede escanear su cara. Use Safari en iPhone o hable con su gerente.',
+      scanBlocked: 'No se pudo abrir la cámara: quizá se tocó "No permitir" (en iPhone: Ajustes › Safari › Cámara › Preguntar o Permitir).',
+      scanDenied: 'Se negó el permiso de la cámara. Permítalo en Ajustes › Safari › Cámara e intente otra vez.', scanNoCam: 'No se encontró una cámara frontal utilizable, no se puede escanear la cara.',
+      reenrollStart: 'Se borraron los datos de este teléfono. Haga la primera configuración otra vez.'
+    }
+  };
+  C10_I18N.zh.clockZone = '店內時間（美國中部）'; C10_I18N.en.clockZone = 'Store time (US Central)'; C10_I18N.es.clockZone = 'Hora de la tienda (Central, EE. UU.)';
+  Object.keys(C10_I18N).forEach(function (l) { Object.keys(C10_I18N[l]).forEach(function (k) { I18N[l][k] = C10_I18N[l][k]; }); });
 
   var state = { lang: 'zh', busy: false, engine: null, enginePromise: null, gate: '', lastLoc: null, scanning: false, faceIdSupport: '', env: null,
-    punchType: '', blocked: { scan: null, faceid: null }, bind: '', device: null, bound: null, pendingDeviceId: '', bindEmp: null, bindBusy: false, resetBusy: false, storePicked: false };
+    punchType: '', blocked: { scan: null, faceid: null }, bind: '', device: null, bound: null, pendingDeviceId: '', bindEmp: null, bindBusy: false, resetBusy: false, storePicked: false,
+    enroll: null, pending: null, localReady: false, offline: false, serverVersion: '', viewKey: '' };
   function $(id) { return document.getElementById(id); }
   function t(key, vars) {
     var d = I18N[state.lang] || I18N.zh;
@@ -622,13 +719,12 @@
   }
   function isTestMode() { return !!testToken(); }
   function clearTestToken() { try { localStorage.removeItem(TEST_KEY); } catch (e) {} }
-  function getProfile() {
-    try {
-      var p = JSON.parse(lsGet(PROFILE_KEY) || 'null');
-      // c3：設定資料（姓名、工號）跟驗證方式分開；自拍特徵仍在 profile.descriptor（與 c2 相容）。
-      return (p && p.employeeId && p.firstName != null) ? p : null;
-    } catch (e) { return null; }
+  /** c10：員工資料＋臉部模板是同一筆 IndexedDB 紀錄（key 'enrollment'）。兩樣都有效才算設定完成；getProfile() 只回傳完成的設定。 */
+  function valid128(a) { return Array.isArray(a) && a.length === 128 && a.every(function (x) { return typeof x === 'number' && isFinite(x); }); }
+  function validEnroll(o) {
+    return !!(o && typeof o === 'object' && typeof o.employeeId === 'string' && o.employeeId && typeof o.firstName === 'string' && typeof o.lastName === 'string' && o.face && valid128(o.face.descriptor));
   }
+  function getProfile() { return validEnroll(state.enroll) ? state.enroll : null; }
 
   function setStatus(text, kind) { var el = $('status'); el.textContent = text || ''; el.className = 'status' + (kind ? ' ' + kind : ''); }
   function setModel(text) { $('model-status').textContent = text || ''; }
@@ -668,6 +764,10 @@
     if (tt) o.testToken = String(tt);
     if (state.device && UUID_RE_PUNCH.test(String(state.device.deviceId || ''))) o.deviceId = state.device.deviceId;   // c8：手機綁定的 device_id（表頭有 Device ID 欄才會寫進紀錄）
     if (isTestDomain() && state.storePicked) { o.entry = 'test-domain'; o.location = 'manual'; }
+    if (serverHasDeviceTime()) {   // c10 伺服器才收（c9 伺服器會拒絕不認得的欄位）。手機本機時間只供稽核，伺服器時間才是正式時間。
+      var dv = new Date(nowMs()), z2 = function (n) { return (n < 10 ? '0' : '') + n; };
+      o.deviceTime = z2(dv.getHours()) + ':' + z2(dv.getMinutes()) + ':' + z2(dv.getSeconds()); o.deviceIso = dv.toISOString();
+    }
     return o;
   }
   /** 送到伺服器的登錄內容：姓名、工號、語言、性別（c6）。 */
@@ -721,6 +821,7 @@
         if (Number(c.gpsRule.accuracyMaxM) > 0) GPS_ACCURACY_MAX_M = Number(c.gpsRule.accuracyMaxM);
       }
       state.config = c && c.ok ? 'server' : 'local';
+      if (c && c.version) state.serverVersion = String(c.version);
       return c;
     }, function () { state.config = 'local'; return null; });
   }
@@ -787,15 +888,70 @@
   function faceCountMsg(n) { return !n ? t('noFace') : (n > 1 ? t('manyFaces', { n: n }) : ''); }
 
   // ---------- c4：兩個按鈕（自研掃描、Face ID）；自拍只在被擋時自動出現 ----------
-  var LAST_KEY = 'wwd-clock-last-v1';        // 這支手機最後一次成功打卡 {type, day}，只用來預選上班／下班
+  var LAST_KEY = 'wwd-clock-last-v1';        // 這支手機今天最後一次成功打卡 {type, day, employeeId, store, in, out}（c10：決定主畫面顯示上班或下班）
   function readJson(k) { try { return JSON.parse(lsGet(k) || 'null'); } catch (e) { return null; } }
-  function scanEntry(p) { var o = readJson(SCAN_KEY); return (o && p && o.employeeId === p.employeeId && o.descriptor && o.descriptor.length === 128) ? o : null; }
+  function scanEntry(p) { return validEnroll(p) ? { employeeId: p.employeeId, descriptor: p.face.descriptor } : null; }
   function faceIdEntry(p) { var o = readJson(FACEID_KEY); return (o && p && o.employeeId === p.employeeId && o.credId) ? o : null; }
-  function selfieReady(p) { return !!(p && p.descriptor && p.descriptor.length === 128); }
-  function todayKey() { return nowText().slice(0, 10); }
-  /** 預選：今天在這支手機最後一次成功是上班 → 預選下班，其餘預選上班。員工可以自己改。 */
-  function defaultType() { var l = readJson(LAST_KEY); return (l && l.day === todayKey() && l.type === '上班') ? '下班' : '上班'; }
-  function setType(tp) { if (state.busy) return; state.punchType = tp === '下班' ? '下班' : '上班'; $('result').hidden = true; setStatus(''); paint(); }
+  // ---------- c10：店內時間、營業日、下班開放時段 ----------
+  function nowMs() { var f = window.wwdClockNowOverride_; if (typeof f === 'function') { var v = Number(f()); if (isFinite(v)) return v; } return Date.now(); }
+  var CHI_FMT = null;
+  /** America/Chicago 的牆上時間（店內時間）。Intl 不能用才退回手機本機時間。 */
+  function chicagoParts(ms) {
+    var d = new Date(ms), o = null;
+    try {
+      if (!CHI_FMT) CHI_FMT = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      o = {}; CHI_FMT.formatToParts(d).forEach(function (x) { o[x.type] = x.value; });
+      o = { y: o.year, mo: o.month, d: o.day, h: Number(o.hour) % 24, m: Number(o.minute), s: Number(o.second) };
+    } catch (e) { o = null; }
+    function z(n) { return (n < 10 ? '0' : '') + n; }
+    if (!o) o = { y: String(d.getFullYear()), mo: z(d.getMonth() + 1), d: z(d.getDate()), h: d.getHours(), m: d.getMinutes(), s: d.getSeconds() };
+    return { date: o.y + '-' + o.mo + '-' + o.d, h: o.h, m: o.m, s: o.s, minOfDay: o.h * 60 + o.m, text: z(o.h) + ':' + z(o.m) + ':' + z(o.s) };
+  }
+  /** 營業日（'yyyy-MM-dd'）：04:00 之前算前一天。 */
+  function todayKey() { return chicagoParts(nowMs() - BUSINESS_DAY_ROLLOVER_MIN * 60000).date; }
+  function hmToMin(hm) { var m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || '')); return m ? Number(m[1]) * 60 + Number(m[2]) : NaN; }
+  /** 這家店現在可不可以下班打卡。回傳 { open, from }。 */
+  function checkoutOpen(ms, storeId) {
+    var c = STORE_CLOSING[storeId] || STORE_CLOSING_DEFAULT, roll = BUSINESS_DAY_ROLLOVER_MIN;
+    var biz = (chicagoParts(ms).minOfDay - roll + 1440) % 1440;
+    var fromBiz = (hmToMin(c.from) - roll + 1440) % 1440;
+    var toBiz = c.to ? ((hmToMin(c.to) - roll + 1440) % 1440 || 1440) : 1440;
+    return { open: biz >= fromBiz && biz < toBiz, from: c.from };
+  }
+  /** 這支手機今天（營業日）這位員工最後一次成功打卡 {type, day, employeeId, store, in, out}；舊版（c9）的紀錄沒有 employeeId 也接受（一支手機只有一位員工）。 */
+  function readToday(p) {
+    var l = readJson(LAST_KEY);
+    if (!l || l.day !== todayKey()) return null;
+    if (l.employeeId && p && l.employeeId !== p.employeeId) return null;
+    return l;
+  }
+  /** 主畫面現在該顯示什麼：checkin（只有上班）、wait（已上班、還沒到下班時段：只有說明）、checkout（已上班、在下班時段：只有下班）、done（今天已下班）。 */
+  function punchView(p) {
+    var l = readToday(p);
+    var hasIn = !!(l && (l.in || l.type === '上班' || l.type === '下班')), hasOut = !!(l && (l.out || l.type === '下班'));
+    var w = checkoutOpen(nowMs(), STORE ? STORE.id : '');
+    if (isTestMode()) w.open = true;   // 連點頁尾 5 下的測試模式：下班時段不限制（伺服器的規則照常）
+    var mode = !hasIn ? 'checkin' : (hasOut ? 'done' : (w.open ? 'checkout' : 'wait'));
+    return { mode: mode, inT: (l && l.in) || '', outT: (l && l.out) || '', from: w.from };
+  }
+  function viewKeyOf(p) { var v = punchView(p); return v.mode + '|' + v.inT + '|' + v.outT; }
+  function defaultType() { var p = getProfile(); return (p && punchView(p).mode === 'checkout') ? '下班' : '上班'; }
+  function timeFromAt(at) { var m = / (\d{2}:\d{2}(?::\d{2})?)$/.exec(String(at || '')); return m ? m[1] : ''; }
+  /** 打卡成功（或伺服器告知今天狀態）→ 更新這支手機今天的紀錄。 */
+  function setLast(p, patch) {
+    var cur = readToday(p) || {};
+    var rec = { type: patch.type || cur.type || '上班', day: todayKey(), employeeId: p.employeeId, store: STORE ? STORE.id : '', in: cur.in || '', out: cur.out || '' };
+    if (patch.in != null) rec.in = patch.in;
+    if (patch.out != null) rec.out = patch.out;
+    try { lsSet(LAST_KEY, JSON.stringify(rec)); } catch (e) {}
+  }
+  function syncFromServer(p, out) {
+    if (!out) return;
+    if (out.today === 'in') setLast(p, { type: '上班', in: timeFromAt(out.at) || '' });
+    else if (out.today === 'done') setLast(p, { type: '下班', in: timeFromAt(out.at) || '', out: '' });
+    else if (out.today === 'none') { try { localStorage.removeItem(LAST_KEY); } catch (e) {} }
+  }
+  function serverHasDeviceTime() { var m = /^c(\d+)/.exec(String(state.serverVersion || '')); return !!m && Number(m[1]) >= 10; }
   /** 被擋的原因（null = 沒被擋）。載入時用權限政策先判斷；Safari 沒有這個 API，就等第一次失敗再判斷。 */
   function markBlocked(which, key) { state.blocked[which] = key; paint(); }
   function initialBlocks() {
@@ -1194,6 +1350,11 @@
   }
 
   // ---------- 畫面 ----------
+  function displayNames(p) {
+    var b = state.bound;
+    if (b && b.employeeId === p.employeeId && (b.lastName || b.firstName)) return { first: b.firstName || '', last: b.lastName || '' };   // 伺服器（員工名單）的姓名優先
+    return { first: p.firstName || '', last: p.lastName || '' };
+  }
   function paint() {
     var testDom = isTestDomain();
     var pickPending = testDom && !state.storePicked;
@@ -1209,25 +1370,37 @@
     var bs = state.bind, bindPending = !!bs && bs !== 'ok' && bs !== 'skip';   // c8：手機還沒綁定好之前，不顯示設定／打卡畫面
     $('bind-card').hidden = badStore || !gateOk || bs !== 'need' || pickPending;
     $('bind-wait-card').hidden = badStore || !gateOk || pickPending || !(bs === 'checking' || bs === 'nostorage' || bs === 'error');
-    $('setup-card').hidden = badStore || !gateOk || !!p || bindPending || pickPending;
-    $('punch-card').hidden = badStore || !gateOk || !p || bindPending || pickPending;
-    if (!state.punchType) state.punchType = defaultType();
-    [['type-in', '上班'], ['type-out', '下班']].forEach(function (x) {
-      var on = state.punchType === x[1]; $(x[0]).classList.toggle('on', on); $(x[0]).setAttribute('aria-checked', on ? 'true' : 'false');
-    });
+    // c10：本機資料讀完（state.localReady）之後，才決定顯示「設定」或「主畫面」。設定要資料＋掃臉都完成（getProfile() 有值）才算完成。
+    var open = !badStore && gateOk && !pickPending && !bindPending && state.localReady;
+    var stage = open && !p ? (state.pending ? 'face' : 'form') : '';
+    $('setup-card').hidden = stage !== 'form';
+    $('face-card').hidden = stage !== 'face';
+    $('punch-card').hidden = !(open && p);
+    $('redo-btn').hidden = !(open && p);
     if (p) {
-      $('who').textContent = t('hello', { name: (p.firstName + ' ' + p.lastName).trim(), id: p.employeeId });
-      $('who-sub').textContent = t('faceOnPhone', { t: p.enrolledAt || '' });
-      var typeText = state.punchType === '下班' ? t('clockOut') : t('clockIn');
-      $('scan-sub').textContent = t(scanEntry(p) ? 'subScan' : 'subScanFirst', { type: typeText });
-      $('faceid-sub').textContent = t(faceIdEntry(p) ? 'subFaceId' : 'subFaceIdFirst', { type: typeText });
+      var nm = displayNames(p);
+      $('who-last').textContent = nm.last; $('who-first').textContent = nm.first;
+      $('who-sub').textContent = t('empIdLine', { id: p.employeeId });
+      $('offline-note').hidden = !state.offline;
+      var v = punchView(p);
+      state.viewKey = viewKeyOf(p);
+      state.punchType = v.mode === 'checkout' ? '下班' : '上班';
+      var showRow = v.mode === 'checkin' || v.mode === 'checkout';
+      $('punch-title').textContent = t({ checkin: 'punchTitleIn', checkout: 'punchTitleOut', wait: 'punchTitleWait', done: 'punchTitleDone' }[v.mode]);
+      $('punch-row').hidden = !showRow;
+      $('scan-label').textContent = t(v.mode === 'checkout' ? 'scanOutBtn' : 'scanInBtn');
+      $('scan-sub').textContent = '';
+      $('faceid-btn').hidden = !FACEID_ENABLED;
+      var note = $('punch-note');
+      note.hidden = showRow;
+      note.textContent = v.mode === 'wait' ? t('waitNote', { inT: v.inT || '—', from: v.from }) : (v.mode === 'done' ? t('doneNote', { inT: v.inT || '—', outT: v.outT || '—' }) : '');
+      if (FACEID_ENABLED) {
+        var typeText = state.punchType === '下班' ? t('clockOut') : t('clockIn');
+        $('faceid-sub').textContent = t(faceIdEntry(p) ? 'subFaceId' : 'subFaceIdFirst', { type: typeText });
+      }
     }
     $('scan-btn').classList.toggle('dim', !!state.blocked.scan);
     $('faceid-btn').classList.toggle('dim', !!state.blocked.faceid);
-    var why = [state.blocked.scan, state.blocked.faceid].filter(Boolean).map(function (k) { return t(k); });
-    $('fallback').hidden = !why.length;
-    $('fallback-why').textContent = why.join(' ');
-    $('selfie-btn').textContent = t('selfieBtn') + ' · ' + (state.punchType === '下班' ? t('clockOut') : t('clockIn'));
     var env = state.env;
     $('diag').hidden = !isTestMode() || !env;
     if (env && isTestMode()) {
@@ -1237,7 +1410,18 @@
         ' · platformUV=' + (state.faceIdSupport || '?') + ' · host=' + location.hostname +
         (state.lastScanError ? ' · lastCamErr=' + state.lastScanError : '') + (state.lastFaceIdError ? ' · lastFaceIdErr=' + state.lastFaceIdError : '');
     }
-    ['setup-save', 'scan-btn', 'faceid-btn', 'selfie-btn', 'type-in', 'type-out'].forEach(function (id) { $(id).setAttribute('aria-disabled', state.busy ? 'true' : 'false'); });
+    ['setup-save', 'scan-btn', 'faceid-btn', 'face-start', 'face-back'].forEach(function (id) { $(id).setAttribute('aria-disabled', state.busy ? 'true' : 'false'); });
+    tickClock(true);
+  }
+  /** c10：主畫面的即時時鐘（店內時間，每秒更新）。時間到了下班時段、或過了換日，會自動重畫主畫面。 */
+  function tickClock(fromPaint) {
+    var c = chicagoParts(nowMs());
+    var te = $('live-time'), de = $('live-date');
+    if (te) te.textContent = c.text;
+    if (de) de.textContent = c.date + ' · ' + t('clockZone');
+    if (fromPaint) return;
+    var p = getProfile();
+    if (p && !$('punch-card').hidden && viewKeyOf(p) !== state.viewKey) { $('result').hidden = true; $('dist-note').hidden = true; paint(); }   // 時間讓畫面換狀態（到下班時段、換日）→ 清掉上一個結果訊息
   }
   function nowText() {
     var d = new Date(); function z(n) { return (n < 10 ? '0' : '') + n; }
@@ -1263,38 +1447,65 @@
     });
   }
   function cartoonGender() { var p = getProfile(); return p && (p.gender === 'M' || p.gender === 'F') ? p.gender : ''; }
-  /** 第一次設定的共同收尾：設定資料存手機 → 驗證方式的資料存手機 → 姓名工號送伺服器（不含任何臉部、Face ID、GPS 資料）。 */
-  function finishSetup(profile, saveMethod) {
-    var action = lsGet('wwd-clock-reenroll') ? 'reenroll' : 'new';
-    profile.enrolledAt = nowText(); profile.threshold = MATCH_THRESHOLD; profile.store = STORE.id;
-    // 設定當下的位置只留在手機（備查），不送出；判斷一律用店的固定座標。
-    var fx = state.lastLoc && state.lastLoc.fix;
-    if (fx) profile.setupGps = { lat: Math.round(fx.lat * 1e6) / 1e6, lng: Math.round(fx.lng * 1e6) / 1e6, accuracy: Math.round(fx.accuracy || 0), at: nowText() };
-    try { lsSet(PROFILE_KEY, JSON.stringify(profile)); lsSet('wwd-clock-consent-v1', nowText()); if (saveMethod) saveMethod(); }
-    catch (e) { try { localStorage.removeItem(PROFILE_KEY); } catch (e2) {} setStatus(t('storageFail')); return Promise.resolve(); }
-    try { localStorage.removeItem('wwd-clock-reenroll'); } catch (e) {}
-    if (profile.lang !== state.lang) applyLang(profile.lang);
-    return server('registerEmployee', buildEmployeePayload(profile, STORE.id, action, testToken())).then(function (res) {
-      if (res && res.code === 'TEST_TOKEN_INVALID') { testExpired(); return; }
-      if (res && res.ok) setStatus(t('setupDone'), 'ok'); else setStatus(t('setupServerFail', { e: (res && res.error) || '' }));
-    }, function (err) { setStatus(t('setupServerFail', { e: (err && err.message) || '' })); });
-  }
-  /** 第一次：只存員工資料（不開鏡頭），然後直接進兩個按鈕的畫面。 */
+  /**
+   * c10：第一次設定分兩步。第 1 步（onSaveInfo）只把表單資料記在記憶體（state.pending），什麼都不存、不送伺服器。
+   * 第 2 步（onEnrollScan）掃臉成功後，員工資料＋臉部模板用「一筆」IndexedDB 紀錄存起來（enrollSave）——存好才算設定完成，
+   * 然後才呼叫伺服器 registerEmployee（姓名、工號、性別；不含臉部資料）。掃臉失敗、取消、存不進去：什麼都沒存、不顯示 setupDone、不送伺服器。
+   */
   function onSaveInfo() {
     if (state.busy || !STORE || state.gate !== 'ok') return Promise.resolve();
     var pre = enrollPrecheck(); if (pre) { setStatus(pre); return Promise.resolve(); }
-    var profile = profileFromForm();
-    setBusy(true); setStatus(t('sending'), 'info');
+    state.pending = profileFromForm();
     state.punchType = '';
-    return finishSetup(profile, null).catch(function () { setStatus(t('sendFail')); }).then(function () { setBusy(false); });
+    $('result').hidden = true; setStatus('');
+    paint();
+    return Promise.resolve();
+  }
+  function onFaceBack() { if (state.busy) return; state.pending = null; setStatus(''); paint(); }
+  function onEnrollScan() {
+    var pr = state.pending;
+    if (state.busy || !pr || !STORE || state.gate !== 'ok') return Promise.resolve(null);
+    var sp = scanFace();   // 一定要在 click 裡同步開始（iPhone 開鏡頭需要使用者手勢）
+    setBusy(true); setStatus('');
+    return sp.then(function (r) {
+      if (!r.ok) {
+        if (SCAN_BLOCK_KEYS[r.code]) markBlocked('scan', SCAN_BLOCK_KEYS[r.code]);
+        var e = scanErrorResult(r.code);
+        if (r.code === 'cancel' || r.code === 'busy') setStatus(t('enrollCancelled'), 'info');
+        else setStatus(t('enrollFail') + ' ' + e.msg);
+        return null;
+      }
+      return finishEnroll(pr, r.descriptor);
+    }).catch(function () { setStatus(t('enrollFail') + ' ' + t('faceFail')); return null; }).then(function (o) { setBusy(false); return o; });
+  }
+  function finishEnroll(pr, descriptor) {
+    var action = lsGet('wwd-clock-reenroll') ? 'reenroll' : 'new';
+    var rec = { v: 1, employeeId: pr.employeeId, firstName: pr.firstName, lastName: pr.lastName, lang: pr.lang, gender: pr.gender, store: STORE.id,
+      enrolledAt: nowText(), threshold: MATCH_THRESHOLD, face: { descriptor: descriptor, at: nowText(), threshold: MATCH_THRESHOLD } };
+    return enrollSave(rec).then(function () {
+      state.enroll = rec; state.pending = null;
+      try { lsSet('wwd-clock-consent-v1', nowText()); localStorage.removeItem('wwd-clock-reenroll'); } catch (e) {}
+      clearLegacyKeys();
+      if (rec.lang !== state.lang) applyLang(rec.lang);
+      paint();
+      return server('registerEmployee', buildEmployeePayload(rec, STORE.id, action, testToken())).then(function (res) {
+        if (res && res.code === 'TEST_TOKEN_INVALID') { testExpired(); return rec; }
+        if (res && res.ok) setStatus(t('setupDone'), 'ok'); else setStatus(t('setupServerFail', { e: (res && res.error) || '' }));
+        return rec;
+      }, function (err) { setStatus(t('setupServerFail', { e: (err && err.message) || '' })); return rec; });
+    }, function () { setStatus(t('faceSaveFail')); return null; });
   }
   function failResult(type) { return t(type === '下班' ? 'checkOutFail' : 'checkInFail'); }
   var SCAN_BLOCK_KEYS = { blocked: 'fbScanBlocked', unsupported: 'fbScanUnsupported', denied: 'fbScanDenied', nocam: 'fbScanNoCam' };
 
-  /** 按鈕 1：自研掃描。沒有模板 → 這次掃描存成模板並打卡；有模板 → 比對。 */
+  /**
+   * 掃臉打卡（上班、下班都一樣）。一律跟 IndexedDB 裡的臉部模板比對；沒有模板 → 不掃、回到完整設定。
+   * c10：打卡時絕不會把這次掃描存成新模板（c9「第一次打卡存臉」的路徑已刪除）。不符 → 「非本人」，什麼都不存、不改綁定、不送伺服器。
+   */
   function onScanPunch(type) {
     return punchWith(type, 'scan', function (p) {
       var entry = scanEntry(p);
+      if (!entry) { setTimeout(function () { state.enroll = null; initBinding(); }, 0); return Promise.resolve({ ok: false, msg: t('faceMissing') }); }
       return scanFace().then(function (r) {
         if (!r.ok) {
           if (SCAN_BLOCK_KEYS[r.code]) markBlocked('scan', SCAN_BLOCK_KEYS[r.code]);
@@ -1302,13 +1513,9 @@
           if (r.code === 'cancel' || r.code === 'busy') return e;
           return { ok: false, big: failResult(type), msg: e.msg };
         }
-        if (!entry) {
-          lsSet(SCAN_KEY, JSON.stringify({ v: 1, employeeId: p.employeeId, descriptor: r.descriptor, at: nowText(), threshold: MATCH_THRESHOLD }));
-          return { ok: true, note: t('firstScanSaved') };
-        }
         var d = distance(r.descriptor, entry.descriptor);
         window.wwdClockLastDistance_ = d;
-        if (!(d <= MATCH_THRESHOLD)) return { ok: false, big: failResult(type), msg: t('notMe') + '（' + d.toFixed(2) + ' > ' + MATCH_THRESHOLD.toFixed(2) + '）' };
+        if (!(d <= MATCH_THRESHOLD)) return { ok: false, big: t('notMe'), dist: d };
         return { ok: true };
       });
     });
@@ -1333,25 +1540,14 @@
       });
     });
   }
-  /** 備援：自拍（只在鏡頭或 Face ID 被擋時出現）。沒有自拍模板 → 第一張存成模板並打卡；有 → 比對。 */
-  function onSelfiePunch(file, type) {
-    return punchWith(type, 'selfie', function (p) {
-      setStatus(t('analyzing'), 'info');
-      return describe(file).then(function (r) {
-        var msg = faceCountMsg(r && r.count); if (msg) return { ok: false, msg: msg };
-        if (!selfieReady(p)) { p.descriptor = r.descriptor; lsSet(PROFILE_KEY, JSON.stringify(p)); return { ok: true, note: t('firstSelfieSaved') }; }
-        var d = distance(r.descriptor, p.descriptor);
-        window.wwdClockLastDistance_ = d;
-        if (!(d <= MATCH_THRESHOLD)) return { ok: false, big: failResult(type), msg: t('mismatch', { d: d.toFixed(2), t: MATCH_THRESHOLD.toFixed(2) }) };
-        return { ok: true };
-      });
-    });
-  }
   /** 共同打卡流程：本人驗證（手機上）→ 位置（手機上）→ 只送工號、類型、驗證方式代碼。 */
   function punchWith(type, method, verify) {
     var p = getProfile();
     if (state.busy || !STORE || !p || state.gate !== 'ok') return Promise.resolve(null);
-    var res = $('result'); res.hidden = true;
+    var vw = punchView(p);
+    if (vw.mode !== 'checkin' && vw.mode !== 'checkout') return Promise.resolve(null);   // c10：不在可打卡的狀態（今天已上班但還沒到下班時段、或今天已完成）
+    type = vw.mode === 'checkout' ? '下班' : '上班';
+    var res = $('result'); res.hidden = true; $('dist-note').hidden = true;
     var label = type === '下班' ? t('clockOut') : t('clockIn');
     var v0;
     try { v0 = verify(p); } catch (e) { v0 = Promise.reject(e); }   // 同步呼叫，保住使用者手勢
@@ -1359,6 +1555,7 @@
     return Promise.resolve(v0).then(function (v) {
       if (!v || !v.ok) {
         if (v && v.big) { res.className = 'result fail'; res.hidden = false; res.textContent = v.big; }
+        if (v && v.dist != null && (isTestDomain() || isTestMode())) { var dn = $('dist-note'); dn.textContent = t('notMeSub', { d: v.dist.toFixed(2), t: MATCH_THRESHOLD.toFixed(2) }); dn.hidden = false; }   // 距離只在測試網址／測試模式當小字
         setStatus((v && v.msg) || '');
         return null;
       }
@@ -1378,10 +1575,10 @@
         var payload = buildPunchPayload(p, STORE.id, type, loc.code, tt, method);
         return server('submitClockPunch', payload).then(function (out) {
           if (out && out.code === 'TEST_TOKEN_INVALID') { testExpired(); return null; }
-          if (!out || !out.ok) { setStatus(out && out.code === 'DUPLICATE' ? t('duplicate') : ((out && out.error) || t('sendFail'))); return null; }
+          if (!out || !out.ok) { syncFromServer(p, out); setStatus(out && out.code === 'DUPLICATE' ? t('duplicate') : ((out && out.error) || t('sendFail'))); return null; }
           res.className = 'result ok'; res.hidden = false;
           res.textContent = (type === '下班' ? t('outOk') : t('inOk')) + '\n' + t('okLine', { label: label, date: out.date, time: out.time, store: out.store });
-          try { lsSet(LAST_KEY, JSON.stringify({ type: type, day: todayKey() })); } catch (e) {}
+          setLast(p, type === '下班' ? { type: '下班', out: out.time || '--' } : { type: '上班', in: out.time || '--', out: '' });
           setStatus(note, note ? 'ok' : '');
           return out;
         }, function () { setStatus(t('sendFail')); return null; });
@@ -1389,14 +1586,18 @@
     }).catch(function () { setStatus(t('faceFail')); return null; }).then(function (o) { setBusy(false); return o; });
   }
 
-  function onReenroll() {
+  /** c10：「重新做第一次設定」（頁面最下面的小連結，不在主畫面上）。刪掉這支手機上的員工資料、臉部資料、綁定紀錄，從頭做：綁定 → 資料 → 掃臉。 */
+  function onRedo() {
     if (state.busy) return false;
-    if (!window.confirm(t('reenrollConfirm'))) return false;
-    var p = getProfile();
-    try { localStorage.removeItem(PROFILE_KEY); localStorage.removeItem(SCAN_KEY); localStorage.removeItem(FACEID_KEY); lsSet('wwd-clock-reenroll', '1'); } catch (e) {}
-    if (p) { $('first-name').value = p.firstName || ''; $('last-name').value = p.lastName || ''; $('emp-id').value = p.employeeId || ''; setFormGender(p.gender); }
-    $('result').hidden = true; state.punchType = '';
-    paint(); setStatus(t('reenrollStart'), 'info');
+    if (!window.confirm(t('redoConfirm'))) return false;
+    clearLocalDevice().then(function () {
+      try { lsSet('wwd-clock-reenroll', '1'); } catch (e) {}
+      state.device = null; state.bound = null; state.enroll = null; state.pending = null; state.pendingDeviceId = ''; state.bindEmp = null; state.punchType = '';
+      unlockSetupFields(); setFormGender('');
+      $('result').hidden = true; $('dist-note').hidden = true;
+      setStatus(t('redoStart'), 'info');
+      initBinding();
+    });
     return true;
   }
 
@@ -1457,10 +1658,51 @@
       try { localStorage.setItem(DEVICE_LS_KEY, JSON.stringify(rec)); return 'ls'; } catch (e) { throw new Error('nostorage'); }
     });
   }
-  /** 清掉這支手機上的綁定紀錄（IndexedDB + localStorage 備援）與這個 App 自己的設定資料（姓名工號、臉部、同意）。 */
+  // ---------- c10：員工資料＋臉部模板（同一個 IndexedDB 資料庫 wwd-clock-device、同一個 object store 'device'，key 'enrollment'；綁定紀錄仍在 key 'record'） ----------
+  var ENROLL_KEY = 'enrollment', ENROLL_LS_KEY = 'wwd-clock-enroll-v1';   // localStorage 只在 IndexedDB 不能用時當備援
+  var LEGACY_KEYS = [PROFILE_KEY, SCAN_KEY, FACEID_KEY];                   // c9 以前放在 localStorage 的設定、臉部模板、Face ID 金鑰編號
+  function enrollLoad() {
+    return idbTx('readonly', function (st) { return st.get(ENROLL_KEY); }).then(function (r) { return { rec: r || null, via: 'idb' }; }, function () {
+      try { var o = JSON.parse(localStorage.getItem(ENROLL_LS_KEY) || 'null'); return { rec: o, via: 'ls' }; } catch (e) { return { rec: null, via: 'none', error: 'nostorage' }; }
+    });
+  }
+  function enrollSave(rec) {
+    return idbTx('readwrite', function (st) { return st.put(rec, ENROLL_KEY); }).then(function () { return 'idb'; }, function () {
+      try { localStorage.setItem(ENROLL_LS_KEY, JSON.stringify(rec)); return 'ls'; } catch (e) { throw new Error('nostorage'); }
+    });
+  }
+  function enrollDelete() {
+    try { localStorage.removeItem(ENROLL_LS_KEY); } catch (e) {}
+    return idbTx('readwrite', function (st) { return st.delete(ENROLL_KEY); }).catch(function () {});
+  }
+  function clearLegacyKeys() { try { LEGACY_KEYS.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {} }
+  /** c9 → c10 升級：有效的綁定紀錄 ＋ localStorage 裡同一位員工的有效資料和臉部模板 → 搬進 IndexedDB 一次。其他情況不搬。 */
+  function legacyEnroll(binding) {
+    var p = validProfileJson(lsGet(PROFILE_KEY));
+    if (!p || !binding || binding.employeeId !== p.employeeId) return null;
+    var sc = validScanJson(lsGet(SCAN_KEY), p);
+    if (!sc) return null;
+    return { v: 1, employeeId: p.employeeId, firstName: p.firstName, lastName: p.lastName, lang: p.lang || 'zh', gender: p.gender, store: p.store || binding.store || '',
+      enrolledAt: p.enrolledAt || nowText(), threshold: MATCH_THRESHOLD, migratedFrom: 'c9', face: { descriptor: sc.descriptor, at: sc.at || nowText(), threshold: sc.threshold || MATCH_THRESHOLD } };
+  }
+  /** 讀這支手機的本機資料：綁定紀錄＋員工資料/臉部。IndexedDB 裡沒有有效的 enrollment 時，只有上面那個 c9 升級條件成立才搬；其餘 localStorage 舊資料一律清掉，不會讓半套設定復活。 */
+  function localLoad() {
+    return deviceLoad().then(function (d) {
+      if (d.error) return { error: 'nostorage' };
+      return enrollLoad().then(function (e) {
+        var enroll = validEnroll(e.rec) ? e.rec : null;
+        var out = { rec: d.rec, enroll: enroll, hadEnroll: !!e.rec, via: d.via, migrated: false, leftovers: false };
+        if (enroll) { clearLegacyKeys(); return out; }
+        var leg = legacyEnroll(d.rec);
+        if (!leg) { out.leftovers = !!(lsGet(PROFILE_KEY) || lsGet(SCAN_KEY) || lsGet(FACEID_KEY)); clearLegacyKeys(); return out; }
+        return enrollSave(leg).then(function () { clearLegacyKeys(); out.enroll = leg; out.migrated = true; return out; }, function () { clearLegacyKeys(); return out; });
+      });
+    });
+  }
+  /** 清掉這支手機上的綁定紀錄、員工資料＋臉部模板（IndexedDB + localStorage 備援）與這個 App 自己的舊設定資料。 */
   function clearLocalDevice() {
-    var p = idbTx('readwrite', function (st) { return st.delete(DEVICE_KEY); }).catch(function () {});
-    try { localStorage.removeItem(DEVICE_LS_KEY); } catch (e) {}
+    var p = idbTx('readwrite', function (st) { st.delete(ENROLL_KEY); return st.delete(DEVICE_KEY); }).catch(function () {});
+    try { localStorage.removeItem(DEVICE_LS_KEY); localStorage.removeItem(ENROLL_LS_KEY); } catch (e) {}
     try { [PROFILE_KEY, SCAN_KEY, FACEID_KEY, 'wwd-clock-reenroll', 'wwd-clock-consent-v1'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e2) {}
     return p;
   }
@@ -1474,35 +1716,48 @@
   }
   /** 已綁定：員工資料帶進設定畫面（名字、姓氏、工號鎖住，名單上的值）；手機上若是別人的設定資料就清掉。 */
   function applyBound(emp) {
-    state.bound = emp;
+    state.bound = emp; state.offline = false;
     var p = getProfile();
-    if (p && p.employeeId !== emp.employeeId) { try { [PROFILE_KEY, SCAN_KEY, FACEID_KEY].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {} }
+    if (p && p.employeeId !== emp.employeeId) { state.enroll = null; enrollDelete(); }   // 伺服器說這支手機屬於另一位員工 → 本機的設定作廢，重做
     $('first-name').value = emp.firstName || ''; $('last-name').value = emp.lastName || ''; $('emp-id').value = emp.employeeId || '';
     ['first-name', 'last-name', 'emp-id'].forEach(function (id) { $(id).readOnly = true; });
     if (emp.gender === 'M' || emp.gender === 'F') setFormGender(emp.gender);
-    state.bind = 'ok'; paint();
+    state.bind = 'ok'; state.localReady = true; paint();
   }
   function bindWait(kind, title, text, retry) {
     state.bind = kind; $('bind-wait-title').textContent = title; $('bind-wait-text').textContent = text; $('bind-retry').hidden = !retry; paint();
   }
-  /** 打開頁面時：這支手機有沒有綁定？沒有 → 第一次使用步驟；有 → 問伺服器還有沒有效。 */
+  /**
+   * 打開頁面時（c10）：先讀這支手機的 IndexedDB（綁定紀錄＋員工資料＋臉部模板）。
+   *  - 需要綁定的店（Plano、Lewisville）：綁定紀錄、員工資料、有效臉部模板「三樣都有、工號一致」才算設定完成 → 問伺服器這支手機還有沒有效（同時拿員工的姓、名）。
+   *    缺任何一樣 → 整個本機資料清掉，從頭做完整設定（綁定 → 資料 → 掃臉）。
+   *  - 不需要綁定的店（Fort Worth 等）：只看員工資料＋臉部模板；沒有就做設定（資料 → 掃臉）。
+   * 伺服器說這支手機已停用／不認得 → 清掉本機資料、不顯示打卡按鈕、要重新設定。連不上伺服器 → 用手機上存的姓名＋小字「離線」。
+   */
   function initBinding() {
-    if (!STORE || !BIND_STORE_IDS[STORE.id] || !STANDALONE) { state.bind = 'skip'; paint(); return Promise.resolve('skip'); }
-    bindWait('checking', t('bindChecking'), t('bindCheckingText'), false);
-    return deviceLoad().then(function (r) {
-      if (r.error) { bindWait('nostorage', t('bindNoStorageTitle'), t('bindNoStorage'), false); return 'nostorage'; }
-      state.device = r.rec;
-      if (!r.rec) { unlockSetupFields(); state.bind = 'need'; $('bind-notice').textContent = ''; bindResetForm(); paint(); return 'need'; }
+    state.localReady = false;
+    if (!STORE) { state.bind = 'skip'; state.localReady = true; paint(); return Promise.resolve('skip'); }
+    var needBind = !!BIND_STORE_IDS[STORE.id] && STANDALONE;
+    if (needBind) bindWait('checking', t('bindChecking'), t('bindCheckingText'), false);
+    return localLoad().then(function (r) {
+      if (r.error) { state.localReady = true; bindWait('nostorage', t('bindNoStorageTitle'), t('bindNoStorage'), false); return 'nostorage'; }
+      state.device = r.rec; state.enroll = r.enroll; state.offline = false;
+      if (!needBind) { state.bind = 'skip'; state.localReady = true; paint(); return 'skip'; }
+      var complete = !!(r.enroll && r.rec && r.rec.employeeId === r.enroll.employeeId);
+      function backToSetup(notice) {
+        return clearLocalDevice().then(function () {
+          state.device = null; state.enroll = null; state.bound = null; state.pending = null; unlockSetupFields(); bindResetForm();
+          $('bind-notice').textContent = notice || ''; state.bind = 'need'; state.localReady = true; paint(); return 'need';
+        });
+      }
+      if (!complete) return backToSetup((r.rec || r.hadEnroll || r.leftovers) ? t('setupIncomplete') : '');
       return server('getDeviceBinding', { store: STORE.id, deviceId: r.rec.deviceId, lang: state.lang }).then(function (res) {
         if (res && res.ok && res.bound) { applyBound(res); return 'ok'; }
-        if (res && res.ok) {   // 停用、不認得、員工已被排除 → 清掉過期紀錄，回到第一次使用
-          return clearLocalDevice().then(function () {
-            state.device = null; unlockSetupFields(); bindResetForm();
-            $('bind-notice').textContent = res.error || t('bindStale'); state.bind = 'need'; paint(); return 'need';
-          });
-        }
-        bindWait('error', t('bindErrTitle'), (res && res.error) || t('netFail'), true); return 'error';
-      }, function (err) { bindWait('error', t('bindErrTitle'), (err && err.message) || t('netFail'), true); return 'error'; });
+        if (res && res.ok) return backToSetup(res.error || t('bindStale'));   // 停用、不認得、員工已被排除
+        state.localReady = true; bindWait('error', t('bindErrTitle'), (res && res.error) || t('netFail'), true); return 'error';
+      }, function () {
+        state.bound = null; state.offline = true; state.bind = 'ok'; state.localReady = true; paint(); return 'offline';   // 連不上伺服器：用手機上存的姓名
+      });
     });
   }
   function onBindLookup() {
@@ -1551,7 +1806,7 @@
       var res = o.res;
       if (!(res && res.ok)) { $('reset-msg').style.color = ''; $('reset-msg').textContent = (res && res.error) || t('sendFail'); return; }   // 被拒絕：什麼都不清
       return clearLocalDevice().then(function () {
-        state.device = null; state.bound = null; state.pendingDeviceId = ''; state.bindEmp = null; state.punchType = '';
+        state.device = null; state.bound = null; state.enroll = null; state.pending = null; state.pendingDeviceId = ''; state.bindEmp = null; state.punchType = '';
         try { $('result').hidden = true; } catch (e) {}
         $('reset-msg').style.color = '#14532d'; $('reset-msg').textContent = res.reset ? t('resetDoneBound') : t('resetDoneNone');
         $('reset-ok').hidden = true;
@@ -1701,20 +1956,15 @@
       b.addEventListener('click', function () { applyLang(b.getAttribute('data-lang')); });
     });
     $('lang-select').addEventListener('change', function () { applyLang($('lang-select').value); });
-    function onFile(id, fn) {
-      var inp = $(id);
-      inp.addEventListener('change', function () { var f = inp.files && inp.files[0]; inp.value = ''; if (f) fn(f); });
-    }
     $('setup-save').addEventListener('click', function () { onSaveInfo(); });
-    $('type-in').addEventListener('click', function () { setType('上班'); });
-    $('type-out').addEventListener('click', function () { setType('下班'); });
     // Face ID 的 create/get 在這個 click 裡同步發出（Safari 需要使用者手勢）。
     Array.prototype.forEach.call(document.querySelectorAll('#gender-group button'), function (b) { b.addEventListener('click', function () { if (!state.busy) setFormGender(b.getAttribute('data-gender')); }); });
     $('scan-btn').addEventListener('click', function () { onScanPunch(state.punchType || '上班'); });
     $('faceid-btn').addEventListener('click', function () { onFaceIdPunch(state.punchType || '上班'); });
-    onFile('selfie-capture', function (f) { onSelfiePunch(f, state.punchType || '上班'); });
     $('scan-cancel').addEventListener('click', function () { if (state.scanCancel) state.scanCancel(); });
-    $('reenroll-btn').addEventListener('click', onReenroll);
+    $('face-start').addEventListener('click', function () { onEnrollScan(); });
+    $('face-back').addEventListener('click', onFaceBack);
+    $('redo-btn').addEventListener('click', onRedo);
     $('gate-btn').addEventListener('click', function () { runGateCheck(); });
     $('bind-lookup').addEventListener('click', function () { onBindLookup(); });
     $('bind-id').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); onBindLookup(); } });
@@ -1735,16 +1985,20 @@
 
   // 測試用（不含任何伺服器呼叫）。
   window.wwdClock_ = { describeFile: describe, buildPunchPayload: buildPunchPayload, buildEmployeePayload: buildEmployeePayload, distance: distance,
-    haversineM: haversineM, locationPasses: locationPasses, startGate: startGate, runGateCheck: runGateCheck, state: state, isTestMode: isTestMode, exitTestMode: exitTestMode, onReenroll: onReenroll, getProfile: getProfile, applyLang: applyLang,
+    haversineM: haversineM, locationPasses: locationPasses, startGate: startGate, runGateCheck: runGateCheck, state: state, isTestMode: isTestMode, exitTestMode: exitTestMode, onReenroll: onRedo, onRedo: onRedo, getProfile: getProfile, applyLang: applyLang,
     MATCH_THRESHOLD: MATCH_THRESHOLD, GPS_RADIUS_M: GPS_RADIUS_M, I18N: I18N,
     initBinding: initBinding, deviceLoad: deviceLoad, deviceSave: deviceSave, clearLocalDevice: clearLocalDevice, onBindLookup: onBindLookup, onBindYes: onBindYes, runReset: runReset, openResetModal: openResetModal, BIND_STORE_IDS: BIND_STORE_IDS,
     isTestDomain: isTestDomain, TEST_DOMAIN_HOSTS: TEST_DOMAIN_HOSTS, applyPickedStore: applyPickedStore,
+    punchView: punchView, tickClock: tickClock, checkoutOpen: checkoutOpen, todayKey: todayKey, nowMs: nowMs, chicagoParts: chicagoParts, STORE_CLOSING: STORE_CLOSING, BUSINESS_DAY_ROLLOVER_MIN: BUSINESS_DAY_ROLLOVER_MIN,
+    onEnrollScan: onEnrollScan, onFaceBack: onFaceBack, localLoad: localLoad, enrollLoad: enrollLoad, enrollSave: enrollSave, FACEID_ENABLED: FACEID_ENABLED,
     scanHint: scanHint, averageDescriptor: averageDescriptor, scanFace: scanFace, onSaveInfo: onSaveInfo, onScanPunch: onScanPunch, onFaceIdPunch: onFaceIdPunch,
-    onSelfiePunch: onSelfiePunch, setType: setType, defaultType: defaultType, faceIdCreate: faceIdCreate, faceIdGet: faceIdGet,
+    defaultType: defaultType, faceIdCreate: faceIdCreate, faceIdGet: faceIdGet,
     detectEnv: detectEnv, probeFaceId: probeFaceId, SCAN: SCAN, cartoonTarget: cartoonTarget, cartoonState: cartoon, drawCartoon: drawCartoon, setFormGender: setFormGender, cartoonGender: cartoonGender };
 
   document.addEventListener('DOMContentLoaded', function () {
     bind();
+    if (!STANDALONE) state.serverVersion = 'c10';
+    tickClock(true); setInterval(function () { tickClock(false); }, 1000);
     state.env = detectEnv();
     initialBlocks();
     probeFaceId();
