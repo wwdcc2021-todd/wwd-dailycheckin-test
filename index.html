@@ -11,11 +11,11 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c14">
+<meta name="wwd-standalone" content="c15">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script src="config.js?v=c14"></script>
+<script src="config.js?v=c15"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -87,7 +87,8 @@
   body.term .langs, body.term .resetrow:not(.change-store), body.term .testbar { display:none !important; }   /* 測試網址的「更換店別」不藏（只有測試網址才有，正式網址本來就沒有） */
   .ended { min-height:100vh; display:flex; align-items:center; justify-content:center; text-align:center; padding:24px; font-size:20px; font-weight:700; color:#243b53; background:#fff; }
   .punch-title { margin:14px 0 0; font-size:20px; font-weight:800; color:var(--brand); text-align:center; }
-  .launch-result { margin:0; padding:40px 6px 34px; text-align:center; font-size:24px; font-weight:800; line-height:1.55; color:#14532d; word-break:keep-all; overflow-wrap:anywhere; text-wrap:balance; }
+  .launch-result { margin:0; padding:40px 6px 14px; text-align:center; font-size:24px; font-weight:800; line-height:1.55; color:#14532d; word-break:keep-all; overflow-wrap:anywhere; text-wrap:balance; }
+  .launch-note { margin:0; padding:0 6px 30px; text-align:center; font-size:15px; font-weight:600; line-height:1.5; color:#4a5868; }
   .big-row.single { grid-template-columns:1fr; }
   .big-row.single .big { min-height:130px; font-size:24px; }
   .punch-note { margin:12px 0 0; padding:12px; border-radius:12px; background:#eef3f8; border:1px solid #cfdbe7; color:#243b53; font-size:16px; font-weight:700; line-height:1.55; white-space:pre-line; }
@@ -168,6 +169,7 @@
     <p class="sub" id="launch-intro" data-i18n="launchIntro">按下面的按鈕開始打卡。</p>
     <div class="big-row single" id="launch-row"><button type="button" class="big b-scan" id="launch-btn"><span data-i18n="launchBtn">開始打卡 / Start</span></button></div>
     <p class="launch-result" id="launch-result" role="status" aria-live="polite" hidden></p>
+    <p class="launch-note" id="launch-note" hidden></p>
   </section>
   <p class="model" id="model-status" role="status"></p>
 
@@ -293,7 +295,7 @@
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <p class="resetrow"><button type="button" class="tiny" id="reset-btn" data-i18n="resetBtn">清除 indexDB</button> <button type="button" class="tiny" id="redo-btn" hidden data-i18n="redoBtn">重新做第一次設定</button></p>
 </main>
-<footer id="appVersion">版本 c14 · 2026-12-05</footer>
+<footer id="appVersion">版本 c15 · 2026-12-05</footer>
 <div class="scan" id="scan-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="scan-title">
   <h2 id="scan-title" data-i18n="scanTitle">臉部掃描</h2>
   <div class="scan-stage" aria-hidden="true">
@@ -739,7 +741,7 @@
   };
   /** c11：啟動頁、離開、今天的打卡明細（伺服器紀錄）、下班完成、工時。 */
   var C11_I18N = {
-    zh: { launchTitle: '五味鼎 員工打卡記錄', launchIntro: '按下面的按鈕開始打卡。', launchBtn: '開始打卡 / Start',
+    zh: { launchTitle: '五味鼎 員工打卡記錄', launchIntro: '按下面的按鈕開始打卡。', launchBtn: '開始打卡 / Start', launchNote: '打卡完成，可以關閉 Safari 了。',
       exitBtn: '離開 / Exit', endedText: '已結束，請關閉此頁 / Session ended, you can close this page',
       endedOkIn: '{id} 在 {store} {time} 上班打卡已成功', endedOkOut: '{id} 在 {store} {time} 下班打卡已成功', endedTestSuffix: '（{tag}）',
       dEmpId: '工號', dName: '姓名', dStore: '店別', dIn: '上班時間', dOut: '下班時間', testTag: '測試',
@@ -750,7 +752,7 @@
       unknownNote: '為了避免重複或漏打，沒有確認前不能打卡。請確認網路後重新開啟本頁（會自動重試）。',
       punchTitleNoRec: '找不到你的上班紀錄', noRecordNote: '找不到你的上班紀錄，所以不能下班。', noRecordOther: '你今天的上班紀錄在另一家店，這家店找不到，所以不能下班。',
       waitNote2: '你今天 {inT} 已上班打卡。\n下班打卡 {from} 開放，現在還不能下班打卡。', confirmNote: '上班紀錄已存到伺服器。要下班時，請在下班時段重新掃 QR 碼或重新開啟本頁。' },
-    en: { launchTitle: 'Wu Wei Din Clock-in Record', launchIntro: 'Tap the button below to start.', launchBtn: 'Start / 開始打卡',
+    en: { launchTitle: 'Wu Wei Din Clock-in Record', launchIntro: 'Tap the button below to start.', launchBtn: 'Start / 開始打卡', launchNote: 'Done. You can close Safari now.',
       exitBtn: 'Exit / 離開', endedText: 'Session ended, you can close this page / 已結束，請關閉此頁',
       endedOkIn: '{id} checked in at {store} at {time}. Clock-in successful.', endedOkOut: '{id} checked out at {store} at {time}. Clock-out successful.', endedTestSuffix: ' ({tag})',
       dEmpId: 'Employee ID', dName: 'Name', dStore: 'Store', dIn: 'Check-in time', dOut: 'Check-out time', testTag: 'TEST',
@@ -761,7 +763,7 @@
       unknownNote: 'To avoid a double or missed punch, you cannot punch until this is confirmed. Check your connection and reopen this page (it retries automatically).',
       punchTitleNoRec: 'No check-in found', noRecordNote: 'No check-in was found for you, so check-out was refused.', noRecordOther: 'Your check-in today is at a different store, so this store cannot find it and check-out was refused.',
       waitNote2: 'You checked in today at {inT}.\nCheck-out opens at {from}. You cannot check out yet.', confirmNote: 'Your check-in is saved on the server. To check out, scan the QR code again or reopen this page during the closing window.' },
-    es: { launchTitle: 'Registro de marcación Wu Wei Din', launchIntro: 'Toque el botón de abajo para empezar.', launchBtn: 'Empezar / Start',
+    es: { launchTitle: 'Registro de marcación Wu Wei Din', launchIntro: 'Toque el botón de abajo para empezar.', launchBtn: 'Empezar / Start', launchNote: 'Listo. Ya puede cerrar Safari.',
       exitBtn: 'Salir / Exit', endedText: 'Sesión terminada, puede cerrar esta página / Session ended, you can close this page',
       endedOkIn: '{id} marcó entrada en {store} a las {time} — entrada registrada.', endedOkOut: '{id} marcó salida en {store} a las {time} — salida registrada.', endedTestSuffix: ' ({tag})',
       dEmpId: 'N.º de empleado', dName: 'Nombre', dStore: 'Tienda', dIn: 'Hora de entrada', dOut: 'Hora de salida', testTag: 'PRUEBA',
@@ -782,7 +784,7 @@
     punchType: '', blocked: { scan: null, faceid: null }, bind: '', device: null, bound: null, pendingDeviceId: '', bindEmp: null, bindBusy: false, resetBusy: false, storePicked: false,
     enroll: null, pending: null, localReady: false, offline: false, serverVersion: '', viewKey: '',
     launcher: false, launched: false, inline: false, dead: false, today: null, todayFor: '', todayErr: '', todayErrKind: '', todayErrKey: '', todayLoading: false, todayDirty: false, todayRetryAt: 0,
-    justIn: '', completed: null, sessionPunch: null, launchedAt: 0, launchResult: null, refusal: false, refusalFor: '', tickTimer: null };
+    justIn: '', completed: null, sessionPunch: null, launchedAt: 0, launchResult: null, waiting: false, tabId: '', refusal: false, refusalFor: '', tickTimer: null };
   function $(id) { return document.getElementById(id); }
   function t(key, vars) {
     var d = I18N[state.lang] || I18N.zh;
@@ -1185,7 +1187,7 @@
   }
   /** 一定要在使用者按下按鈕的當下呼叫 window.open（iOS Safari 擋掉沒有手勢的）。被擋（回傳 null 或丟錯）→ 就在這個分頁繼續打卡。
    *  c14：打卡成功後，打卡視窗按「離開」會直接把自己關掉（成功畫面沒機會出現）。所以打卡一成功，子視窗就把結果丟回這個啟動頁（postMessage＋同網域 localStorage＋storage 事件），啟動頁自己顯示「工號 在 店名 時間 上班／下班打卡已成功」。 */
-  var PUNCH_KEY = 'wwd-clock-last-punch-v1', LAUNCH_KEY = 'wwd-clock-launch-at-v1', PUNCH_MSG = 'wwd-punch-result', RESULT_TTL_MS = 30 * 60 * 1000;
+  var PUNCH_KEY = 'wwd-clock-last-punch-v1', PUNCH_MSG = 'wwd-punch-result';
   function wallMs() { return Date.now(); }   // 子視窗與啟動頁在同一支手機，用手機真實時間比先後（不吃測試用的假時鐘）
   /** 只收格式正確的結果；欄位一律當純文字（textContent），不收姓名。 */
   function cleanPunchResult(o) {
@@ -1204,33 +1206,75 @@
     try { if (window.opener && window.opener !== window) window.opener.postMessage({ tag: PUNCH_MSG, result: r }, location.origin); } catch (e2) {}
     return r;
   }
-  function launcherStage() { return state.launchResult ? 'done' : (state.launchedAt ? 'waiting' : 'ready'); }
-  function launchReset() { state.launchedAt = 0; state.launchResult = null; try { sessionStorage.removeItem(LAUNCH_KEY); } catch (e) {} }
-  /** 啟動頁：只收「按下開始打卡之後」的結果（舊的打卡不顯示）；多筆取最新。 */
+  function launcherStage() { return state.launchResult ? 'done' : (state.waiting ? 'waiting' : 'ready'); }
+  /** c15：啟動頁「這個分頁」的記憶。分頁代號放在 window.name（同一個 Safari 分頁重新載入／被 iOS 丟掉再還原都還在；從 QR 碼新開的分頁是空的）和 sessionStorage；
+   *  按過「開始打卡」的時間與成功結果以分頁代號為鍵存在 localStorage。新開的分頁拿不到舊代號，所以一定是「開始打卡」（下班才打得到）。子視窗不碰 window.name。 */
+  var LAUNCHER_KEY = 'wwd-clock-launcher-v1', TAB_KEY = 'wwd-clock-launcher-tab-v1', TAB_RE = /^wwd-l-[0-9a-z]{8,24}$/, LAUNCHER_KEEP_MS = 24 * 3600 * 1000, LAUNCHER_KEEP_N = 6;
+  function newTabId() {
+    var a = '';
+    try { var u = new Uint8Array(8); (window.crypto || window.msCrypto).getRandomValues(u); for (var i = 0; i < u.length; i++) a += (u[i] % 36).toString(36); } catch (e) {}
+    while (a.length < 10) a += Math.floor(Math.random() * 36).toString(36);
+    return 'wwd-l-' + a;
+  }
+  function resolveTabId() {
+    var id = '', n = '', ss = '';
+    try { n = String(window.name || ''); } catch (e) {}
+    try { ss = String(sessionStorage.getItem(TAB_KEY) || ''); } catch (e1) {}
+    if (TAB_RE.test(n)) id = n; else if (TAB_RE.test(ss)) id = ss; else id = newTabId();
+    try { window.name = id; } catch (e2) {}
+    try { sessionStorage.setItem(TAB_KEY, id); } catch (e3) {}
+    return id;
+  }
+  function loadLauncherTabs() {
+    var o = null, out = {}, now = wallMs(), k, e, res;
+    try { o = JSON.parse(lsGet(LAUNCHER_KEY) || 'null'); } catch (x) { o = null; }
+    if (!o || typeof o !== 'object' || !o.tabs || typeof o.tabs !== 'object') return out;
+    for (k in o.tabs) {
+      if (!Object.prototype.hasOwnProperty.call(o.tabs, k) || !TAB_RE.test(k)) continue;
+      e = o.tabs[k]; if (!e || typeof e !== 'object') continue;
+      var at = Number(e.at), upd = Number(e.upd);
+      if (!isFinite(at) || at <= 0 || !isFinite(upd) || now - upd > LAUNCHER_KEEP_MS) continue;   // 超過 24 小時的舊紀錄清掉（只是整理空間，不是畫面倒數）
+      res = e.res ? cleanPunchResult(e.res) : null;
+      out[k] = { at: at, res: res, upd: upd };
+    }
+    return out;
+  }
+  function saveLauncherTab() {
+    if (!state.tabId || !state.launchedAt) return;
+    var all = loadLauncherTabs(), keys;
+    all[state.tabId] = { at: state.launchedAt, res: state.launchResult || null, upd: wallMs() };
+    keys = Object.keys(all).sort(function (x, y) { return all[y].upd - all[x].upd; }).slice(0, LAUNCHER_KEEP_N);
+    var keep = {}; keys.forEach(function (k) { keep[k] = all[k]; });
+    try { lsSet(LAUNCHER_KEY, JSON.stringify({ v: 1, tabs: keep })); } catch (e) {}
+  }
+  /** 啟動頁：只收「按下開始打卡之後」的結果（舊的打卡不顯示）；多筆取最新；成功結果立刻存起來（重新載入回到同一個成功畫面）。 */
   function acceptPunchResult(o) {
     var r = cleanPunchResult(o);
     if (!r || !state.launcher || !state.launchedAt || r.at < state.launchedAt) return false;
     if (state.launchResult && state.launchResult.at >= r.at) return false;
-    state.launchResult = r; paint(); return true;
+    state.launchResult = r; state.waiting = false; saveLauncherTab(); paint(); return true;
   }
   function readStoredPunch() { try { return cleanPunchResult(JSON.parse(lsGet(PUNCH_KEY) || 'null')); } catch (e) { return null; } }
-  /** 回到這一頁（visibilitychange／focus／pageshow／storage）時重新讀。超過 30 分鐘沒有結果（或結果已經 30 分鐘）→ 回到「開始打卡」，避免卡在沒有按鈕的畫面。 */
+  /** 回到這一頁（visibilitychange／focus／pageshow／storage）時重新讀。c15：沒有任何倒數；成功畫面一出現就一直留著。 */
   function launcherSync() {
     if (!state.launcher || state.dead) return;
-    if (state.launchedAt && wallMs() - (state.launchResult ? state.launchResult.at : state.launchedAt) > RESULT_TTL_MS) { launchReset(); paint(); return; }
     if (state.launchedAt) { var r = readStoredPunch(); if (r) acceptPunchResult(r); }
   }
-  /** 這個分頁被瀏覽器重新載入（iOS 常這樣）：若這個分頁按過開始、且 30 分鐘內已有成功的打卡，直接顯示結果；其餘一律回到「開始打卡」。 */
+  /** 載入啟動頁時：用這個分頁的代號找記憶。有成功結果 → 直接顯示成功畫面；只有「按過開始」→ 看打卡頁有沒有留下比開始更新的結果，有就顯示成功，沒有就回到「開始打卡」（只有成功畫面會一直留著；
+   *  但保留「按過開始的時間」，之後打卡頁才完成的結果仍然收得到）。沒有代號（新開的分頁）→ 一定是「開始打卡」。 */
   function launcherRestore() {
-    var at = 0; try { at = Number(sessionStorage.getItem(LAUNCH_KEY)) || 0; } catch (e) {}
-    if (!at) return;
+    state.tabId = resolveTabId();
+    var e = loadLauncherTabs()[state.tabId];
+    if (!e) return;
+    state.launchedAt = e.at;
+    if (e.res) { state.launchResult = e.res; state.waiting = false; return; }
     var r = readStoredPunch();
-    if (r && r.at >= at && wallMs() - r.at <= RESULT_TTL_MS) { state.launchedAt = at; state.launchResult = r; } else launchReset();
+    if (r && r.at >= e.at) { state.launchResult = r; state.waiting = false; saveLauncherTab(); }
   }
   function onLaunch() {
     var w = null, at = wallMs();
-    try { w = window.open(childUrl(), '_blank'); } catch (e) { w = null; }
-    if (w) { state.launchedAt = at; state.launchResult = null; try { sessionStorage.setItem(LAUNCH_KEY, String(at)); } catch (e1) {} paint(); return true; }
+    try { w = window.open(childUrl(), '_blank'); } catch (e) { w = null; }   // '_blank'：子視窗的 window.name 是空的，不會蓋掉啟動頁的分頁代號
+    if (w) { if (!state.launchedAt) state.launchedAt = at; state.launchResult = null; state.waiting = true; saveLauncherTab(); paint(); return true; }
     state.launcher = false; state.inline = true; paint(); startApp(); return false;
   }
   function serverHasDeviceTime() { var m = /^c(\d+)/.exec(String(state.serverVersion || '')); return !!m && Number(m[1]) >= 10; }
@@ -1836,6 +1880,7 @@
       var stg = launcherStage(), lr = $('launch-result');
       $('launch-intro').hidden = stg !== 'ready'; $('launch-row').hidden = stg !== 'ready'; $('launch-btn').hidden = stg !== 'ready';
       lr.hidden = stg !== 'done'; lr.textContent = stg === 'done' ? punchResultText(state.launchResult) : '';
+      var ln = $('launch-note'); ln.hidden = stg !== 'done'; ln.textContent = stg === 'done' ? t('launchNote') : '';
       ['store-pick-card', 'bad-store-card', 'gate-card', 'bind-card', 'bind-wait-card', 'setup-card', 'face-card', 'punch-card'].forEach(function (id) { var e = $(id); if (e) e.hidden = true; });
       document.body.classList.remove('term'); $('testbar').hidden = true;
       return;
@@ -2501,12 +2546,12 @@
     onEnrollScan: onEnrollScan, onFaceBack: onFaceBack, localLoad: localLoad, enrollLoad: enrollLoad, enrollSave: enrollSave, FACEID_ENABLED: FACEID_ENABLED,
     scanHint: scanHint, averageDescriptor: averageDescriptor, scanFace: scanFace, onSaveInfo: onSaveInfo, onScanPunch: onScanPunch, onFaceIdPunch: onFaceIdPunch,
     defaultType: defaultType, faceIdCreate: faceIdCreate, faceIdGet: faceIdGet,
-    exitApp: exitApp, showEnded: showEnded, endedScreenText: endedScreenText, punchResultText: punchResultText, publishPunchResult: publishPunchResult, acceptPunchResult: acceptPunchResult, launcherSync: launcherSync, launcherStage: launcherStage, cleanPunchResult: cleanPunchResult, PUNCH_KEY: PUNCH_KEY, PUNCH_MSG: PUNCH_MSG, LAUNCH_KEY: LAUNCH_KEY, RESULT_TTL_MS: RESULT_TTL_MS, fmtEndedTime: fmtEndedTime, endedStoreLabel: endedStoreLabel, onLaunch: onLaunch, needLauncher: needLauncher, inStandalone: inStandalone, isChildWindow: isChildWindow, childUrl: childUrl, refreshToday: refreshToday, todayLoadKey: todayLoadKey, EXIT_FALLBACK_MS: EXIT_FALLBACK_MS,
+    exitApp: exitApp, showEnded: showEnded, endedScreenText: endedScreenText, punchResultText: punchResultText, publishPunchResult: publishPunchResult, acceptPunchResult: acceptPunchResult, launcherSync: launcherSync, launcherStage: launcherStage, cleanPunchResult: cleanPunchResult, PUNCH_KEY: PUNCH_KEY, PUNCH_MSG: PUNCH_MSG, LAUNCHER_KEY: LAUNCHER_KEY, TAB_KEY: TAB_KEY, loadLauncherTabs: loadLauncherTabs, fmtEndedTime: fmtEndedTime, endedStoreLabel: endedStoreLabel, onLaunch: onLaunch, needLauncher: needLauncher, inStandalone: inStandalone, isChildWindow: isChildWindow, childUrl: childUrl, refreshToday: refreshToday, todayLoadKey: todayLoadKey, EXIT_FALLBACK_MS: EXIT_FALLBACK_MS,
     detectEnv: detectEnv, probeFaceId: probeFaceId, SCAN: SCAN, cartoonTarget: cartoonTarget, cartoonState: cartoon, drawCartoon: drawCartoon, loadEngine: loadEngine, detectFrame: detectFrameWithFaceApi, grabFrame: grabFrame, rotateCanvas: rotateCanvas, scanOrient: scanOrient, withTimeout: withTimeout, HINT_KEYS: HINT_KEYS, stylizePixels: stylizePixels, liveCrop: liveCrop, rawToPreviewBox: rawToPreviewBox, liveState: live, scanGrabState: scanGrab, setFormGender: setFormGender, cartoonGender: cartoonGender };
 
   document.addEventListener('DOMContentLoaded', function () {
     bind();
-    if (!STANDALONE) state.serverVersion = 'c14';
+    if (!STANDALONE) state.serverVersion = 'c15';
     tickClock(true); state.tickTimer = setInterval(function () { tickClock(false); }, 1000);
     state.env = detectEnv();
     initialBlocks();
