@@ -11,11 +11,11 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c15">
+<meta name="wwd-standalone" content="c16">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script src="config.js?v=c15"></script>
+<script src="config.js?v=c16"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -89,6 +89,15 @@
   .punch-title { margin:14px 0 0; font-size:20px; font-weight:800; color:var(--brand); text-align:center; }
   .launch-result { margin:0; padding:40px 6px 14px; text-align:center; font-size:24px; font-weight:800; line-height:1.55; color:#14532d; word-break:keep-all; overflow-wrap:anywhere; text-wrap:balance; }
   .launch-note { margin:0; padding:0 6px 30px; text-align:center; font-size:15px; font-weight:600; line-height:1.5; color:#4a5868; }
+  .launch-hist { margin:0 2px 22px; padding:14px 2px 0; border-top:1px solid #e3e9ef; }
+  .launch-hist h3 { margin:0 0 8px; font-size:15px; font-weight:800; color:var(--brand); text-align:center; }
+  .hist-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:14px; }
+  .hist-table th { font-size:12px; font-weight:700; color:#5f7183; text-align:center; padding:4px 2px; border-bottom:1px solid #cfdbe7; }
+  .hist-table td { padding:7px 2px; text-align:center; border-bottom:1px solid #eef2f6; font-variant-numeric:tabular-nums; vertical-align:top; }
+  .hist-table td.d { font-weight:700; text-align:left; padding-left:4px; }
+  .hist-table td.na { font-size:12px; color:#8a94a0; }
+  .hist-table .st { display:block; font-size:11px; color:#7a8794; margin-top:1px; }
+  .hist-msg { margin:0; padding:8px 4px 4px; text-align:center; font-size:14px; font-weight:600; color:#4a5868; }
   .big-row.single { grid-template-columns:1fr; }
   .big-row.single .big { min-height:130px; font-size:24px; }
   .punch-note { margin:12px 0 0; padding:12px; border-radius:12px; background:#eef3f8; border:1px solid #cfdbe7; color:#243b53; font-size:16px; font-weight:700; line-height:1.55; white-space:pre-line; }
@@ -170,6 +179,7 @@
     <div class="big-row single" id="launch-row"><button type="button" class="big b-scan" id="launch-btn"><span data-i18n="launchBtn">開始打卡 / Start</span></button></div>
     <p class="launch-result" id="launch-result" role="status" aria-live="polite" hidden></p>
     <p class="launch-note" id="launch-note" hidden></p>
+    <section class="launch-hist" id="launch-hist" hidden aria-label="history"><h3 id="hist-title"></h3><div id="hist-body"></div></section>
   </section>
   <p class="model" id="model-status" role="status"></p>
 
@@ -295,7 +305,7 @@
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <p class="resetrow"><button type="button" class="tiny" id="reset-btn" data-i18n="resetBtn">清除 indexDB</button> <button type="button" class="tiny" id="redo-btn" hidden data-i18n="redoBtn">重新做第一次設定</button></p>
 </main>
-<footer id="appVersion">版本 c15 · 2026-12-05</footer>
+<footer id="appVersion">版本 c16 · 2026-12-05</footer>
 <div class="scan" id="scan-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="scan-title">
   <h2 id="scan-title" data-i18n="scanTitle">臉部掃描</h2>
   <div class="scan-stage" aria-hidden="true">
@@ -741,7 +751,7 @@
   };
   /** c11：啟動頁、離開、今天的打卡明細（伺服器紀錄）、下班完成、工時。 */
   var C11_I18N = {
-    zh: { launchTitle: '五味鼎 員工打卡記錄', launchIntro: '按下面的按鈕開始打卡。', launchBtn: '開始打卡 / Start', launchNote: '打卡完成，可以關閉 Safari 了。',
+    zh: { launchTitle: '五味鼎 員工打卡記錄', launchIntro: '按下面的按鈕開始打卡。', launchBtn: '開始打卡 / Start', launchNote: '打卡完成，可以關閉 Safari 了。', histTitle: '{from}–{to} 打卡紀錄', histDate: '日期', histIn: '上班', histOut: '下班', histPending: '待補', histUnavail: '紀錄暫時讀不到', histLoading: '紀錄載入中…', histWd: '週日|週一|週二|週三|週四|週五|週六',
       exitBtn: '離開 / Exit', endedText: '已結束，請關閉此頁 / Session ended, you can close this page',
       endedOkIn: '{id} 在 {store} {time} 上班打卡已成功', endedOkOut: '{id} 在 {store} {time} 下班打卡已成功', endedTestSuffix: '（{tag}）',
       dEmpId: '工號', dName: '姓名', dStore: '店別', dIn: '上班時間', dOut: '下班時間', testTag: '測試',
@@ -752,7 +762,7 @@
       unknownNote: '為了避免重複或漏打，沒有確認前不能打卡。請確認網路後重新開啟本頁（會自動重試）。',
       punchTitleNoRec: '找不到你的上班紀錄', noRecordNote: '找不到你的上班紀錄，所以不能下班。', noRecordOther: '你今天的上班紀錄在另一家店，這家店找不到，所以不能下班。',
       waitNote2: '你今天 {inT} 已上班打卡。\n下班打卡 {from} 開放，現在還不能下班打卡。', confirmNote: '上班紀錄已存到伺服器。要下班時，請在下班時段重新掃 QR 碼或重新開啟本頁。' },
-    en: { launchTitle: 'Wu Wei Din Clock-in Record', launchIntro: 'Tap the button below to start.', launchBtn: 'Start / 開始打卡', launchNote: 'Done. You can close Safari now.',
+    en: { launchTitle: 'Wu Wei Din Clock-in Record', launchIntro: 'Tap the button below to start.', launchBtn: 'Start / 開始打卡', launchNote: 'Done. You can close Safari now.', histTitle: 'Clock-in records {from}–{to}', histDate: 'Date', histIn: 'In', histOut: 'Out', histPending: 'To be filled (待補)', histUnavail: 'Records are temporarily unavailable', histLoading: 'Loading records…', histWd: 'Sun|Mon|Tue|Wed|Thu|Fri|Sat',
       exitBtn: 'Exit / 離開', endedText: 'Session ended, you can close this page / 已結束，請關閉此頁',
       endedOkIn: '{id} checked in at {store} at {time}. Clock-in successful.', endedOkOut: '{id} checked out at {store} at {time}. Clock-out successful.', endedTestSuffix: ' ({tag})',
       dEmpId: 'Employee ID', dName: 'Name', dStore: 'Store', dIn: 'Check-in time', dOut: 'Check-out time', testTag: 'TEST',
@@ -763,7 +773,7 @@
       unknownNote: 'To avoid a double or missed punch, you cannot punch until this is confirmed. Check your connection and reopen this page (it retries automatically).',
       punchTitleNoRec: 'No check-in found', noRecordNote: 'No check-in was found for you, so check-out was refused.', noRecordOther: 'Your check-in today is at a different store, so this store cannot find it and check-out was refused.',
       waitNote2: 'You checked in today at {inT}.\nCheck-out opens at {from}. You cannot check out yet.', confirmNote: 'Your check-in is saved on the server. To check out, scan the QR code again or reopen this page during the closing window.' },
-    es: { launchTitle: 'Registro de marcación Wu Wei Din', launchIntro: 'Toque el botón de abajo para empezar.', launchBtn: 'Empezar / Start', launchNote: 'Listo. Ya puede cerrar Safari.',
+    es: { launchTitle: 'Registro de marcación Wu Wei Din', launchIntro: 'Toque el botón de abajo para empezar.', launchBtn: 'Empezar / Start', launchNote: 'Listo. Ya puede cerrar Safari.', histTitle: 'Registros de marcación {from}–{to}', histDate: 'Fecha', histIn: 'Entrada', histOut: 'Salida', histPending: 'Pendiente (待補)', histUnavail: 'Registros no disponibles por ahora', histLoading: 'Cargando registros…', histWd: 'dom|lun|mar|mié|jue|vie|sáb',
       exitBtn: 'Salir / Exit', endedText: 'Sesión terminada, puede cerrar esta página / Session ended, you can close this page',
       endedOkIn: '{id} marcó entrada en {store} a las {time} — entrada registrada.', endedOkOut: '{id} marcó salida en {store} a las {time} — salida registrada.', endedTestSuffix: ' ({tag})',
       dEmpId: 'N.º de empleado', dName: 'Nombre', dStore: 'Tienda', dIn: 'Hora de entrada', dOut: 'Hora de salida', testTag: 'PRUEBA',
@@ -784,7 +794,7 @@
     punchType: '', blocked: { scan: null, faceid: null }, bind: '', device: null, bound: null, pendingDeviceId: '', bindEmp: null, bindBusy: false, resetBusy: false, storePicked: false,
     enroll: null, pending: null, localReady: false, offline: false, serverVersion: '', viewKey: '',
     launcher: false, launched: false, inline: false, dead: false, today: null, todayFor: '', todayErr: '', todayErrKind: '', todayErrKey: '', todayLoading: false, todayDirty: false, todayRetryAt: 0,
-    justIn: '', completed: null, sessionPunch: null, launchedAt: 0, launchResult: null, waiting: false, tabId: '', refusal: false, refusalFor: '', tickTimer: null };
+    justIn: '', completed: null, sessionPunch: null, launchedAt: 0, launchResult: null, waiting: false, tabId: '', historyPending: null, histTimer: 0, refusal: false, refusalFor: '', tickTimer: null };
   function $(id) { return document.getElementById(id); }
   function t(key, vars) {
     var d = I18N[state.lang] || I18N.zh;
@@ -1117,7 +1127,8 @@
       type: type,
       test: !!(out && out.test)
     };
-    publishPunchResult(state.sessionPunch);
+    var pubd = publishPunchResult(state.sessionPunch);
+    if (pubd) loadHistory(pubd);
     paint();
   }
   /** 離開：關閉這個程式。先試 window.close()（腳本開的視窗會成功）；iOS Safari／主畫面 App 常常不讓關 → 300 毫秒後頁面還在，就換成一個沒有按鈕的結束畫面（重新開啟或重新整理才會再回來）。c13：若這一輪已成功打卡，畫面改顯示工號、店別、時間、上下班與「打卡已成功」（不顯示姓名）；沒有成功打卡則沿用原來的「已結束」文字。 */
@@ -1196,7 +1207,31 @@
     var time = String(o.time == null ? '' : o.time).trim(), at = Number(o.at), store = String(o.store == null ? '' : o.store).trim();
     if (!/^[0-9A-Za-z._-]{1,24}$/.test(id) || !type || !isFinite(at) || at <= 0 || store.length > 60) return null;
     if (time && !/^\d{1,2}:\d{2}(:\d{2})?$/.test(time)) return null;
-    return { v: 1, employeeId: id, store: store, time: time, type: type, test: !!o.test, at: at };
+    var r = { v: 1, employeeId: id, store: store, time: time, type: type, test: !!o.test, at: at };
+    if (o.hist != null) { var h = cleanHistory(o.hist); if (h) r.hist = h; }
+    return r;
+  }
+  /** c16：這個半個月的打卡紀錄（精簡格式）。{ok:true, from, to, days:[{d:'yyyy-MM-dd', i:'HH:mm', is:店, o:'HH:mm', os:店}]} 或 {ok:false}（讀不到）。只收格式正確的；沒有姓名、沒有工號。 */
+  var HIST_DATE_RE = /^\d{4}-\d{2}-\d{2}$/, HIST_TIME_RE = /^\d{1,2}:\d{2}$/;
+  function cleanHistory(h) {
+    if (!h || typeof h !== 'object') return null;
+    if (h.ok === false) return { ok: false };
+    if (h.ok !== true || !HIST_DATE_RE.test(String(h.from)) || !HIST_DATE_RE.test(String(h.to)) || !Array.isArray(h.days) || h.days.length > 31) return null;
+    var days = [], i, d, t1, t2;
+    for (i = 0; i < h.days.length; i++) {
+      d = h.days[i];
+      if (!d || typeof d !== 'object' || !HIST_DATE_RE.test(String(d.d))) return null;
+      t1 = d.i == null ? '' : String(d.i); t2 = d.o == null ? '' : String(d.o);
+      if ((t1 && !HIST_TIME_RE.test(t1)) || (t2 && !HIST_TIME_RE.test(t2))) return null;
+      days.push({ d: String(d.d), i: t1, is: String(d.is == null ? '' : d.is).slice(0, 40), o: t2, os: String(d.os == null ? '' : d.os).slice(0, 40) });
+    }
+    return { ok: true, from: String(h.from), to: String(h.to), days: days };
+  }
+  /** 伺服器 getMyPunchHistory 的回傳 → 精簡格式；不是 ok:true（沒有這個函式的舊後端、沒有權限、逾時）→ {ok:false}。 */
+  function historyFromServer(res) {
+    if (!res || res.ok !== true || !Array.isArray(res.days)) return { ok: false };
+    var days = res.days.map(function (x) { x = x || {}; return { d: x.date, i: x['in'] ? x['in'].time : '', is: x['in'] ? x['in'].store : '', o: x.out ? x.out.time : '', os: x.out ? x.out.store : '' }; });
+    return cleanHistory({ ok: true, from: res.from, to: res.to, days: days }) || { ok: false };
   }
   /** 子視窗：打卡成功當下就送出（不等「離開」）。 */
   function publishPunchResult(sp) {
@@ -1205,6 +1240,33 @@
     try { lsSet(PUNCH_KEY, JSON.stringify(r)); } catch (e) {}
     try { if (window.opener && window.opener !== window) window.opener.postMessage({ tag: PUNCH_MSG, result: r }, location.origin); } catch (e2) {}
     return r;
+  }
+  /** 子視窗：打卡成功後，用「這支手機的綁定」向伺服器要這個半個月的紀錄（只有自己的；伺服器會核對 deviceId 與工號），再用同一條路（postMessage＋localStorage）交給啟動頁。讀不到／沒綁定／舊後端 → 交 {ok:false}。 */
+  var HISTORY_TIMEOUT_MS = 8000, HISTORY_EXIT_WAIT_MS = 3000;
+  function publishHistory(pub, h) {
+    var r = cleanPunchResult(Object.assign({}, pub, { hist: h || { ok: false } }));
+    if (!r) return null;
+    try { lsSet(PUNCH_KEY, JSON.stringify(r)); } catch (e) {}
+    try { if (window.opener && window.opener !== window) window.opener.postMessage({ tag: PUNCH_MSG, result: r }, location.origin); } catch (e2) {}
+    return r;
+  }
+  function loadHistory(pub) {
+    var dev = state.device && UUID_RE_PUNCH.test(String(state.device.deviceId || '')) ? String(state.device.deviceId) : '', p = getProfile();
+    if (!pub || !dev || !p || !STORE) { publishHistory(pub, { ok: false }); return Promise.resolve(); }
+    var payload = { store: STORE.id, employeeId: p.employeeId, deviceId: dev, lang: state.lang }, tt = testToken();
+    if (tt) payload.testToken = String(tt);
+    if (isTestDomain() && state.storePicked) payload.entry = 'test-domain';
+    var pr = Promise.resolve().then(function () { return STANDALONE ? apiCall('getMyPunchHistory', [payload], HISTORY_TIMEOUT_MS) : server('getMyPunchHistory', payload); })
+      .then(historyFromServer, function () { return { ok: false }; })
+      .then(function (h) { publishHistory(pub, h); state.historyPending = null; });
+    state.historyPending = pr;
+    return pr;
+  }
+  function onExitClick() {   // 離開：若還在向伺服器要紀錄，最多等 3 秒（打卡頁一關掉，紀錄就送不回啟動頁了）
+    var hp = state.historyPending;
+    if (!hp || state.dead) { exitApp(); return; }
+    var done = false, go = function () { if (done) return; done = true; exitApp(); };
+    hp.then(go, go); setTimeout(go, HISTORY_EXIT_WAIT_MS);
   }
   function launcherStage() { return state.launchResult ? 'done' : (state.waiting ? 'waiting' : 'ready'); }
   /** c15：啟動頁「這個分頁」的記憶。分頁代號放在 window.name（同一個 Safari 分頁重新載入／被 iOS 丟掉再還原都還在；從 QR 碼新開的分頁是空的）和 sessionStorage；
@@ -1251,7 +1313,8 @@
   function acceptPunchResult(o) {
     var r = cleanPunchResult(o);
     if (!r || !state.launcher || !state.launchedAt || r.at < state.launchedAt) return false;
-    if (state.launchResult && state.launchResult.at >= r.at) return false;
+    var cur = state.launchResult;
+    if (cur && !(r.at > cur.at || (r.at === cur.at && r.hist && !cur.hist))) return false;   // c16：同一筆打卡晚到的「紀錄」可以補上去
     state.launchResult = r; state.waiting = false; saveLauncherTab(); paint(); return true;
   }
   function readStoredPunch() { try { return cleanPunchResult(JSON.parse(lsGet(PUNCH_KEY) || 'null')); } catch (e) { return null; } }
@@ -1869,6 +1932,49 @@
       lines.forEach(function (ln) { var sm = document.createElement('small'); sm.textContent = ln; wl.appendChild(sm); });
     }
   }
+  var HIST_WAIT_MS = 60000;
+  function histMd(ymd) { var m = /^\d{4}-(\d{2})-(\d{2})$/.exec(ymd); return m ? (Number(m[1]) + '/' + Number(m[2])) : ymd; }
+  function histDay(ymd, lang) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd), wd = t('histWd').split('|');
+    if (!m) return ymd;
+    var w = wd[new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))).getUTCDay()] || '';
+    return lang === 'zh' ? histMd(ymd) + ' ' + w : w + ' ' + histMd(ymd);
+  }
+  /** c16：啟動頁成功畫面下方的「這半個月打卡紀錄」。全部用純文字（textContent）；沒有按鈕、沒有連結。 */
+  function renderHistory(r) {
+    var box = $('launch-hist'), body = $('hist-body'), title = $('hist-title');
+    body.textContent = '';
+    if (!r) { box.hidden = true; return; }
+    var h = r.hist, el, msg = function (txt) { var p = document.createElement('p'); p.className = 'hist-msg'; p.textContent = txt; body.appendChild(p); };
+    box.hidden = false;
+    if (!h) {   // 紀錄還在路上（打卡頁剛成功）；超過 1 分鐘還沒來（打卡頁被關掉了）→ 讀不到
+      title.textContent = '';
+      if (wallMs() - r.at < HIST_WAIT_MS) {
+        msg(t('histLoading'));
+        if (!state.histTimer) state.histTimer = setTimeout(function () { state.histTimer = 0; if (!state.dead) paint(); }, Math.max(100, HIST_WAIT_MS - (wallMs() - r.at) + 50));
+      } else msg(t('histUnavail'));
+      return;
+    }
+    if (!h.ok) { title.textContent = ''; msg(t('histUnavail')); return; }
+    title.textContent = t('histTitle', { from: histMd(h.from), to: histMd(h.to) });
+    if (!h.days.length) { msg(t('histPending')); return; }
+    var tbl = document.createElement('table'), thead = document.createElement('thead'), hr = document.createElement('tr'), tb = document.createElement('tbody');
+    tbl.className = 'hist-table';
+    [['histDate', '34%'], ['histIn', '33%'], ['histOut', '33%']].forEach(function (c) { var th = document.createElement('th'); th.scope = 'col'; th.style.width = c[1]; th.textContent = t(c[0]); hr.appendChild(th); });
+    thead.appendChild(hr); tbl.appendChild(thead);
+    var cell = function (tr, time, store) {
+      var td = document.createElement('td');
+      if (!time) { td.className = 'na'; td.textContent = t('histPending'); }
+      else { td.textContent = fmtEndedTime(time, state.lang); if (store && r.store && store !== r.store) { var sp = document.createElement('span'); sp.className = 'st'; sp.textContent = store; td.appendChild(sp); } }
+      tr.appendChild(td);
+    };
+    h.days.forEach(function (d) {
+      var tr = document.createElement('tr'), td = document.createElement('td');
+      td.className = 'd'; td.textContent = histDay(d.d, state.lang); tr.appendChild(td);
+      cell(tr, d.i, d.is); cell(tr, d.o, d.os); tb.appendChild(tr);
+    });
+    tbl.appendChild(tb); body.appendChild(tbl);
+  }
   function paint() {
     if (state.dead) return;
     $('launch-card').hidden = !state.launcher;
@@ -1881,6 +1987,7 @@
       $('launch-intro').hidden = stg !== 'ready'; $('launch-row').hidden = stg !== 'ready'; $('launch-btn').hidden = stg !== 'ready';
       lr.hidden = stg !== 'done'; lr.textContent = stg === 'done' ? punchResultText(state.launchResult) : '';
       var ln = $('launch-note'); ln.hidden = stg !== 'done'; ln.textContent = stg === 'done' ? t('launchNote') : '';
+      renderHistory(stg === 'done' ? state.launchResult : null);
       ['store-pick-card', 'bad-store-card', 'gate-card', 'bind-card', 'bind-wait-card', 'setup-card', 'face-card', 'punch-card'].forEach(function (id) { var e = $(id); if (e) e.hidden = true; });
       document.body.classList.remove('term'); $('testbar').hidden = true;
       return;
@@ -2501,7 +2608,7 @@
     $('setup-save').addEventListener('click', function () { onSaveInfo(); });
     // Face ID 的 create/get 在這個 click 裡同步發出（Safari 需要使用者手勢）。
     Array.prototype.forEach.call(document.querySelectorAll('#gender-group button'), function (b) { b.addEventListener('click', function () { if (!state.busy) setFormGender(b.getAttribute('data-gender')); }); });
-    $('exit-btn').addEventListener('click', exitApp);
+    $('exit-btn').addEventListener('click', onExitClick);
     $('launch-btn').addEventListener('click', onLaunch);
     window.addEventListener('message', function (ev) {   // c14：子視窗打卡成功 → 啟動頁收到（只收同網域）
       if (!state.launcher || !ev || ev.origin !== location.origin) return;
@@ -2546,12 +2653,12 @@
     onEnrollScan: onEnrollScan, onFaceBack: onFaceBack, localLoad: localLoad, enrollLoad: enrollLoad, enrollSave: enrollSave, FACEID_ENABLED: FACEID_ENABLED,
     scanHint: scanHint, averageDescriptor: averageDescriptor, scanFace: scanFace, onSaveInfo: onSaveInfo, onScanPunch: onScanPunch, onFaceIdPunch: onFaceIdPunch,
     defaultType: defaultType, faceIdCreate: faceIdCreate, faceIdGet: faceIdGet,
-    exitApp: exitApp, showEnded: showEnded, endedScreenText: endedScreenText, punchResultText: punchResultText, publishPunchResult: publishPunchResult, acceptPunchResult: acceptPunchResult, launcherSync: launcherSync, launcherStage: launcherStage, cleanPunchResult: cleanPunchResult, PUNCH_KEY: PUNCH_KEY, PUNCH_MSG: PUNCH_MSG, LAUNCHER_KEY: LAUNCHER_KEY, TAB_KEY: TAB_KEY, loadLauncherTabs: loadLauncherTabs, fmtEndedTime: fmtEndedTime, endedStoreLabel: endedStoreLabel, onLaunch: onLaunch, needLauncher: needLauncher, inStandalone: inStandalone, isChildWindow: isChildWindow, childUrl: childUrl, refreshToday: refreshToday, todayLoadKey: todayLoadKey, EXIT_FALLBACK_MS: EXIT_FALLBACK_MS,
+    exitApp: exitApp, showEnded: showEnded, endedScreenText: endedScreenText, punchResultText: punchResultText, cleanHistory: cleanHistory, historyFromServer: historyFromServer, publishHistory: publishHistory, loadHistory: loadHistory, onExitClick: onExitClick, publishPunchResult: publishPunchResult, acceptPunchResult: acceptPunchResult, launcherSync: launcherSync, launcherStage: launcherStage, cleanPunchResult: cleanPunchResult, PUNCH_KEY: PUNCH_KEY, PUNCH_MSG: PUNCH_MSG, LAUNCHER_KEY: LAUNCHER_KEY, TAB_KEY: TAB_KEY, loadLauncherTabs: loadLauncherTabs, fmtEndedTime: fmtEndedTime, endedStoreLabel: endedStoreLabel, onLaunch: onLaunch, needLauncher: needLauncher, inStandalone: inStandalone, isChildWindow: isChildWindow, childUrl: childUrl, refreshToday: refreshToday, todayLoadKey: todayLoadKey, EXIT_FALLBACK_MS: EXIT_FALLBACK_MS,
     detectEnv: detectEnv, probeFaceId: probeFaceId, SCAN: SCAN, cartoonTarget: cartoonTarget, cartoonState: cartoon, drawCartoon: drawCartoon, loadEngine: loadEngine, detectFrame: detectFrameWithFaceApi, grabFrame: grabFrame, rotateCanvas: rotateCanvas, scanOrient: scanOrient, withTimeout: withTimeout, HINT_KEYS: HINT_KEYS, stylizePixels: stylizePixels, liveCrop: liveCrop, rawToPreviewBox: rawToPreviewBox, liveState: live, scanGrabState: scanGrab, setFormGender: setFormGender, cartoonGender: cartoonGender };
 
   document.addEventListener('DOMContentLoaded', function () {
     bind();
-    if (!STANDALONE) state.serverVersion = 'c15';
+    if (!STANDALONE) state.serverVersion = 'c16';
     tickClock(true); state.tickTimer = setInterval(function () { tickClock(false); }, 1000);
     state.env = detectEnv();
     initialBlocks();
