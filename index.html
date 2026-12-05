@@ -11,11 +11,11 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c18">
+<meta name="wwd-standalone" content="c19">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script src="config.js?v=c18"></script>
+<script src="config.js?v=c19"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -94,7 +94,8 @@
   .launch-note { margin:0; padding:0 6px 14px; text-align:center; font-size:15px; font-weight:600; line-height:1.5; color:#4a5868; }
   .launch-today { margin:0 2px 22px; padding:14px 2px 0; border-top:1px solid #e3e9ef; }
   .launch-today h3 { margin:0 0 8px; font-size:15px; font-weight:800; color:var(--brand); text-align:center; }
-   .launch-expired { margin:0; padding:18px 6px 8px; text-align:center; font-size:22px; font-weight:800; line-height:1.5; color:#243b53; word-break:keep-all; overflow-wrap:anywhere; text-wrap:balance; }
+  .launch-expired { margin:0; padding:28px 6px 8px; text-align:center; font-size:22px; font-weight:800; line-height:1.5; color:#243b53; word-break:keep-all; overflow-wrap:anywhere; text-wrap:balance; }
+  .launch-expired-hint { margin:0; padding:0 18px 28px; text-align:center; font-size:16px; font-weight:600; line-height:1.55; color:#4a5868; word-break:keep-all; overflow-wrap:anywhere; text-wrap:balance; }
   .hist-msg { margin:0; padding:8px 4px 4px; text-align:center; font-size:14px; font-weight:600; color:#4a5868; }
   .hist-list { background:#fff; border-radius:12px; overflow:hidden; border:1px solid #e5e5ea; }
   .hist-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 14px; border-bottom:1px solid #e5e5ea; }
@@ -105,6 +106,12 @@
   .hist-row .times .lbl { color:#6b7280; font-size:11px; font-weight:600; margin-right:6px; }
   .hist-row .times .na { color:#8a94a0; font-size:13px; }
   .hist-row .st { display:block; font-size:11px; color:#7a8794; font-weight:600; }
+  .hist-row .hist-test { display:inline-block; margin-left:6px; font-size:10px; font-weight:700; letter-spacing:.02em; color:#8a94a0; background:#eef1f4; border-radius:4px; padding:1px 5px; vertical-align:middle; }
+  .hist-row.with-hours { align-items:flex-start; }
+  .hist-row.with-hours .day-left { min-width:0; flex:1; text-align:left; }
+  .hist-row.with-hours .times { text-align:left; margin-top:4px; }
+  .hist-row.with-hours .hrs { flex:0 0 auto; text-align:right; font-variant-numeric:tabular-nums; font-weight:800; font-size:15px; color:#243b53; white-space:nowrap; padding-top:2px; align-self:center; }
+  .hist-row.with-hours .hrs.na { color:#8a94a0; font-weight:600; font-size:13px; }
   .hist-sheet { position:fixed; inset:0; z-index:80; display:flex; flex-direction:column; justify-content:flex-end; }
   .hist-sheet[hidden] { display:none !important; }
   .hist-sheet-backdrop { position:absolute; inset:0; background:rgba(0,0,0,.4); }
@@ -193,6 +200,7 @@
     <h2 id="launch-title" data-i18n="launchTitle">五味鼎 員工打卡記錄</h2>
     <p class="sub" id="launch-intro" data-i18n="launchIntro">按下面的按鈕開始打卡。</p>
     <p class="launch-expired" id="launch-expired" hidden role="status"></p>
+    <p class="launch-expired-hint" id="launch-expired-hint" hidden></p>
     <div class="big-row single" id="launch-row"><button type="button" class="big b-scan" id="launch-btn"><span data-i18n="launchBtn">開始打卡 / Start</span></button></div>
     <p class="launch-result" id="launch-result" role="status" aria-live="polite" hidden></p>
     <p class="launch-note" id="launch-note" hidden></p>
@@ -325,7 +333,7 @@
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <p class="resetrow"><button type="button" class="tiny" id="reset-btn" data-i18n="resetBtn">清除 indexDB</button> <button type="button" class="tiny" id="redo-btn" hidden data-i18n="redoBtn">重新做第一次設定</button></p>
 </main>
-<footer id="appVersion">版本 c18 · 2026-12-05</footer>
+<footer id="appVersion">版本 c19 · 2026-12-05</footer>
 <div class="hist-sheet" id="hist-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="hist-sheet-who">
   <div class="hist-sheet-backdrop" id="hist-sheet-backdrop"></div>
   <div class="hist-sheet-panel">
@@ -781,7 +789,7 @@
   };
   /** c11：啟動頁、離開、今天的打卡明細（伺服器紀錄）、下班完成、工時。 */
   var C11_I18N = {
-    zh: { launchTitle: '五味鼎 員工打卡記錄', launchIntro: '按下面的按鈕開始打卡。', launchBtn: '開始打卡 / Start', launchNote: '打卡完成，可以關閉 Safari 了。', launchExpired: '工作階段已結束（Session expired）', histTitle: '{from}–{to} 打卡紀錄', histDate: '日期', histIn: '上班', histOut: '下班', histPending: '待補', histUnavail: '紀錄暫時讀不到', histLoading: '紀錄載入中…', histWd: '週日|週一|週二|週三|週四|週五|週六', histBtn: '打卡紀錄 / Check Record', histClose: '關閉', histPeriod: '{from}–{to}', histTodayTitle: '今天打卡',
+    zh: { launchTitle: '五味鼎 員工打卡記錄', launchIntro: '按下面的按鈕開始打卡。', launchBtn: '開始打卡 / Start', launchNote: '打卡完成，可以關閉 Safari 了。', launchExpired: '工作階段已結束（Session expired）', launchExpiredHint: '要再打卡請重新掃店裡的 QR 碼。', histTitle: '{from}–{to} 打卡紀錄', histDate: '日期', histIn: '上班', histOut: '下班', histPending: '待補', histUnavail: '紀錄暫時讀不到', histLoading: '紀錄載入中…', histWd: '週日|週一|週二|週三|週四|週五|週六', histBtn: '打卡紀錄 / Check Record', histClose: '關閉', histPeriod: '{from}–{to}', histTodayTitle: '今天打卡', histTestTag: '測試', histHoursUnit: '小時',
       exitBtn: '離開 / Exit', endedText: '已結束，請關閉此頁 / Session ended, you can close this page',
       endedOkIn: '{id} 在 {store} {time} 上班打卡已成功', endedOkOut: '{id} 在 {store} {time} 下班打卡已成功', endedTestSuffix: '（{tag}）',
       dEmpId: '工號', dName: '姓名', dStore: '店別', dIn: '上班時間', dOut: '下班時間', testTag: '測試',
@@ -792,7 +800,7 @@
       unknownNote: '為了避免重複或漏打，沒有確認前不能打卡。請確認網路後重新開啟本頁（會自動重試）。',
       punchTitleNoRec: '找不到你的上班紀錄', noRecordNote: '找不到你的上班紀錄，所以不能下班。', noRecordOther: '你今天的上班紀錄在另一家店，這家店找不到，所以不能下班。',
       waitNote2: '你今天 {inT} 已上班打卡。\n下班打卡 {from} 開放，現在還不能下班打卡。', confirmNote: '上班紀錄已存到伺服器。要下班時，請在下班時段重新掃 QR 碼或重新開啟本頁。' },
-    en: { launchTitle: 'Wu Wei Din Clock-in Record', launchIntro: 'Tap the button below to start.', launchBtn: 'Start / 開始打卡', launchNote: 'Done. You can close Safari now.', launchExpired: 'Session expired', histTitle: 'Clock-in records {from}–{to}', histDate: 'Date', histIn: 'In', histOut: 'Out', histPending: 'To be filled (待補)', histUnavail: 'Records are temporarily unavailable', histLoading: 'Loading records…', histWd: 'Sun|Mon|Tue|Wed|Thu|Fri|Sat', histBtn: 'Check Record', histClose: 'Close', histPeriod: '{from}–{to}', histTodayTitle: 'Today',
+    en: { launchTitle: 'Wu Wei Din Clock-in Record', launchIntro: 'Tap the button below to start.', launchBtn: 'Start / 開始打卡', launchNote: 'Done. You can close Safari now.', launchExpired: 'Session expired', launchExpiredHint: 'To punch again, scan the store QR code again.', histTitle: 'Clock-in records {from}–{to}', histDate: 'Date', histIn: 'In', histOut: 'Out', histPending: 'To be filled (待補)', histUnavail: 'Records are temporarily unavailable', histLoading: 'Loading records…', histWd: 'Sun|Mon|Tue|Wed|Thu|Fri|Sat', histBtn: 'Check Record', histClose: 'Close', histPeriod: '{from}–{to}', histTodayTitle: 'Today', histTestTag: 'Test', histHoursUnit: 'h',
       exitBtn: 'Exit / 離開', endedText: 'Session ended, you can close this page / 已結束，請關閉此頁',
       endedOkIn: '{id} checked in at {store} at {time}. Clock-in successful.', endedOkOut: '{id} checked out at {store} at {time}. Clock-out successful.', endedTestSuffix: ' ({tag})',
       dEmpId: 'Employee ID', dName: 'Name', dStore: 'Store', dIn: 'Check-in time', dOut: 'Check-out time', testTag: 'TEST',
@@ -803,7 +811,7 @@
       unknownNote: 'To avoid a double or missed punch, you cannot punch until this is confirmed. Check your connection and reopen this page (it retries automatically).',
       punchTitleNoRec: 'No check-in found', noRecordNote: 'No check-in was found for you, so check-out was refused.', noRecordOther: 'Your check-in today is at a different store, so this store cannot find it and check-out was refused.',
       waitNote2: 'You checked in today at {inT}.\nCheck-out opens at {from}. You cannot check out yet.', confirmNote: 'Your check-in is saved on the server. To check out, scan the QR code again or reopen this page during the closing window.' },
-    es: { launchTitle: 'Registro de marcación Wu Wei Din', launchIntro: 'Toque el botón de abajo para empezar.', launchBtn: 'Empezar / Start', launchNote: 'Listo. Ya puede cerrar Safari.', launchExpired: 'Sesión expirada', histTitle: 'Registros de marcación {from}–{to}', histDate: 'Fecha', histIn: 'Entrada', histOut: 'Salida', histPending: 'Pendiente (待補)', histUnavail: 'Registros no disponibles por ahora', histLoading: 'Cargando registros…', histWd: 'dom|lun|mar|mié|jue|vie|sáb', histBtn: 'Ver registros', histClose: 'Cerrar', histPeriod: '{from}–{to}', histTodayTitle: 'Hoy',
+    es: { launchTitle: 'Registro de marcación Wu Wei Din', launchIntro: 'Toque el botón de abajo para empezar.', launchBtn: 'Empezar / Start', launchNote: 'Listo. Ya puede cerrar Safari.', launchExpired: 'Sesión expirada', launchExpiredHint: 'Para marcar de nuevo, escanee otra vez el código QR de la tienda.', histTitle: 'Registros de marcación {from}–{to}', histDate: 'Fecha', histIn: 'Entrada', histOut: 'Salida', histPending: 'Pendiente (待補)', histUnavail: 'Registros no disponibles por ahora', histLoading: 'Cargando registros…', histWd: 'dom|lun|mar|mié|jue|vie|sáb', histBtn: 'Ver registros', histClose: 'Cerrar', histPeriod: '{from}–{to}', histTodayTitle: 'Hoy', histTestTag: 'Prueba', histHoursUnit: 'h',
       exitBtn: 'Salir / Exit', endedText: 'Sesión terminada, puede cerrar esta página / Session ended, you can close this page',
       endedOkIn: '{id} marcó entrada en {store} a las {time} — entrada registrada.', endedOkOut: '{id} marcó salida en {store} a las {time} — salida registrada.', endedTestSuffix: ' ({tag})',
       dEmpId: 'N.º de empleado', dName: 'Nombre', dStore: 'Tienda', dIn: 'Hora de entrada', dOut: 'Hora de salida', testTag: 'PRUEBA',
@@ -823,7 +831,7 @@
   var state = { lang: 'zh', busy: false, engine: null, enginePromise: null, gate: '', lastLoc: null, scanning: false, faceIdSupport: '', env: null,
     punchType: '', blocked: { scan: null, faceid: null }, bind: '', device: null, bound: null, pendingDeviceId: '', bindEmp: null, bindBusy: false, resetBusy: false, storePicked: false,
     enroll: null, pending: null, localReady: false, offline: false, serverVersion: '', viewKey: '',
-    launcher: false, launched: false, inline: false, dead: false, histSheetOpen: false, launchExpired: false, launchExpireArmed: false, expiredPunchAt: 0, today: null, todayFor: '', todayErr: '', todayErrKind: '', todayErrKey: '', todayLoading: false, todayDirty: false, todayRetryAt: 0,
+    launcher: false, launched: false, inline: false, dead: false, histSheetOpen: false, launchExpired: false, launchExpireArmed: false, expiredPunchAt: 0, sessionStart: 0, navType: '', today: null, todayFor: '', todayErr: '', todayErrKind: '', todayErrKey: '', todayLoading: false, todayDirty: false, todayRetryAt: 0,
     justIn: '', completed: null, sessionPunch: null, launchedAt: 0, launchResult: null, waiting: false, tabId: '', historyPending: null, histTimer: 0, refusal: false, refusalFor: '', tickTimer: null };
   function $(id) { return document.getElementById(id); }
   function t(key, vars) {
@@ -1273,7 +1281,7 @@
       if (!d || typeof d !== 'object' || !HIST_DATE_RE.test(String(d.d))) return null;
       t1 = d.i == null ? '' : String(d.i); t2 = d.o == null ? '' : String(d.o);
       if ((t1 && !HIST_TIME_RE.test(t1)) || (t2 && !HIST_TIME_RE.test(t2))) return null;
-      days.push({ d: String(d.d), i: t1, is: String(d.is == null ? '' : d.is).slice(0, 40), o: t2, os: String(d.os == null ? '' : d.os).slice(0, 40) });
+      days.push({ d: String(d.d), i: t1, is: String(d.is == null ? '' : d.is).slice(0, 40), o: t2, os: String(d.os == null ? '' : d.os).slice(0, 40), it: !!d.it, ot: !!d.ot });
     }
     var out = { ok: true, from: String(h.from), to: String(h.to), days: days };
     if (HIST_DATE_RE.test(String(h.today))) out.today = String(h.today);
@@ -1282,7 +1290,7 @@
   /** 伺服器 getMyPunchHistory 的回傳 → 精簡格式；不是 ok:true（沒有這個函式的舊後端、沒有權限、逾時）→ {ok:false}。 */
   function historyFromServer(res) {
     if (!res || res.ok !== true || !Array.isArray(res.days)) return { ok: false };
-    var days = res.days.map(function (x) { x = x || {}; return { d: x.date, i: x['in'] ? x['in'].time : '', is: x['in'] ? x['in'].store : '', o: x.out ? x.out.time : '', os: x.out ? x.out.store : '' }; });
+    var days = res.days.map(function (x) { x = x || {}; var inn = x['in'], out = x.out; return { d: x.date, i: inn ? inn.time : '', is: inn ? inn.store : '', o: out ? out.time : '', os: out ? out.store : '', it: !!(x.it || (inn && inn.test)), ot: !!(x.ot || (out && out.test)) }; });
     return cleanHistory({ ok: true, from: res.from, to: res.to, today: res.today, days: days }) || { ok: false };
   }
   /** 子視窗：打卡成功當下就送出（不等「離開」）。 */
@@ -1332,14 +1340,65 @@
     hp.then(go, go); setTimeout(go, HISTORY_EXIT_WAIT_MS);
   }
   function launcherStage() { return state.launchExpired ? 'expired' : (state.launchResult ? 'done' : (state.waiting ? 'waiting' : 'ready')); }
-  /** c15：啟動頁「這個分頁」的記憶。分頁代號放在 window.name（同一個 Safari 分頁重新載入／被 iOS 丟掉再還原都還在；從 QR 碼新開的分頁是空的）和 sessionStorage；
-   *  按過「開始打卡」的時間與成功結果以分頁代號為鍵存在 localStorage。新開的分頁拿不到舊代號，所以一定是「開始打卡」（下班才打得到）。子視窗不碰 window.name。 */
+  /** c15：啟動頁「這個分頁」的記憶。分頁代號放在 window.name 和 sessionStorage；按過「開始打卡」的時間與成功結果以分頁代號為鍵存在 localStorage。子視窗不碰 window.name。
+   *  c19：iOS 掃店裡 QR 可能在「同一個已開的分頁」載入（舊的 window.name／sessionStorage 還在），所以不能只靠新分頁代號。
+   *  用 navigation type：navigate（掃 QR、打網址、點連結）→ 清掉這個分頁的過期／成功狀態並當成第一次進來；只有 reload 與 back_forward（含 bfcache pageshow persisted）才保留過期畫面。 */
   var LAUNCHER_KEY = 'wwd-clock-launcher-v1', TAB_KEY = 'wwd-clock-launcher-tab-v1', EXPIRED_KEY = 'wwd-clock-launcher-expired-v1', TAB_RE = /^wwd-l-[0-9a-z]{8,24}$/, LAUNCHER_KEEP_MS = 24 * 3600 * 1000, LAUNCHER_KEEP_N = 6;
   function newTabId() {
     var a = '';
     try { var u = new Uint8Array(8); (window.crypto || window.msCrypto).getRandomValues(u); for (var i = 0; i < u.length; i++) a += (u[i] % 36).toString(36); } catch (e) {}
     while (a.length < 10) a += Math.floor(Math.random() * 36).toString(36);
     return 'wwd-l-' + a;
+  }
+  /** 'navigate' | 'reload' | 'back_forward' | …。PerformanceNavigationTiming.type，舊版 performance.navigation.type 當備援。測不到就當 navigate（掃 QR 必須是全新畫面）。 */
+  function navigationType() {
+    try { if (window.wwdClockNavTypeOverride_) return String(window.wwdClockNavTypeOverride_); } catch (e0) {}
+    try {
+      var list = (performance.getEntriesByType && performance.getEntriesByType('navigation')) || [];
+      if (list[0] && list[0].type) return String(list[0].type);
+    } catch (e1) {}
+    try {
+      var t = performance.navigation && performance.navigation.type;
+      if (t === 1 || t === '1') return 'reload';
+      if (t === 2 || t === '2') return 'back_forward';
+      if (t === 0 || t === '0') return 'navigate';
+    } catch (e2) {}
+    return 'navigate';
+  }
+  function shouldKeepLauncherSession(nav) {
+    return nav === 'reload' || nav === 'back_forward';
+  }
+  /** 掃 QR／打網址進來：清掉這個分頁留下的過期旗標、成功紀錄、交過來的 PUNCH_KEY，換新的分頁代號，畫面回到第一次進來的「開始打卡」。 */
+  function resetLauncherForNavigate() {
+    var oldId = '', n = '', ss = '', flag = null, oldEntry = null;
+    try { n = String(window.name || ''); } catch (e0) {}
+    try { ss = String(sessionStorage.getItem(TAB_KEY) || ''); } catch (e1) {}
+    if (TAB_RE.test(n)) oldId = n; else if (TAB_RE.test(ss)) oldId = ss;
+    try { flag = JSON.parse(sessionStorage.getItem(EXPIRED_KEY) || 'null'); } catch (e2) { flag = null; }
+    if (oldId) oldEntry = loadLauncherTabs()[oldId] || null;
+    if (oldId) {
+      var all = loadLauncherTabs();
+      if (all[oldId]) {
+        delete all[oldId];
+        try { lsSet(LAUNCHER_KEY, JSON.stringify({ v: 1, tabs: all })); } catch (e3) {}
+      }
+    }
+    if (oldId && (oldEntry || (flag && flag.v === 1))) {
+      try { localStorage.removeItem(PUNCH_KEY); } catch (e4) {}
+    }
+    try { sessionStorage.removeItem(EXPIRED_KEY); } catch (e5) {}
+    try { sessionStorage.removeItem(TAB_KEY); } catch (e6) {}
+    var id = newTabId();
+    try { window.name = id; } catch (e7) {}
+    try { sessionStorage.setItem(TAB_KEY, id); } catch (e8) {}
+    state.tabId = id;
+    state.launchExpired = false;
+    state.launchExpireArmed = false;
+    state.expiredPunchAt = 0;
+    state.launchResult = null;
+    state.waiting = false;
+    state.launchedAt = 0;
+    state.sessionStart = wallMs();
   }
   function resolveTabId() {
     var id = '', n = '', ss = '';
@@ -1399,7 +1458,7 @@
     delete all[state.tabId];
     try { lsSet(LAUNCHER_KEY, JSON.stringify({ v: 1, tabs: all })); } catch (e) {}
   }
-  /** c18：啟動頁已顯示今天的打卡、且曾在前景看過之後，進背景就清掉畫面與記憶（不分頁關掉）。 */
+  /** c18/c19：啟動頁已顯示今天的打卡、且曾在前景看過之後，進背景就清掉畫面與記憶（不分頁關掉）。c19 過期畫面只留訊息與重新掃 QR 的提示，沒有開始打卡按鈕。 */
   function expireLaunchSession() {
     if (!state.launcher || state.dead || state.launchExpired || !state.launchExpireArmed) return false;
     var punchAt = (state.launchResult && state.launchResult.at) || state.launchedAt || 0;
@@ -1436,10 +1495,17 @@
   /** 載入啟動頁時：用這個分頁的代號找記憶。有成功結果 → 直接顯示成功畫面；只有「按過開始」→ 看打卡頁有沒有留下比開始更新的結果，有就顯示成功，沒有就回到「開始打卡」（只有成功畫面會一直留著；
    *  但保留「按過開始的時間」，之後打卡頁才完成的結果仍然收得到）。沒有代號（新開的分頁）→ 一定是「開始打卡」。 */
   function launcherRestore() {
+    var nav = navigationType();
+    state.navType = nav;
+    if (!shouldKeepLauncherSession(nav)) {
+      resetLauncherForNavigate();
+      return;
+    }
+    state.sessionStart = 0;
     state.tabId = resolveTabId();
     var flag = null;
     try { flag = JSON.parse(sessionStorage.getItem(EXPIRED_KEY) || 'null'); } catch (e0) { flag = null; }
-    if (flag && flag.v === 1) {   // 同一分頁重新載入：只顯示「工作階段已結束」，不再還原舊的打卡
+    if (flag && flag.v === 1) {   // 同一分頁重新載入／往返：只顯示「工作階段已結束」，不再還原舊的打卡
       state.launchExpired = true;
       state.launchExpireArmed = false;
       state.expiredPunchAt = Number(flag.punchAt) || 0;
@@ -1457,15 +1523,7 @@
     if (r && r.at >= e.at) { state.launchResult = r; state.waiting = false; saveLauncherTab(); }
   }
   function onLaunch() {
-    if (state.launchExpired) {
-      state.launchExpired = false;
-      state.launchExpireArmed = false;
-      state.expiredPunchAt = state.expiredPunchAt || 0;   // 仍拒絕已過期那一筆晚到的結果
-      state.launchedAt = 0;
-      state.launchResult = null;
-      state.waiting = false;
-      try { sessionStorage.removeItem(EXPIRED_KEY); } catch (e0) {}
-    }
+    if (state.launchExpired) return false;   // c19：過期畫面沒有開始打卡按鈕；同一分頁維持已結束，要再打卡請重新掃 QR
     var w = null, at = wallMs();
     try { w = window.open(childUrl(), '_blank'); } catch (e) { w = null; }   // '_blank'：子視窗的 window.name 是空的，不會蓋掉啟動頁的分頁代號
     if (w) { if (!state.launchedAt) state.launchedAt = at; state.launchResult = null; state.waiting = true; saveLauncherTab(); paint(); return true; }
@@ -2087,7 +2145,7 @@
     if (!HIST_DATE_RE.test(start) || end < start) return [];
     cur = start;
     while (cur && cur <= end) {
-      out.push(by[cur] || { d: cur, i: '', is: '', o: '', os: '' });
+      out.push(by[cur] || { d: cur, i: '', is: '', o: '', os: '', it: false, ot: false });
       next = histNextDay(cur);
       if (!next || next <= cur) break;
       cur = next;
@@ -2102,26 +2160,80 @@
     if (!key) return null;
     var days = Array.isArray(h.days) ? h.days : [], i, d;
     for (i = 0; i < days.length; i++) { d = days[i]; if (d && d.d === key) return d; }
-    return { d: key, i: '', is: '', o: '', os: '' };
+    return { d: key, i: '', is: '', o: '', os: '', it: false, ot: false };
   }
-  function appendTimeLine(host, labelKey, time, store, curStore) {
+  /** c19：彈窗工時用畫面顯示的 HH:mm（不含秒）計算，方便員工對着手錶核對。跨午夜（下班鐘點 < 上班鐘點）加 24 小時。午餐 15:00–16:00 只扣重疊的分鐘。小數兩位無條件捨去（不是四捨五入）。缺任一側 → null（畫面寫待補）。負數夾成 0。 */
+  function histHmToMin(t) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '').trim());
+    if (!m) return null;
+    var h = +m[1], mi = +m[2];
+    if (h > 23 || mi > 59) return null;
+    return h * 60 + mi;
+  }
+  function histLunchOverlapMin(a, end) {
+    var hit = 0, day, ls, le, ov;
+    for (day = 0; day <= 1; day++) {
+      ls = 15 * 60 + day * 1440;
+      le = 16 * 60 + day * 1440;
+      ov = Math.min(end, le) - Math.max(a, ls);
+      if (ov > 0) hit += ov;
+    }
+    return hit;
+  }
+  function histNetMinutes(inT, outT) {
+    var a = histHmToMin(inT), b = histHmToMin(outT), end, gross, net;
+    if (a == null || b == null) return null;
+    end = b < a ? b + 1440 : b;
+    gross = end - a;
+    if (gross < 0) gross = 0;
+    net = gross - histLunchOverlapMin(a, end);
+    if (net < 0) net = 0;
+    return net;
+  }
+  function histHoursText(inT, outT) {
+    var net = histNetMinutes(inT, outT);
+    if (net == null) return null;
+    return (Math.floor(net * 100 / 60) / 100).toFixed(2);
+  }
+  function appendTimeLine(host, labelKey, time, store, curStore, isTest) {
     var line = document.createElement('span'); line.className = 'io' + (time ? '' : ' na');
     var lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = t(labelKey);
     line.appendChild(lbl);
     var tm = document.createElement('span'); tm.className = 'tm'; tm.textContent = time ? fmtEndedTime(time, state.lang) : t('histPending');
     line.appendChild(tm);
+    if (time && isTest) {
+      var tag = document.createElement('span'); tag.className = 'hist-test'; tag.textContent = t('histTestTag');
+      line.appendChild(tag);
+    }
     if (time && store && curStore && store !== curStore) {
       var sp = document.createElement('span'); sp.className = 'st'; sp.textContent = store; line.appendChild(sp);
     }
     host.appendChild(line);
   }
-  function appendDayRow(list, d, curStore) {
-    var row = document.createElement('div'); row.className = 'hist-row';
-    var left = document.createElement('div'); left.className = 'd'; left.textContent = histDay(d.d, state.lang);
-    var right = document.createElement('div'); right.className = 'times';
-    appendTimeLine(right, 'histIn', d.i, d.is, curStore);
-    appendTimeLine(right, 'histOut', d.o, d.os, curStore);
-    row.appendChild(left); row.appendChild(right); list.appendChild(row);
+  function appendDayRow(list, d, curStore, withHours) {
+    var row = document.createElement('div'); row.className = 'hist-row' + (withHours ? ' with-hours' : '');
+    var left = document.createElement('div'); left.className = withHours ? 'day-left' : 'd';
+    if (withHours) {
+      var dateEl = document.createElement('div'); dateEl.className = 'd'; dateEl.textContent = histDay(d.d, state.lang);
+      left.appendChild(dateEl);
+      var times = document.createElement('div'); times.className = 'times';
+      appendTimeLine(times, 'histIn', d.i, d.is, curStore, d.it);
+      appendTimeLine(times, 'histOut', d.o, d.os, curStore, d.ot);
+      left.appendChild(times);
+      row.appendChild(left);
+      var hrs = document.createElement('div');
+      var txt = histHoursText(d.i, d.o);
+      if (txt == null) { hrs.className = 'hrs na'; hrs.textContent = t('histPending'); }
+      else { hrs.className = 'hrs'; hrs.textContent = txt + ' ' + t('histHoursUnit'); }
+      row.appendChild(hrs);
+    } else {
+      left.textContent = histDay(d.d, state.lang);
+      var right = document.createElement('div'); right.className = 'times';
+      appendTimeLine(right, 'histIn', d.i, d.is, curStore, d.it);
+      appendTimeLine(right, 'histOut', d.o, d.os, curStore, d.ot);
+      row.appendChild(left); row.appendChild(right);
+    }
+    list.appendChild(row);
   }
   /** 彈窗內的半月列表（iPhone 群組列表；c17 規則：from 到今天每天一列，缺的寫待補）。純文字，不讀姓名。載入中／讀不到只寫在彈窗裡。 */
   function renderHistList(body, r) {
@@ -2138,7 +2250,7 @@
     if (!h.ok) { msg(t('histUnavail')); return; }
     var days = fillHistoryDays(h), list = document.createElement('div');
     list.className = 'hist-list';
-    days.forEach(function (d) { appendDayRow(list, d, r.store || ''); });
+    days.forEach(function (d) { appendDayRow(list, d, r.store || '', true); });
     body.appendChild(list);
   }
   /** 啟動頁成功畫面：只顯示今天的上下班（有 today 那一列就用；否則只留成功那一行與 Safari 說明）。不再列出半個月。 */
@@ -2151,7 +2263,7 @@
     box.hidden = false;
     title.textContent = t('histTodayTitle');
     var list = document.createElement('div'); list.className = 'hist-list';
-    appendDayRow(list, day, r.store || '');
+    appendDayRow(list, day, r.store || '', false);
     body.appendChild(list);
   }
   function sessionWhoLabel(sp) {
@@ -2213,11 +2325,13 @@
     if (state.launcher) {
       var stg = launcherStage(), lr = $('launch-result'), ex = $('launch-expired');
       $('launch-intro').hidden = stg !== 'ready';
-      $('launch-row').hidden = stg !== 'ready' && stg !== 'expired';
-      $('launch-btn').hidden = stg !== 'ready' && stg !== 'expired';
+      var lt = $('launch-title'); if (lt) lt.hidden = stg === 'expired';
+      $('launch-row').hidden = stg !== 'ready';
+      $('launch-btn').hidden = stg !== 'ready';
       lr.hidden = stg !== 'done'; lr.textContent = stg === 'done' ? punchResultText(state.launchResult) : '';
       var ln = $('launch-note'); ln.hidden = stg !== 'done'; ln.textContent = stg === 'done' ? t('launchNote') : '';
       if (ex) { ex.hidden = stg !== 'expired'; ex.textContent = stg === 'expired' ? t('launchExpired') : ''; }
+      var eh = $('launch-expired-hint'); if (eh) { eh.hidden = stg !== 'expired'; eh.textContent = stg === 'expired' ? t('launchExpiredHint') : ''; }
       renderLaunchToday(stg === 'done' ? state.launchResult : null);
       if (stg === 'done') armLaunchExpiry();
       ['store-pick-card', 'bad-store-card', 'gate-card', 'bind-card', 'bind-wait-card', 'setup-card', 'face-card', 'punch-card'].forEach(function (id) { var e = $(id); if (e) e.hidden = true; });
@@ -2856,7 +2970,12 @@
       var d = ev.data; if (d && d.tag === PUNCH_MSG) acceptPunchResult(d.result);
     });
     window.addEventListener('storage', function (ev) { if (ev && ev.key === PUNCH_KEY) launcherSync(); });
-    window.addEventListener('focus', launcherSync); window.addEventListener('pageshow', launcherSync);
+    window.addEventListener('focus', launcherSync);
+    window.addEventListener('pageshow', function (ev) {
+      if (!state.launcher) return;
+      if (ev && ev.persisted) { paint(); return; }   // bfcache 還原：保留過期畫面，不當成掃 QR
+      launcherSync();
+    });
     document.addEventListener('visibilitychange', function () {
       if (!state.launcher || state.dead) return;
       if (document.hidden) onLauncherHidden();
@@ -2902,7 +3021,7 @@
     onEnrollScan: onEnrollScan, onFaceBack: onFaceBack, localLoad: localLoad, enrollLoad: enrollLoad, enrollSave: enrollSave, FACEID_ENABLED: FACEID_ENABLED,
     scanHint: scanHint, averageDescriptor: averageDescriptor, scanFace: scanFace, onSaveInfo: onSaveInfo, onScanPunch: onScanPunch, onFaceIdPunch: onFaceIdPunch,
     defaultType: defaultType, faceIdCreate: faceIdCreate, faceIdGet: faceIdGet,
-    exitApp: exitApp, showEnded: showEnded, endedScreenText: endedScreenText, punchResultText: punchResultText, cleanHistory: cleanHistory, historyFromServer: historyFromServer, fillHistoryDays: fillHistoryDays, histNextDay: histNextDay, publishHistory: publishHistory, loadHistory: loadHistory, applyLoadedHistory: applyLoadedHistory, onExitClick: onExitClick, todayHistoryDay: todayHistoryDay, renderHistList: renderHistList, renderLaunchToday: renderLaunchToday, openHistSheet: openHistSheet, closeHistSheet: closeHistSheet, paintHistSheet: paintHistSheet, sessionWhoLabel: sessionWhoLabel, mountHistSheet: mountHistSheet, punchHistResult: punchHistResult, publishPunchResult: publishPunchResult, acceptPunchResult: acceptPunchResult, launcherSync: launcherSync, launcherStage: launcherStage, armLaunchExpiry: armLaunchExpiry, expireLaunchSession: expireLaunchSession, onLauncherHidden: onLauncherHidden, onLauncherVisible: onLauncherVisible, dropLauncherTab: dropLauncherTab, pageIsVisible: pageIsVisible, EXPIRED_KEY: EXPIRED_KEY, cleanPunchResult: cleanPunchResult, PUNCH_KEY: PUNCH_KEY, PUNCH_MSG: PUNCH_MSG, LAUNCHER_KEY: LAUNCHER_KEY, TAB_KEY: TAB_KEY, loadLauncherTabs: loadLauncherTabs, fmtEndedTime: fmtEndedTime, endedStoreLabel: endedStoreLabel, onLaunch: onLaunch, needLauncher: needLauncher, inStandalone: inStandalone, isChildWindow: isChildWindow, childUrl: childUrl, refreshToday: refreshToday, todayLoadKey: todayLoadKey, EXIT_FALLBACK_MS: EXIT_FALLBACK_MS,
+    exitApp: exitApp, showEnded: showEnded, endedScreenText: endedScreenText, punchResultText: punchResultText, cleanHistory: cleanHistory, historyFromServer: historyFromServer, fillHistoryDays: fillHistoryDays, histNextDay: histNextDay, publishHistory: publishHistory, loadHistory: loadHistory, applyLoadedHistory: applyLoadedHistory, onExitClick: onExitClick, todayHistoryDay: todayHistoryDay, histHmToMin: histHmToMin, histLunchOverlapMin: histLunchOverlapMin, histNetMinutes: histNetMinutes, histHoursText: histHoursText, renderHistList: renderHistList, renderLaunchToday: renderLaunchToday, openHistSheet: openHistSheet, closeHistSheet: closeHistSheet, paintHistSheet: paintHistSheet, sessionWhoLabel: sessionWhoLabel, mountHistSheet: mountHistSheet, punchHistResult: punchHistResult, publishPunchResult: publishPunchResult, acceptPunchResult: acceptPunchResult, launcherSync: launcherSync, launcherStage: launcherStage, armLaunchExpiry: armLaunchExpiry, expireLaunchSession: expireLaunchSession, onLauncherHidden: onLauncherHidden, onLauncherVisible: onLauncherVisible, dropLauncherTab: dropLauncherTab, pageIsVisible: pageIsVisible, navigationType: navigationType, shouldKeepLauncherSession: shouldKeepLauncherSession, resetLauncherForNavigate: resetLauncherForNavigate, EXPIRED_KEY: EXPIRED_KEY, cleanPunchResult: cleanPunchResult, PUNCH_KEY: PUNCH_KEY, PUNCH_MSG: PUNCH_MSG, LAUNCHER_KEY: LAUNCHER_KEY, TAB_KEY: TAB_KEY, loadLauncherTabs: loadLauncherTabs, fmtEndedTime: fmtEndedTime, endedStoreLabel: endedStoreLabel, onLaunch: onLaunch, needLauncher: needLauncher, inStandalone: inStandalone, isChildWindow: isChildWindow, childUrl: childUrl, refreshToday: refreshToday, todayLoadKey: todayLoadKey, EXIT_FALLBACK_MS: EXIT_FALLBACK_MS,
     detectEnv: detectEnv, probeFaceId: probeFaceId, SCAN: SCAN, cartoonTarget: cartoonTarget, cartoonState: cartoon, drawCartoon: drawCartoon, loadEngine: loadEngine, detectFrame: detectFrameWithFaceApi, grabFrame: grabFrame, rotateCanvas: rotateCanvas, scanOrient: scanOrient, withTimeout: withTimeout, HINT_KEYS: HINT_KEYS, stylizePixels: stylizePixels, liveCrop: liveCrop, rawToPreviewBox: rawToPreviewBox, liveState: live, scanGrabState: scanGrab, setFormGender: setFormGender, cartoonGender: cartoonGender };
 
   document.addEventListener('DOMContentLoaded', function () {
