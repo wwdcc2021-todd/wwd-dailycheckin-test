@@ -11,11 +11,11 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c12">
+<meta name="wwd-standalone" content="c13">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script src="config.js?v=c12"></script>
+<script src="config.js?v=c13"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -292,7 +292,7 @@
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <p class="resetrow"><button type="button" class="tiny" id="reset-btn" data-i18n="resetBtn">清除 indexDB</button> <button type="button" class="tiny" id="redo-btn" hidden data-i18n="redoBtn">重新做第一次設定</button></p>
 </main>
-<footer id="appVersion">版本 c12 · 2026-12-04</footer>
+<footer id="appVersion">版本 c13 · 2026-12-05</footer>
 <div class="scan" id="scan-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="scan-title">
   <h2 id="scan-title" data-i18n="scanTitle">臉部掃描</h2>
   <div class="scan-stage" aria-hidden="true">
@@ -740,6 +740,7 @@
   var C11_I18N = {
     zh: { launchTitle: '五味鼎 員工打卡', launchIntro: '按下面的按鈕開始打卡。', launchBtn: '開始打卡 / Start', launchOpened: '已在新視窗開啟',
       exitBtn: '離開 / Exit', endedText: '已結束，請關閉此頁 / Session ended, you can close this page',
+      endedOkIn: '{id} 在 {store} {time} 上班打卡已成功', endedOkOut: '{id} 在 {store} {time} 下班打卡已成功', endedTestSuffix: '（{tag}）',
       dEmpId: '工號', dName: '姓名', dStore: '店別', dIn: '上班時間', dOut: '下班時間', testTag: '測試',
       detailsTitle: '伺服器上的上班紀錄', checkinOk: '上班打卡成功，已存到伺服器。', checkoutOk: '下班打卡成功，已存到伺服器。',
       noSecNote: '這筆是舊版紀錄，沒有秒數，只顯示到分。', noSecWork: '工時用分鐘計算（上班紀錄沒有秒數）。',
@@ -750,6 +751,7 @@
       waitNote2: '你今天 {inT} 已上班打卡。\n下班打卡 {from} 開放，現在還不能下班打卡。', confirmNote: '上班紀錄已存到伺服器。要下班時，請在下班時段重新掃 QR 碼或重新開啟本頁。' },
     en: { launchTitle: 'Wu Wei Din Clock-in', launchIntro: 'Tap the button below to start.', launchBtn: 'Start / 開始打卡', launchOpened: 'Opened in a new window',
       exitBtn: 'Exit / 離開', endedText: 'Session ended, you can close this page / 已結束，請關閉此頁',
+      endedOkIn: '{id} checked in at {store} at {time}. Clock-in successful.', endedOkOut: '{id} checked out at {store} at {time}. Clock-out successful.', endedTestSuffix: ' ({tag})',
       dEmpId: 'Employee ID', dName: 'Name', dStore: 'Store', dIn: 'Check-in time', dOut: 'Check-out time', testTag: 'TEST',
       detailsTitle: 'Your check-in on the server', checkinOk: 'Check-in saved on the server.', checkoutOk: 'Check-out saved on the server.',
       noSecNote: 'This is an older record without seconds, so only the minute is shown.', noSecWork: 'Hours are counted in minutes (the check-in record has no seconds).',
@@ -760,6 +762,7 @@
       waitNote2: 'You checked in today at {inT}.\nCheck-out opens at {from}. You cannot check out yet.', confirmNote: 'Your check-in is saved on the server. To check out, scan the QR code again or reopen this page during the closing window.' },
     es: { launchTitle: 'Marcación Wu Wei Din', launchIntro: 'Toque el botón de abajo para empezar.', launchBtn: 'Empezar / Start', launchOpened: 'Abierto en una ventana nueva',
       exitBtn: 'Salir / Exit', endedText: 'Sesión terminada, puede cerrar esta página / Session ended, you can close this page',
+      endedOkIn: '{id} marcó entrada en {store} a las {time} — entrada registrada.', endedOkOut: '{id} marcó salida en {store} a las {time} — salida registrada.', endedTestSuffix: ' ({tag})',
       dEmpId: 'N.º de empleado', dName: 'Nombre', dStore: 'Tienda', dIn: 'Hora de entrada', dOut: 'Hora de salida', testTag: 'PRUEBA',
       detailsTitle: 'Su entrada en el servidor', checkinOk: 'Entrada guardada en el servidor.', checkoutOk: 'Salida guardada en el servidor.',
       noSecNote: 'Es un registro antiguo sin segundos; solo se muestra el minuto.', noSecWork: 'Las horas se cuentan en minutos (el registro de entrada no tiene segundos).',
@@ -777,7 +780,7 @@
     punchType: '', blocked: { scan: null, faceid: null }, bind: '', device: null, bound: null, pendingDeviceId: '', bindEmp: null, bindBusy: false, resetBusy: false, storePicked: false,
     enroll: null, pending: null, localReady: false, offline: false, serverVersion: '', viewKey: '',
     launcher: false, launched: false, inline: false, dead: false, today: null, todayFor: '', todayErr: '', todayErrKind: '', todayErrKey: '', todayLoading: false, todayDirty: false, todayRetryAt: 0,
-    justIn: '', completed: null, refusal: false, refusalFor: '', tickTimer: null };
+    justIn: '', completed: null, sessionPunch: null, refusal: false, refusalFor: '', tickTimer: null };
   function $(id) { return document.getElementById(id); }
   function t(key, vars) {
     var d = I18N[state.lang] || I18N.zh;
@@ -1103,11 +1106,48 @@
       state.today = { ok: true, today: out.today || 'done', employeeId: p.employeeId, checkin: out.checkin || null, checkout: co, work: work };
       state.todayFor = key; state.justIn = '';
     }
+    state.sessionPunch = {
+      employeeId: String((out && out.employeeId) || (p && p.employeeId) || '').trim(),
+      store: endedStoreLabel((out && (out.store || (out.checkin && out.checkin.store))) || ''),
+      time: String((out && out.time) || '').trim(),
+      type: type,
+      test: !!(out && out.test)
+    };
     paint();
   }
-  /** 離開：關閉這個程式。先試 window.close()（腳本開的視窗會成功）；iOS Safari／主畫面 App 常常不讓關 → 300 毫秒後頁面還在，就換成一個沒有按鈕的「已結束」畫面（重新開啟或重新整理才會再回來）。 */
+  /** 離開：關閉這個程式。先試 window.close()（腳本開的視窗會成功）；iOS Safari／主畫面 App 常常不讓關 → 300 毫秒後頁面還在，就換成一個沒有按鈕的結束畫面（重新開啟或重新整理才會再回來）。c13：若這一輪已成功打卡，畫面改顯示工號、店別、時間、上下班與「打卡已成功」（不顯示姓名）；沒有成功打卡則沿用原來的「已結束」文字。 */
   var EXIT_FALLBACK_MS = 300;
   var ENDED_TEXT = '已結束，請關閉此頁 / Session ended, you can close this page';
+  function endedStoreLabel(raw) {
+    var s = String(raw || '').trim(), key = s.toLowerCase(), id, st;
+    if (!s) return (STORE && STORE.label) || '';
+    for (id in STORES_LOCAL) {
+      if (!Object.prototype.hasOwnProperty.call(STORES_LOCAL, id)) continue;
+      st = STORES_LOCAL[id];
+      if (key === id || key === String(st.label).toLowerCase()) return st.label;
+    }
+    if (key.indexOf('fort worth') === 0) return (STORES_LOCAL.fortworth3840 && STORES_LOCAL.fortworth3840.label) || 'Fort Worth 3840';
+    return s;
+  }
+  function fmtEndedTime(raw, lang) {
+    var h, min, m = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(String(raw || '').trim());
+    if (m) { h = Number(m[1]); min = m[2]; }
+    else { var c = chicagoParts(nowMs()); h = c.h; min = (c.m < 10 ? '0' : '') + c.m; }
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    var am = h < 12;
+    lang = lang || (state && state.lang) || 'zh';
+    if (lang === 'en') return h12 + ':' + min + (am ? ' AM' : ' PM');
+    if (lang === 'es') return h12 + ':' + min + (am ? ' a. m.' : ' p. m.');
+    return (am ? '上午 ' : '下午 ') + h12 + ':' + min;
+  }
+  function endedScreenText() {
+    var p = state.sessionPunch, id = p && String(p.employeeId || '').trim();
+    if (!id) return ENDED_TEXT;
+    var key = p.type === '下班' ? 'endedOkOut' : 'endedOkIn';
+    var s = t(key, { id: id, store: p.store || endedStoreLabel(''), time: fmtEndedTime(p.time, state.lang) });
+    if (p.test) s += t('endedTestSuffix', { tag: t('testTag') });
+    return s;
+  }
   function exitApp() {
     if (state.dead) return;
     try { window.close(); } catch (e) {}
@@ -1117,9 +1157,10 @@
   function showEnded() {
     state.dead = true;
     try { if (state.tickTimer) clearInterval(state.tickTimer); } catch (e) {}
-    try { document.title = ENDED_TEXT.split(' / ')[0]; } catch (e1) {}
+    var text = endedScreenText();
+    try { document.title = text; } catch (e1) {}
     document.body.className = ''; document.body.innerHTML = '';
-    var d = document.createElement('div'); d.className = 'ended'; d.setAttribute('role', 'status'); d.textContent = ENDED_TEXT;
+    var d = document.createElement('div'); d.className = 'ended'; d.setAttribute('role', 'status'); d.textContent = text;
     document.body.appendChild(d);
   }
   // ---------- c11：啟動頁（一般瀏覽器分頁從 QR 碼打開 → 先按「開始打卡」→ window.open 開新視窗，離開時才關得掉） ----------
@@ -2398,12 +2439,12 @@
     onEnrollScan: onEnrollScan, onFaceBack: onFaceBack, localLoad: localLoad, enrollLoad: enrollLoad, enrollSave: enrollSave, FACEID_ENABLED: FACEID_ENABLED,
     scanHint: scanHint, averageDescriptor: averageDescriptor, scanFace: scanFace, onSaveInfo: onSaveInfo, onScanPunch: onScanPunch, onFaceIdPunch: onFaceIdPunch,
     defaultType: defaultType, faceIdCreate: faceIdCreate, faceIdGet: faceIdGet,
-    exitApp: exitApp, showEnded: showEnded, onLaunch: onLaunch, needLauncher: needLauncher, inStandalone: inStandalone, isChildWindow: isChildWindow, childUrl: childUrl, refreshToday: refreshToday, todayLoadKey: todayLoadKey, EXIT_FALLBACK_MS: EXIT_FALLBACK_MS,
+    exitApp: exitApp, showEnded: showEnded, endedScreenText: endedScreenText, fmtEndedTime: fmtEndedTime, endedStoreLabel: endedStoreLabel, onLaunch: onLaunch, needLauncher: needLauncher, inStandalone: inStandalone, isChildWindow: isChildWindow, childUrl: childUrl, refreshToday: refreshToday, todayLoadKey: todayLoadKey, EXIT_FALLBACK_MS: EXIT_FALLBACK_MS,
     detectEnv: detectEnv, probeFaceId: probeFaceId, SCAN: SCAN, cartoonTarget: cartoonTarget, cartoonState: cartoon, drawCartoon: drawCartoon, loadEngine: loadEngine, detectFrame: detectFrameWithFaceApi, grabFrame: grabFrame, rotateCanvas: rotateCanvas, scanOrient: scanOrient, withTimeout: withTimeout, HINT_KEYS: HINT_KEYS, stylizePixels: stylizePixels, liveCrop: liveCrop, rawToPreviewBox: rawToPreviewBox, liveState: live, scanGrabState: scanGrab, setFormGender: setFormGender, cartoonGender: cartoonGender };
 
   document.addEventListener('DOMContentLoaded', function () {
     bind();
-    if (!STANDALONE) state.serverVersion = 'c12';
+    if (!STANDALONE) state.serverVersion = 'c13';
     tickClock(true); state.tickTimer = setInterval(function () { tickClock(false); }, 1000);
     state.env = detectEnv();
     initialBlocks();
