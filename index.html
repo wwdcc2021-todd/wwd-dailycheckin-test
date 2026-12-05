@@ -11,11 +11,11 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c17">
+<meta name="wwd-standalone" content="c18">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script src="config.js?v=c17"></script>
+<script src="config.js?v=c18"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -81,23 +81,39 @@
   .details .dnote { grid-column:1 / -1; font-size:12px; color:#8a5a00; font-weight:600; }
   .workline { margin:8px 0 0; font-size:20px; font-weight:800; color:#14532d; text-align:center; }
   .workline small { display:block; margin-top:2px; font-size:14px; font-weight:600; color:#4a5868; }
-  .exit-row { margin-top:16px; }
-  .exit-row .btn { margin-top:0; }
+  .exit-row { margin-top:16px; display:flex; gap:10px; align-items:stretch; }
+  .exit-row .btn { margin-top:0; flex:1; min-width:0; width:auto; }
+  .exit-row.single .btn { flex:1; }
   body.launcher .langs, body.launcher .resetrow, body.launcher .testbar { display:none !important; }
   body.term .langs, body.term .resetrow:not(.change-store), body.term .testbar { display:none !important; }   /* 測試網址的「更換店別」不藏（只有測試網址才有，正式網址本來就沒有） */
-  .ended { min-height:100vh; display:flex; align-items:center; justify-content:center; text-align:center; padding:24px; font-size:20px; font-weight:700; color:#243b53; background:#fff; }
+  .ended-page { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px 16px 40px; background:#fff; }
+  .ended { text-align:center; font-size:20px; font-weight:700; color:#243b53; max-width:400px; width:100%; }
+  .ended-actions { width:100%; max-width:400px; margin-top:20px; }
   .punch-title { margin:14px 0 0; font-size:20px; font-weight:800; color:var(--brand); text-align:center; }
   .launch-result { margin:0; padding:40px 6px 14px; text-align:center; font-size:24px; font-weight:800; line-height:1.55; color:#14532d; word-break:keep-all; overflow-wrap:anywhere; text-wrap:balance; }
-  .launch-note { margin:0; padding:0 6px 30px; text-align:center; font-size:15px; font-weight:600; line-height:1.5; color:#4a5868; }
-  .launch-hist { margin:0 2px 22px; padding:14px 2px 0; border-top:1px solid #e3e9ef; }
-  .launch-hist h3 { margin:0 0 8px; font-size:15px; font-weight:800; color:var(--brand); text-align:center; }
-  .hist-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:14px; }
-  .hist-table th { font-size:12px; font-weight:700; color:#5f7183; text-align:center; padding:4px 2px; border-bottom:1px solid #cfdbe7; }
-  .hist-table td { padding:7px 2px; text-align:center; border-bottom:1px solid #eef2f6; font-variant-numeric:tabular-nums; vertical-align:top; }
-  .hist-table td.d { font-weight:700; text-align:left; padding-left:4px; }
-  .hist-table td.na { font-size:12px; color:#8a94a0; }
-  .hist-table .st { display:block; font-size:11px; color:#7a8794; margin-top:1px; }
+  .launch-note { margin:0; padding:0 6px 14px; text-align:center; font-size:15px; font-weight:600; line-height:1.5; color:#4a5868; }
+  .launch-today { margin:0 2px 22px; padding:14px 2px 0; border-top:1px solid #e3e9ef; }
+  .launch-today h3 { margin:0 0 8px; font-size:15px; font-weight:800; color:var(--brand); text-align:center; }
+   .launch-expired { margin:0; padding:18px 6px 8px; text-align:center; font-size:22px; font-weight:800; line-height:1.5; color:#243b53; word-break:keep-all; overflow-wrap:anywhere; text-wrap:balance; }
   .hist-msg { margin:0; padding:8px 4px 4px; text-align:center; font-size:14px; font-weight:600; color:#4a5868; }
+  .hist-list { background:#fff; border-radius:12px; overflow:hidden; border:1px solid #e5e5ea; }
+  .hist-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 14px; border-bottom:1px solid #e5e5ea; }
+  .hist-row:last-child { border-bottom:0; }
+  .hist-row .d { font-weight:700; font-size:15px; text-align:left; }
+  .hist-row .times { text-align:right; font-variant-numeric:tabular-nums; font-size:14px; line-height:1.45; }
+  .hist-row .times .io { display:block; }
+  .hist-row .times .lbl { color:#6b7280; font-size:11px; font-weight:600; margin-right:6px; }
+  .hist-row .times .na { color:#8a94a0; font-size:13px; }
+  .hist-row .st { display:block; font-size:11px; color:#7a8794; font-weight:600; }
+  .hist-sheet { position:fixed; inset:0; z-index:80; display:flex; flex-direction:column; justify-content:flex-end; }
+  .hist-sheet[hidden] { display:none !important; }
+  .hist-sheet-backdrop { position:absolute; inset:0; background:rgba(0,0,0,.4); }
+  .hist-sheet-panel { position:relative; background:#f2f2f7; border-radius:16px 16px 0 0; padding:8px 16px calc(18px + env(safe-area-inset-bottom,0px)); max-height:86vh; overflow:auto; width:100%; box-shadow:0 -8px 28px rgba(0,0,0,.18); }
+  .hist-sheet-handle { width:36px; height:5px; border-radius:3px; background:#c7c7cc; margin:4px auto 10px; }
+  .hist-sheet-who { margin:0; font-size:17px; font-weight:800; color:#1d2733; text-align:center; word-break:break-word; }
+  .hist-sheet-period { margin:2px 0 14px; font-size:13px; font-weight:600; color:#6b7280; text-align:center; }
+  .hist-sheet-panel .hist-list { margin-bottom:14px; }
+  .hist-sheet-panel #hist-sheet-close { margin-top:4px; }
   .big-row.single { grid-template-columns:1fr; }
   .big-row.single .big { min-height:130px; font-size:24px; }
   .punch-note { margin:12px 0 0; padding:12px; border-radius:12px; background:#eef3f8; border:1px solid #cfdbe7; color:#243b53; font-size:16px; font-weight:700; line-height:1.55; white-space:pre-line; }
@@ -176,10 +192,11 @@
   <section class="card" id="launch-card" hidden>
     <h2 id="launch-title" data-i18n="launchTitle">五味鼎 員工打卡記錄</h2>
     <p class="sub" id="launch-intro" data-i18n="launchIntro">按下面的按鈕開始打卡。</p>
+    <p class="launch-expired" id="launch-expired" hidden role="status"></p>
     <div class="big-row single" id="launch-row"><button type="button" class="big b-scan" id="launch-btn"><span data-i18n="launchBtn">開始打卡 / Start</span></button></div>
     <p class="launch-result" id="launch-result" role="status" aria-live="polite" hidden></p>
     <p class="launch-note" id="launch-note" hidden></p>
-    <section class="launch-hist" id="launch-hist" hidden aria-label="history"><h3 id="hist-title"></h3><div id="hist-body"></div></section>
+    <section class="launch-today" id="launch-today" hidden aria-label="today"><h3 id="hist-title"></h3><div id="hist-body"></div></section>
   </section>
   <p class="model" id="model-status" role="status"></p>
 
@@ -299,13 +316,26 @@
     <div class="result" id="result" hidden></div>
     <p class="dist-note" id="dist-note" hidden></p>
     <p class="diag" id="diag" hidden></p>
-    <div class="exit-row" id="exit-row" hidden><button type="button" class="btn sec" id="exit-btn" data-i18n="exitBtn">離開 / Exit</button></div>
+    <div class="exit-row" id="exit-row" hidden>
+      <button type="button" class="btn" id="hist-btn" hidden data-i18n="histBtn">打卡紀錄 / Check Record</button>
+      <button type="button" class="btn sec" id="exit-btn" data-i18n="exitBtn">離開 / Exit</button>
+    </div>
   </section>
 
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <p class="resetrow"><button type="button" class="tiny" id="reset-btn" data-i18n="resetBtn">清除 indexDB</button> <button type="button" class="tiny" id="redo-btn" hidden data-i18n="redoBtn">重新做第一次設定</button></p>
 </main>
-<footer id="appVersion">版本 c17 · 2026-12-05</footer>
+<footer id="appVersion">版本 c18 · 2026-12-05</footer>
+<div class="hist-sheet" id="hist-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="hist-sheet-who">
+  <div class="hist-sheet-backdrop" id="hist-sheet-backdrop"></div>
+  <div class="hist-sheet-panel">
+    <div class="hist-sheet-handle" aria-hidden="true"></div>
+    <h2 class="hist-sheet-who" id="hist-sheet-who"></h2>
+    <p class="hist-sheet-period" id="hist-sheet-period"></p>
+    <div id="hist-sheet-body"></div>
+    <button type="button" class="btn sec" id="hist-sheet-close" data-i18n="histClose">關閉</button>
+  </div>
+</div>
 <div class="scan" id="scan-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="scan-title">
   <h2 id="scan-title" data-i18n="scanTitle">臉部掃描</h2>
   <div class="scan-stage" aria-hidden="true">
@@ -751,7 +781,7 @@
   };
   /** c11：啟動頁、離開、今天的打卡明細（伺服器紀錄）、下班完成、工時。 */
   var C11_I18N = {
-    zh: { launchTitle: '五味鼎 員工打卡記錄', launchIntro: '按下面的按鈕開始打卡。', launchBtn: '開始打卡 / Start', launchNote: '打卡完成，可以關閉 Safari 了。', histTitle: '{from}–{to} 打卡紀錄', histDate: '日期', histIn: '上班', histOut: '下班', histPending: '待補', histUnavail: '紀錄暫時讀不到', histLoading: '紀錄載入中…', histWd: '週日|週一|週二|週三|週四|週五|週六',
+    zh: { launchTitle: '五味鼎 員工打卡記錄', launchIntro: '按下面的按鈕開始打卡。', launchBtn: '開始打卡 / Start', launchNote: '打卡完成，可以關閉 Safari 了。', launchExpired: '工作階段已結束（Session expired）', histTitle: '{from}–{to} 打卡紀錄', histDate: '日期', histIn: '上班', histOut: '下班', histPending: '待補', histUnavail: '紀錄暫時讀不到', histLoading: '紀錄載入中…', histWd: '週日|週一|週二|週三|週四|週五|週六', histBtn: '打卡紀錄 / Check Record', histClose: '關閉', histPeriod: '{from}–{to}', histTodayTitle: '今天打卡',
       exitBtn: '離開 / Exit', endedText: '已結束，請關閉此頁 / Session ended, you can close this page',
       endedOkIn: '{id} 在 {store} {time} 上班打卡已成功', endedOkOut: '{id} 在 {store} {time} 下班打卡已成功', endedTestSuffix: '（{tag}）',
       dEmpId: '工號', dName: '姓名', dStore: '店別', dIn: '上班時間', dOut: '下班時間', testTag: '測試',
@@ -762,7 +792,7 @@
       unknownNote: '為了避免重複或漏打，沒有確認前不能打卡。請確認網路後重新開啟本頁（會自動重試）。',
       punchTitleNoRec: '找不到你的上班紀錄', noRecordNote: '找不到你的上班紀錄，所以不能下班。', noRecordOther: '你今天的上班紀錄在另一家店，這家店找不到，所以不能下班。',
       waitNote2: '你今天 {inT} 已上班打卡。\n下班打卡 {from} 開放，現在還不能下班打卡。', confirmNote: '上班紀錄已存到伺服器。要下班時，請在下班時段重新掃 QR 碼或重新開啟本頁。' },
-    en: { launchTitle: 'Wu Wei Din Clock-in Record', launchIntro: 'Tap the button below to start.', launchBtn: 'Start / 開始打卡', launchNote: 'Done. You can close Safari now.', histTitle: 'Clock-in records {from}–{to}', histDate: 'Date', histIn: 'In', histOut: 'Out', histPending: 'To be filled (待補)', histUnavail: 'Records are temporarily unavailable', histLoading: 'Loading records…', histWd: 'Sun|Mon|Tue|Wed|Thu|Fri|Sat',
+    en: { launchTitle: 'Wu Wei Din Clock-in Record', launchIntro: 'Tap the button below to start.', launchBtn: 'Start / 開始打卡', launchNote: 'Done. You can close Safari now.', launchExpired: 'Session expired', histTitle: 'Clock-in records {from}–{to}', histDate: 'Date', histIn: 'In', histOut: 'Out', histPending: 'To be filled (待補)', histUnavail: 'Records are temporarily unavailable', histLoading: 'Loading records…', histWd: 'Sun|Mon|Tue|Wed|Thu|Fri|Sat', histBtn: 'Check Record', histClose: 'Close', histPeriod: '{from}–{to}', histTodayTitle: 'Today',
       exitBtn: 'Exit / 離開', endedText: 'Session ended, you can close this page / 已結束，請關閉此頁',
       endedOkIn: '{id} checked in at {store} at {time}. Clock-in successful.', endedOkOut: '{id} checked out at {store} at {time}. Clock-out successful.', endedTestSuffix: ' ({tag})',
       dEmpId: 'Employee ID', dName: 'Name', dStore: 'Store', dIn: 'Check-in time', dOut: 'Check-out time', testTag: 'TEST',
@@ -773,7 +803,7 @@
       unknownNote: 'To avoid a double or missed punch, you cannot punch until this is confirmed. Check your connection and reopen this page (it retries automatically).',
       punchTitleNoRec: 'No check-in found', noRecordNote: 'No check-in was found for you, so check-out was refused.', noRecordOther: 'Your check-in today is at a different store, so this store cannot find it and check-out was refused.',
       waitNote2: 'You checked in today at {inT}.\nCheck-out opens at {from}. You cannot check out yet.', confirmNote: 'Your check-in is saved on the server. To check out, scan the QR code again or reopen this page during the closing window.' },
-    es: { launchTitle: 'Registro de marcación Wu Wei Din', launchIntro: 'Toque el botón de abajo para empezar.', launchBtn: 'Empezar / Start', launchNote: 'Listo. Ya puede cerrar Safari.', histTitle: 'Registros de marcación {from}–{to}', histDate: 'Fecha', histIn: 'Entrada', histOut: 'Salida', histPending: 'Pendiente (待補)', histUnavail: 'Registros no disponibles por ahora', histLoading: 'Cargando registros…', histWd: 'dom|lun|mar|mié|jue|vie|sáb',
+    es: { launchTitle: 'Registro de marcación Wu Wei Din', launchIntro: 'Toque el botón de abajo para empezar.', launchBtn: 'Empezar / Start', launchNote: 'Listo. Ya puede cerrar Safari.', launchExpired: 'Sesión expirada', histTitle: 'Registros de marcación {from}–{to}', histDate: 'Fecha', histIn: 'Entrada', histOut: 'Salida', histPending: 'Pendiente (待補)', histUnavail: 'Registros no disponibles por ahora', histLoading: 'Cargando registros…', histWd: 'dom|lun|mar|mié|jue|vie|sáb', histBtn: 'Ver registros', histClose: 'Cerrar', histPeriod: '{from}–{to}', histTodayTitle: 'Hoy',
       exitBtn: 'Salir / Exit', endedText: 'Sesión terminada, puede cerrar esta página / Session ended, you can close this page',
       endedOkIn: '{id} marcó entrada en {store} a las {time} — entrada registrada.', endedOkOut: '{id} marcó salida en {store} a las {time} — salida registrada.', endedTestSuffix: ' ({tag})',
       dEmpId: 'N.º de empleado', dName: 'Nombre', dStore: 'Tienda', dIn: 'Hora de entrada', dOut: 'Hora de salida', testTag: 'PRUEBA',
@@ -793,7 +823,7 @@
   var state = { lang: 'zh', busy: false, engine: null, enginePromise: null, gate: '', lastLoc: null, scanning: false, faceIdSupport: '', env: null,
     punchType: '', blocked: { scan: null, faceid: null }, bind: '', device: null, bound: null, pendingDeviceId: '', bindEmp: null, bindBusy: false, resetBusy: false, storePicked: false,
     enroll: null, pending: null, localReady: false, offline: false, serverVersion: '', viewKey: '',
-    launcher: false, launched: false, inline: false, dead: false, today: null, todayFor: '', todayErr: '', todayErrKind: '', todayErrKey: '', todayLoading: false, todayDirty: false, todayRetryAt: 0,
+    launcher: false, launched: false, inline: false, dead: false, histSheetOpen: false, launchExpired: false, launchExpireArmed: false, expiredPunchAt: 0, today: null, todayFor: '', todayErr: '', todayErrKind: '', todayErrKey: '', todayLoading: false, todayDirty: false, todayRetryAt: 0,
     justIn: '', completed: null, sessionPunch: null, launchedAt: 0, launchResult: null, waiting: false, tabId: '', historyPending: null, histTimer: 0, refusal: false, refusalFor: '', tickTimer: null };
   function $(id) { return document.getElementById(id); }
   function t(key, vars) {
@@ -831,6 +861,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('.langs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-lang') === state.lang); });
     var sel = $('lang-select'); if (sel) sel.value = state.lang;
     if (state.gate && state.gate !== 'ok' && STORE) showGate(state.gate, state.lastLoc); else paint();
+    if (state.histSheetOpen) paintHistSheet();
   }
 
   var UUID_RE_PUNCH = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -1120,15 +1151,18 @@
       state.today = { ok: true, today: out.today || 'done', employeeId: p.employeeId, checkin: out.checkin || null, checkout: co, work: work };
       state.todayFor = key; state.justIn = '';
     }
+    var nm = p ? displayNames(p) : { first: '', last: '' };
+    var who = String((out && out.employeeName) || ((nm.first + ' ' + nm.last).trim()) || '').trim();
     state.sessionPunch = {
       employeeId: String((out && out.employeeId) || (p && p.employeeId) || '').trim(),
       store: endedStoreLabel((out && (out.store || (out.checkin && out.checkin.store))) || ''),
       time: String((out && out.time) || '').trim(),
       type: type,
-      test: !!(out && out.test)
+      test: !!(out && out.test),
+      name: who.slice(0, 80)
     };
     var pubd = publishPunchResult(state.sessionPunch);
-    if (pubd) loadHistory(pubd);
+    if (pubd) { state.sessionPunch.at = pubd.at; loadHistory(pubd); }
     paint();
   }
   /** 離開：關閉這個程式。先試 window.close()（腳本開的視窗會成功）；iOS Safari／主畫面 App 常常不讓關 → 300 毫秒後頁面還在，就換成一個沒有按鈕的結束畫面（重新開啟或重新整理才會再回來）。c13：若這一輪已成功打卡，畫面改顯示工號、店別、時間、上下班與「打卡已成功」（不顯示姓名）；沒有成功打卡則沿用原來的「已結束」文字。 */
@@ -1173,13 +1207,29 @@
     setTimeout(function () { if (!state.dead) showEnded(); }, EXIT_FALLBACK_MS);
   }
   function showEnded() {
-    state.dead = true;
+    state.dead = true; state.histSheetOpen = false;
     try { if (state.tickTimer) clearInterval(state.tickTimer); } catch (e) {}
     var text = endedScreenText();
     try { document.title = text; } catch (e1) {}
     document.body.className = ''; document.body.innerHTML = '';
+    var page = document.createElement('div'); page.className = 'ended-page';
     var d = document.createElement('div'); d.className = 'ended'; d.setAttribute('role', 'status'); d.textContent = text;
-    document.body.appendChild(d);
+    page.appendChild(d);
+    if (state.sessionPunch) {
+      var row = document.createElement('div'); row.className = 'exit-row ended-actions'; row.id = 'exit-row';
+      var hb = document.createElement('button'); hb.type = 'button'; hb.className = 'btn'; hb.id = 'hist-btn';
+      hb.textContent = t('histBtn');
+      hb.addEventListener('click', openHistSheet);
+      row.appendChild(hb);
+      page.appendChild(row);
+    }
+    document.body.appendChild(page);
+    if (state.sessionPunch) mountHistSheet(document.body);
+  }
+  function punchHistResult() {
+    var sp = state.sessionPunch;
+    if (!sp) return null;
+    return { hist: sp.hist, at: sp.at || 0, store: sp.store || '' };
   }
   // ---------- c11：啟動頁（一般瀏覽器分頁從 QR 碼打開 → 先按「開始打卡」→ window.open 開新視窗，離開時才關得掉） ----------
   function inStandalone() {
@@ -1254,15 +1304,26 @@
   }
   function loadHistory(pub) {
     var dev = state.device && UUID_RE_PUNCH.test(String(state.device.deviceId || '')) ? String(state.device.deviceId) : '', p = getProfile();
-    if (!pub || !dev || !p || !STORE) { publishHistory(pub, { ok: false }); return Promise.resolve(); }
+    if (!pub || !dev || !p || !STORE) { applyLoadedHistory(pub, { ok: false }); return Promise.resolve(); }
     var payload = { store: STORE.id, employeeId: p.employeeId, deviceId: dev, lang: state.lang }, tt = testToken();
     if (tt) payload.testToken = String(tt);
     if (isTestDomain() && state.storePicked) payload.entry = 'test-domain';
     var pr = Promise.resolve().then(function () { return STANDALONE ? apiCall('getMyPunchHistory', [payload], HISTORY_TIMEOUT_MS) : server('getMyPunchHistory', payload); })
       .then(historyFromServer, function () { return { ok: false }; })
-      .then(function (h) { publishHistory(pub, h); state.historyPending = null; });
+      .then(function (h) { applyLoadedHistory(pub, h); });
     state.historyPending = pr;
     return pr;
+  }
+  /** c18：紀錄一回來就交給啟動頁（即使已經按了離開、或結束畫面已出現）。彈窗若已打開，就更新彈窗內容。 */
+  function applyLoadedHistory(pub, h) {
+    h = h || { ok: false };
+    publishHistory(pub, h);   // 一定送出：離開等 3 秒也罷、頁面已 dead 也罷，啟動頁只要還在就能收到
+    state.historyPending = null;
+    if (state.sessionPunch && pub && state.sessionPunch.at === pub.at) {
+      state.sessionPunch.hist = h;
+      if (!state.dead) paint();
+      if (state.histSheetOpen) paintHistSheet();
+    }
   }
   function onExitClick() {   // 離開：若還在向伺服器要紀錄，最多等 3 秒（打卡頁一關掉，紀錄就送不回啟動頁了）
     var hp = state.historyPending;
@@ -1270,10 +1331,10 @@
     var done = false, go = function () { if (done) return; done = true; exitApp(); };
     hp.then(go, go); setTimeout(go, HISTORY_EXIT_WAIT_MS);
   }
-  function launcherStage() { return state.launchResult ? 'done' : (state.waiting ? 'waiting' : 'ready'); }
+  function launcherStage() { return state.launchExpired ? 'expired' : (state.launchResult ? 'done' : (state.waiting ? 'waiting' : 'ready')); }
   /** c15：啟動頁「這個分頁」的記憶。分頁代號放在 window.name（同一個 Safari 分頁重新載入／被 iOS 丟掉再還原都還在；從 QR 碼新開的分頁是空的）和 sessionStorage；
    *  按過「開始打卡」的時間與成功結果以分頁代號為鍵存在 localStorage。新開的分頁拿不到舊代號，所以一定是「開始打卡」（下班才打得到）。子視窗不碰 window.name。 */
-  var LAUNCHER_KEY = 'wwd-clock-launcher-v1', TAB_KEY = 'wwd-clock-launcher-tab-v1', TAB_RE = /^wwd-l-[0-9a-z]{8,24}$/, LAUNCHER_KEEP_MS = 24 * 3600 * 1000, LAUNCHER_KEEP_N = 6;
+  var LAUNCHER_KEY = 'wwd-clock-launcher-v1', TAB_KEY = 'wwd-clock-launcher-tab-v1', EXPIRED_KEY = 'wwd-clock-launcher-expired-v1', TAB_RE = /^wwd-l-[0-9a-z]{8,24}$/, LAUNCHER_KEEP_MS = 24 * 3600 * 1000, LAUNCHER_KEEP_N = 6;
   function newTabId() {
     var a = '';
     try { var u = new Uint8Array(8); (window.crypto || window.msCrypto).getRandomValues(u); for (var i = 0; i < u.length; i++) a += (u[i] % 36).toString(36); } catch (e) {}
@@ -1315,20 +1376,79 @@
   function acceptPunchResult(o) {
     var r = cleanPunchResult(o);
     if (!r || !state.launcher || !state.launchedAt || r.at < state.launchedAt) return false;
+    if (state.launchExpired || (state.expiredPunchAt && r.at <= state.expiredPunchAt)) return false;   // c18：過期後，同一筆（含晚到的紀錄）不再顯示
     var cur = state.launchResult;
     if (cur && !(r.at > cur.at || (r.at === cur.at && r.hist && !cur.hist))) return false;   // c16：同一筆打卡晚到的「紀錄」可以補上去
     state.launchResult = r; state.waiting = false; saveLauncherTab(); paint(); return true;
   }
   function readStoredPunch() { try { return cleanPunchResult(JSON.parse(lsGet(PUNCH_KEY) || 'null')); } catch (e) { return null; } }
-  /** 回到這一頁（visibilitychange／focus／pageshow／storage）時重新讀。c15：沒有任何倒數；成功畫面一出現就一直留著。 */
-  function launcherSync() {
+  function pageIsVisible() {
+    try { if (document.visibilityState) return document.visibilityState === 'visible'; } catch (e) {}
+    return !document.hidden;
+  }
+  /** 成功畫面已經畫出來，而且這一頁當下是看得見的，才解除保險：之後進背景才會清掉。打卡子視窗開著、啟動頁被藏起來時，還不能清。 */
+  function armLaunchExpiry() {
+    if (!state.launcher || state.dead || state.launchExpired || !state.launchResult) return;
+    if (!pageIsVisible()) return;
+    state.launchExpireArmed = true;
+  }
+  function dropLauncherTab() {
+    if (!state.tabId) return;
+    var all = loadLauncherTabs();
+    if (!all[state.tabId]) return;
+    delete all[state.tabId];
+    try { lsSet(LAUNCHER_KEY, JSON.stringify({ v: 1, tabs: all })); } catch (e) {}
+  }
+  /** c18：啟動頁已顯示今天的打卡、且曾在前景看過之後，進背景就清掉畫面與記憶（不分頁關掉）。 */
+  function expireLaunchSession() {
+    if (!state.launcher || state.dead || state.launchExpired || !state.launchExpireArmed) return false;
+    var punchAt = (state.launchResult && state.launchResult.at) || state.launchedAt || 0;
+    state.launchExpired = true;
+    state.launchExpireArmed = false;
+    state.expiredPunchAt = punchAt;
+    state.launchResult = null;
+    state.waiting = false;
+    state.launchedAt = 0;
+    dropLauncherTab();
+    try {
+      var cur = readStoredPunch();
+      if (cur && (!punchAt || cur.at === punchAt || cur.at <= punchAt)) {
+        try { localStorage.removeItem(PUNCH_KEY); } catch (e0) {}
+      }
+    } catch (e1) {}
+    try { sessionStorage.setItem(EXPIRED_KEY, JSON.stringify({ v: 1, punchAt: punchAt })); } catch (e2) {}
+    paint();
+    return true;
+  }
+  function onLauncherHidden() {
+    if (state.launchExpireArmed) expireLaunchSession();
+  }
+  function onLauncherVisible() {
     if (!state.launcher || state.dead) return;
-    if (state.launchedAt) { var r = readStoredPunch(); if (r) acceptPunchResult(r); }
+    if (state.launchResult && !state.launchExpired) armLaunchExpiry();
+    if (state.launchedAt && !state.launchExpired) { var r = readStoredPunch(); if (r) acceptPunchResult(r); }
+  }
+  /** 回到這一頁時重新讀（尚未過期才收）。c18：成功畫面曾在前景顯示過之後，進背景就結束工作階段。 */
+  function launcherSync() {
+    if (!state.launcher || state.dead || state.launchExpired) return;
+    onLauncherVisible();
   }
   /** 載入啟動頁時：用這個分頁的代號找記憶。有成功結果 → 直接顯示成功畫面；只有「按過開始」→ 看打卡頁有沒有留下比開始更新的結果，有就顯示成功，沒有就回到「開始打卡」（只有成功畫面會一直留著；
    *  但保留「按過開始的時間」，之後打卡頁才完成的結果仍然收得到）。沒有代號（新開的分頁）→ 一定是「開始打卡」。 */
   function launcherRestore() {
     state.tabId = resolveTabId();
+    var flag = null;
+    try { flag = JSON.parse(sessionStorage.getItem(EXPIRED_KEY) || 'null'); } catch (e0) { flag = null; }
+    if (flag && flag.v === 1) {   // 同一分頁重新載入：只顯示「工作階段已結束」，不再還原舊的打卡
+      state.launchExpired = true;
+      state.launchExpireArmed = false;
+      state.expiredPunchAt = Number(flag.punchAt) || 0;
+      state.launchResult = null;
+      state.waiting = false;
+      state.launchedAt = 0;
+      dropLauncherTab();
+      return;
+    }
     var e = loadLauncherTabs()[state.tabId];
     if (!e) return;
     state.launchedAt = e.at;
@@ -1337,6 +1457,15 @@
     if (r && r.at >= e.at) { state.launchResult = r; state.waiting = false; saveLauncherTab(); }
   }
   function onLaunch() {
+    if (state.launchExpired) {
+      state.launchExpired = false;
+      state.launchExpireArmed = false;
+      state.expiredPunchAt = state.expiredPunchAt || 0;   // 仍拒絕已過期那一筆晚到的結果
+      state.launchedAt = 0;
+      state.launchResult = null;
+      state.waiting = false;
+      try { sessionStorage.removeItem(EXPIRED_KEY); } catch (e0) {}
+    }
     var w = null, at = wallMs();
     try { w = window.open(childUrl(), '_blank'); } catch (e) { w = null; }   // '_blank'：子視窗的 window.name 是空的，不會蓋掉啟動頁的分頁代號
     if (w) { if (!state.launchedAt) state.launchedAt = at; state.launchResult = null; state.waiting = true; saveLauncherTab(); paint(); return true; }
@@ -1966,40 +2095,113 @@
     }
     return out;
   }
-  /** c16／c17：啟動頁成功畫面下方的「這半個月打卡紀錄」。全部用純文字（textContent）；沒有按鈕、沒有連結。c17 起列出 from 到今天的每一天（空的顯示 待補）。 */
-  function renderHistory(r) {
-    var box = $('launch-hist'), body = $('hist-body'), title = $('hist-title');
+  /** 找出歷史裡「今天」那一列（用伺服器給的 today）。沒有 today 或紀錄讀不到 → null（啟動頁就只顯示成功那一行）。 */
+  function todayHistoryDay(h) {
+    if (!h || h.ok !== true) return null;
+    var key = h.today && HIST_DATE_RE.test(String(h.today)) ? String(h.today) : '';
+    if (!key) return null;
+    var days = Array.isArray(h.days) ? h.days : [], i, d;
+    for (i = 0; i < days.length; i++) { d = days[i]; if (d && d.d === key) return d; }
+    return { d: key, i: '', is: '', o: '', os: '' };
+  }
+  function appendTimeLine(host, labelKey, time, store, curStore) {
+    var line = document.createElement('span'); line.className = 'io' + (time ? '' : ' na');
+    var lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = t(labelKey);
+    line.appendChild(lbl);
+    var tm = document.createElement('span'); tm.className = 'tm'; tm.textContent = time ? fmtEndedTime(time, state.lang) : t('histPending');
+    line.appendChild(tm);
+    if (time && store && curStore && store !== curStore) {
+      var sp = document.createElement('span'); sp.className = 'st'; sp.textContent = store; line.appendChild(sp);
+    }
+    host.appendChild(line);
+  }
+  function appendDayRow(list, d, curStore) {
+    var row = document.createElement('div'); row.className = 'hist-row';
+    var left = document.createElement('div'); left.className = 'd'; left.textContent = histDay(d.d, state.lang);
+    var right = document.createElement('div'); right.className = 'times';
+    appendTimeLine(right, 'histIn', d.i, d.is, curStore);
+    appendTimeLine(right, 'histOut', d.o, d.os, curStore);
+    row.appendChild(left); row.appendChild(right); list.appendChild(row);
+  }
+  /** 彈窗內的半月列表（iPhone 群組列表；c17 規則：from 到今天每天一列，缺的寫待補）。純文字，不讀姓名。載入中／讀不到只寫在彈窗裡。 */
+  function renderHistList(body, r) {
+    if (!body) return;
     body.textContent = '';
-    if (!r) { box.hidden = true; return; }
-    var h = r.hist, el, msg = function (txt) { var p = document.createElement('p'); p.className = 'hist-msg'; p.textContent = txt; body.appendChild(p); };
-    box.hidden = false;
-    if (!h) {   // 紀錄還在路上（打卡頁剛成功）；超過 1 分鐘還沒來（打卡頁被關掉了）→ 讀不到
-      title.textContent = '';
-      if (wallMs() - r.at < HIST_WAIT_MS) {
+    var h = r && r.hist, msg = function (txt) { var p = document.createElement('p'); p.className = 'hist-msg'; p.textContent = txt; body.appendChild(p); };
+    if (!r || !h) {
+      if (r && wallMs() - r.at < HIST_WAIT_MS) {
         msg(t('histLoading'));
-        if (!state.histTimer) state.histTimer = setTimeout(function () { state.histTimer = 0; if (!state.dead) paint(); }, Math.max(100, HIST_WAIT_MS - (wallMs() - r.at) + 50));
+        if (!state.histTimer) state.histTimer = setTimeout(function () { state.histTimer = 0; if (state.histSheetOpen) paintHistSheet(); }, Math.max(100, HIST_WAIT_MS - (wallMs() - r.at) + 50));
       } else msg(t('histUnavail'));
       return;
     }
-    if (!h.ok) { title.textContent = ''; msg(t('histUnavail')); return; }
-    title.textContent = t('histTitle', { from: histMd(h.from), to: histMd(h.to) });
-    var days = fillHistoryDays(h);
-    var tbl = document.createElement('table'), thead = document.createElement('thead'), hr = document.createElement('tr'), tb = document.createElement('tbody');
-    tbl.className = 'hist-table';
-    [['histDate', '34%'], ['histIn', '33%'], ['histOut', '33%']].forEach(function (c) { var th = document.createElement('th'); th.scope = 'col'; th.style.width = c[1]; th.textContent = t(c[0]); hr.appendChild(th); });
-    thead.appendChild(hr); tbl.appendChild(thead);
-    var cell = function (tr, time, store) {
-      var td = document.createElement('td');
-      if (!time) { td.className = 'na'; td.textContent = t('histPending'); }
-      else { td.textContent = fmtEndedTime(time, state.lang); if (store && r.store && store !== r.store) { var sp = document.createElement('span'); sp.className = 'st'; sp.textContent = store; td.appendChild(sp); } }
-      tr.appendChild(td);
-    };
-    days.forEach(function (d) {
-      var tr = document.createElement('tr'), td = document.createElement('td');
-      td.className = 'd'; td.textContent = histDay(d.d, state.lang); tr.appendChild(td);
-      cell(tr, d.i, d.is); cell(tr, d.o, d.os); tb.appendChild(tr);
-    });
-    tbl.appendChild(tb); body.appendChild(tbl);
+    if (!h.ok) { msg(t('histUnavail')); return; }
+    var days = fillHistoryDays(h), list = document.createElement('div');
+    list.className = 'hist-list';
+    days.forEach(function (d) { appendDayRow(list, d, r.store || ''); });
+    body.appendChild(list);
+  }
+  /** 啟動頁成功畫面：只顯示今天的上下班（有 today 那一列就用；否則只留成功那一行與 Safari 說明）。不再列出半個月。 */
+  function renderLaunchToday(r) {
+    var box = $('launch-today'), body = $('hist-body'), title = $('hist-title');
+    if (!box) return;
+    body.textContent = '';
+    var day = r && r.hist ? todayHistoryDay(r.hist) : null;
+    if (!day) { box.hidden = true; if (title) title.textContent = ''; return; }
+    box.hidden = false;
+    title.textContent = t('histTodayTitle');
+    var list = document.createElement('div'); list.className = 'hist-list';
+    appendDayRow(list, day, r.store || '');
+    body.appendChild(list);
+  }
+  function sessionWhoLabel(sp) {
+    var name = sp && String(sp.name || '').trim(), id = sp && String(sp.employeeId || '').trim();
+    if (name && id) return name + ' · ' + id;
+    return name || id || '';
+  }
+  function mountHistSheet(root) {
+    if ($('hist-sheet')) return $('hist-sheet');
+    var sheet = document.createElement('div'); sheet.className = 'hist-sheet'; sheet.id = 'hist-sheet'; sheet.hidden = true;
+    sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-labelledby', 'hist-sheet-who');
+    var bd = document.createElement('div'); bd.className = 'hist-sheet-backdrop'; bd.id = 'hist-sheet-backdrop';
+    var panel = document.createElement('div'); panel.className = 'hist-sheet-panel';
+    var handle = document.createElement('div'); handle.className = 'hist-sheet-handle'; handle.setAttribute('aria-hidden', 'true');
+    var who = document.createElement('h2'); who.className = 'hist-sheet-who'; who.id = 'hist-sheet-who';
+    var period = document.createElement('p'); period.className = 'hist-sheet-period'; period.id = 'hist-sheet-period';
+    var body = document.createElement('div'); body.id = 'hist-sheet-body';
+    var close = document.createElement('button'); close.type = 'button'; close.className = 'btn sec'; close.id = 'hist-sheet-close'; close.textContent = t('histClose');
+    panel.appendChild(handle); panel.appendChild(who); panel.appendChild(period); panel.appendChild(body); panel.appendChild(close);
+    sheet.appendChild(bd); sheet.appendChild(panel);
+    (root || document.body).appendChild(sheet);
+    bindHistSheet(sheet);
+    return sheet;
+  }
+  function bindHistSheet(sheet) {
+    var bd = $('hist-sheet-backdrop'), close = $('hist-sheet-close');
+    if (bd && !bd.getAttribute('data-bound')) { bd.setAttribute('data-bound', '1'); bd.addEventListener('click', closeHistSheet); }
+    if (close && !close.getAttribute('data-bound')) { close.setAttribute('data-bound', '1'); close.addEventListener('click', closeHistSheet); }
+    return sheet;
+  }
+  function paintHistSheet() {
+    var sheet = $('hist-sheet'), who = $('hist-sheet-who'), period = $('hist-sheet-period'), body = $('hist-sheet-body');
+    if (!sheet || !who || !period || !body) return;
+    var r = punchHistResult(), h = r && r.hist;
+    who.textContent = sessionWhoLabel(state.sessionPunch);
+    period.textContent = (h && h.ok) ? t('histPeriod', { from: histMd(h.from), to: histMd(h.to) }) : '';
+    var close = $('hist-sheet-close'); if (close) close.textContent = t('histClose');
+    renderHistList(body, r);
+  }
+  function openHistSheet() {
+    if (!state.sessionPunch) return;
+    var sheet = mountHistSheet(document.body);
+    state.histSheetOpen = true;
+    paintHistSheet();
+    sheet.hidden = false;
+  }
+  function closeHistSheet() {
+    var sheet = $('hist-sheet');
+    state.histSheetOpen = false;
+    if (sheet) sheet.hidden = true;
   }
   function paint() {
     if (state.dead) return;
@@ -2009,11 +2211,15 @@
     if (hdr && hdr.textContent !== want) hdr.textContent = want;
     try { var dt = state.launcher ? want : DOC_TITLE0; if (document.title !== dt) document.title = dt; } catch (e) {}
     if (state.launcher) {
-      var stg = launcherStage(), lr = $('launch-result');
-      $('launch-intro').hidden = stg !== 'ready'; $('launch-row').hidden = stg !== 'ready'; $('launch-btn').hidden = stg !== 'ready';
+      var stg = launcherStage(), lr = $('launch-result'), ex = $('launch-expired');
+      $('launch-intro').hidden = stg !== 'ready';
+      $('launch-row').hidden = stg !== 'ready' && stg !== 'expired';
+      $('launch-btn').hidden = stg !== 'ready' && stg !== 'expired';
       lr.hidden = stg !== 'done'; lr.textContent = stg === 'done' ? punchResultText(state.launchResult) : '';
       var ln = $('launch-note'); ln.hidden = stg !== 'done'; ln.textContent = stg === 'done' ? t('launchNote') : '';
-      renderHistory(stg === 'done' ? state.launchResult : null);
+      if (ex) { ex.hidden = stg !== 'expired'; ex.textContent = stg === 'expired' ? t('launchExpired') : ''; }
+      renderLaunchToday(stg === 'done' ? state.launchResult : null);
+      if (stg === 'done') armLaunchExpiry();
       ['store-pick-card', 'bad-store-card', 'gate-card', 'bind-card', 'bind-wait-card', 'setup-card', 'face-card', 'punch-card'].forEach(function (id) { var e = $(id); if (e) e.hidden = true; });
       document.body.classList.remove('term'); $('testbar').hidden = true;
       return;
@@ -2050,7 +2256,13 @@
       var showRow = v.mode === 'checkin' || v.mode === 'checkout';
       var terminal = !showRow && v.mode !== 'loading';
       document.body.classList.toggle('term', terminal);
-      $('exit-row').hidden = !terminal;
+      var ex = $('exit-row'), hb = $('hist-btn');
+      if (ex) {
+        ex.hidden = !terminal;
+        var showHist = terminal && !!state.sessionPunch;
+        if (hb) hb.hidden = !showHist;
+        ex.classList.toggle('single', !showHist);
+      }
       $('punch-title').textContent = t({ checkin: 'punchTitleIn', checkout: 'punchTitleOut', wait: 'punchTitleWait', confirm: 'punchTitleWait', done: 'punchTitleDone2', loading: 'punchTitleLoading', unknown: (state.todayErrKind === 'server' ? 'punchTitleUnknown2' : 'punchTitleUnknown'), norecord: 'punchTitleNoRec' }[v.mode]);
       paintDetails(p, v);
       if (v.mode === 'norecord') { $('result').hidden = true; $('dist-note').hidden = true; }   // 拒絕畫面只留一句說明（不再疊上伺服器的紅字）
@@ -2066,6 +2278,7 @@
         var typeText = state.punchType === '下班' ? t('clockOut') : t('clockIn');
         $('faceid-sub').textContent = t(faceIdEntry(p) ? 'subFaceId' : 'subFaceIdFirst', { type: typeText });
       }
+      if (state.histSheetOpen) paintHistSheet();
     }
     $('scan-btn').classList.toggle('dim', !!state.blocked.scan);
     $('faceid-btn').classList.toggle('dim', !!state.blocked.faceid);
@@ -2635,6 +2848,8 @@
     // Face ID 的 create/get 在這個 click 裡同步發出（Safari 需要使用者手勢）。
     Array.prototype.forEach.call(document.querySelectorAll('#gender-group button'), function (b) { b.addEventListener('click', function () { if (!state.busy) setFormGender(b.getAttribute('data-gender')); }); });
     $('exit-btn').addEventListener('click', onExitClick);
+    if ($('hist-btn')) $('hist-btn').addEventListener('click', openHistSheet);
+    bindHistSheet($('hist-sheet'));
     $('launch-btn').addEventListener('click', onLaunch);
     window.addEventListener('message', function (ev) {   // c14：子視窗打卡成功 → 啟動頁收到（只收同網域）
       if (!state.launcher || !ev || ev.origin !== location.origin) return;
@@ -2642,7 +2857,15 @@
     });
     window.addEventListener('storage', function (ev) { if (ev && ev.key === PUNCH_KEY) launcherSync(); });
     window.addEventListener('focus', launcherSync); window.addEventListener('pageshow', launcherSync);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) launcherSync(); });
+    document.addEventListener('visibilitychange', function () {
+      if (!state.launcher || state.dead) return;
+      if (document.hidden) onLauncherHidden();
+      else onLauncherVisible();
+    });
+    window.addEventListener('pagehide', function () { if (state.launcher) onLauncherHidden(); });
+    window.addEventListener('blur', function () {   // 備用：只有頁面已經是 hidden 才清，避免點一下位址列就過期
+      if (state.launcher && document.hidden) onLauncherHidden();
+    });
     document.addEventListener('visibilitychange', function () { if (!document.hidden && !state.dead && !state.launcher && getProfile()) refreshToday(); });   // 回到這一頁時重新向伺服器確認今天的狀態
     window.addEventListener('online', function () { if (!state.dead && !state.launcher && getProfile()) refreshToday(); });
     $('scan-btn').addEventListener('click', function () { onScanPunch(state.punchType || '上班'); });
@@ -2679,7 +2902,7 @@
     onEnrollScan: onEnrollScan, onFaceBack: onFaceBack, localLoad: localLoad, enrollLoad: enrollLoad, enrollSave: enrollSave, FACEID_ENABLED: FACEID_ENABLED,
     scanHint: scanHint, averageDescriptor: averageDescriptor, scanFace: scanFace, onSaveInfo: onSaveInfo, onScanPunch: onScanPunch, onFaceIdPunch: onFaceIdPunch,
     defaultType: defaultType, faceIdCreate: faceIdCreate, faceIdGet: faceIdGet,
-    exitApp: exitApp, showEnded: showEnded, endedScreenText: endedScreenText, punchResultText: punchResultText, cleanHistory: cleanHistory, historyFromServer: historyFromServer, fillHistoryDays: fillHistoryDays, histNextDay: histNextDay, publishHistory: publishHistory, loadHistory: loadHistory, onExitClick: onExitClick, publishPunchResult: publishPunchResult, acceptPunchResult: acceptPunchResult, launcherSync: launcherSync, launcherStage: launcherStage, cleanPunchResult: cleanPunchResult, PUNCH_KEY: PUNCH_KEY, PUNCH_MSG: PUNCH_MSG, LAUNCHER_KEY: LAUNCHER_KEY, TAB_KEY: TAB_KEY, loadLauncherTabs: loadLauncherTabs, fmtEndedTime: fmtEndedTime, endedStoreLabel: endedStoreLabel, onLaunch: onLaunch, needLauncher: needLauncher, inStandalone: inStandalone, isChildWindow: isChildWindow, childUrl: childUrl, refreshToday: refreshToday, todayLoadKey: todayLoadKey, EXIT_FALLBACK_MS: EXIT_FALLBACK_MS,
+    exitApp: exitApp, showEnded: showEnded, endedScreenText: endedScreenText, punchResultText: punchResultText, cleanHistory: cleanHistory, historyFromServer: historyFromServer, fillHistoryDays: fillHistoryDays, histNextDay: histNextDay, publishHistory: publishHistory, loadHistory: loadHistory, applyLoadedHistory: applyLoadedHistory, onExitClick: onExitClick, todayHistoryDay: todayHistoryDay, renderHistList: renderHistList, renderLaunchToday: renderLaunchToday, openHistSheet: openHistSheet, closeHistSheet: closeHistSheet, paintHistSheet: paintHistSheet, sessionWhoLabel: sessionWhoLabel, mountHistSheet: mountHistSheet, punchHistResult: punchHistResult, publishPunchResult: publishPunchResult, acceptPunchResult: acceptPunchResult, launcherSync: launcherSync, launcherStage: launcherStage, armLaunchExpiry: armLaunchExpiry, expireLaunchSession: expireLaunchSession, onLauncherHidden: onLauncherHidden, onLauncherVisible: onLauncherVisible, dropLauncherTab: dropLauncherTab, pageIsVisible: pageIsVisible, EXPIRED_KEY: EXPIRED_KEY, cleanPunchResult: cleanPunchResult, PUNCH_KEY: PUNCH_KEY, PUNCH_MSG: PUNCH_MSG, LAUNCHER_KEY: LAUNCHER_KEY, TAB_KEY: TAB_KEY, loadLauncherTabs: loadLauncherTabs, fmtEndedTime: fmtEndedTime, endedStoreLabel: endedStoreLabel, onLaunch: onLaunch, needLauncher: needLauncher, inStandalone: inStandalone, isChildWindow: isChildWindow, childUrl: childUrl, refreshToday: refreshToday, todayLoadKey: todayLoadKey, EXIT_FALLBACK_MS: EXIT_FALLBACK_MS,
     detectEnv: detectEnv, probeFaceId: probeFaceId, SCAN: SCAN, cartoonTarget: cartoonTarget, cartoonState: cartoon, drawCartoon: drawCartoon, loadEngine: loadEngine, detectFrame: detectFrameWithFaceApi, grabFrame: grabFrame, rotateCanvas: rotateCanvas, scanOrient: scanOrient, withTimeout: withTimeout, HINT_KEYS: HINT_KEYS, stylizePixels: stylizePixels, liveCrop: liveCrop, rawToPreviewBox: rawToPreviewBox, liveState: live, scanGrabState: scanGrab, setFormGender: setFormGender, cartoonGender: cartoonGender };
 
   document.addEventListener('DOMContentLoaded', function () {
