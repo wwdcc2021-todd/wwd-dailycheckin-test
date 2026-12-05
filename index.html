@@ -11,11 +11,11 @@
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c20">
+<meta name="wwd-standalone" content="c21">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script src="config.js?v=c20"></script>
+<script src="config.js?v=c21"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -333,7 +333,7 @@
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <p class="resetrow"><button type="button" class="tiny" id="reset-btn" data-i18n="resetBtn">清除 indexDB</button> <button type="button" class="tiny" id="redo-btn" hidden data-i18n="redoBtn">重新做第一次設定</button></p>
 </main>
-<footer id="appVersion">版本 c20 · 2026-12-05</footer>
+<footer id="appVersion">版本 c21 · 2026-12-05</footer>
 <div class="hist-sheet" id="hist-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="hist-sheet-who">
   <div class="hist-sheet-backdrop" id="hist-sheet-backdrop"></div>
   <div class="hist-sheet-panel">
@@ -831,7 +831,7 @@
   var state = { lang: 'zh', busy: false, engine: null, enginePromise: null, gate: '', lastLoc: null, scanning: false, faceIdSupport: '', env: null,
     punchType: '', blocked: { scan: null, faceid: null }, bind: '', device: null, bound: null, pendingDeviceId: '', bindEmp: null, bindBusy: false, resetBusy: false, storePicked: false,
     enroll: null, pending: null, localReady: false, offline: false, serverVersion: '', viewKey: '',
-    launcher: false, launched: false, inline: false, dead: false, histSheetOpen: false, launchExpired: false, launchExpireArmed: false, expiredPunchAt: 0, sessionStart: 0, navType: '', today: null, todayFor: '', todayErr: '', todayErrKind: '', todayErrKey: '', todayLoading: false, todayDirty: false, todayRetryAt: 0,
+    launcher: false, launched: false, inline: false, dead: false, histSheetOpen: false, launchExpired: false, launchExpireArmed: false, inlineArmed: false, expiredPunchAt: 0, sessionStart: 0, navType: '', today: null, todayFor: '', todayErr: '', todayErrKind: '', todayErrKey: '', todayLoading: false, todayDirty: false, todayRetryAt: 0,
     justIn: '', completed: null, sessionPunch: null, launchedAt: 0, launchResult: null, waiting: false, tabId: '', historyPending: null, histTimer: 0, refusal: false, refusalFor: '', tickTimer: null };
   function $(id) { return document.getElementById(id); }
   function t(key, vars) {
@@ -1172,6 +1172,7 @@
     var pubd = publishPunchResult(state.sessionPunch);
     if (pubd) { state.sessionPunch.at = pubd.at; loadHistory(pubd); }
     paint();
+    armInlineExpiry();   // c21：結果已在前景顯示 → 之後進背景就清掉並顯示「工作階段已結束」
   }
   /** 離開：關閉這個程式。先試 window.close()（腳本開的視窗會成功）；iOS Safari／主畫面 App 常常不讓關 → 300 毫秒後頁面還在，就換成一個沒有按鈕的結束畫面（重新開啟或重新整理才會再回來）。c13：若這一輪已成功打卡，畫面改顯示工號、店別、時間、上下班與「打卡已成功」（不顯示姓名）；沒有成功打卡則沿用原來的「已結束」文字。 */
   var EXIT_FALLBACK_MS = 300;
@@ -1210,6 +1211,7 @@
   }
   function exitApp() {
     if (state.dead) return;
+    if (state.inline && !state.launcher) { expireInlineSession(); return; }   // c21：同一個分頁打卡 → 分頁關不掉，原地改成「工作階段已結束」（不嘗試 window.close）
     try { window.close(); } catch (e) {}
     try { if (window.opener || history.length <= 1) window.close(); } catch (e2) {}   // 腳本開的分頁（有 opener）再試一次
     setTimeout(function () { if (!state.dead) showEnded(); }, EXIT_FALLBACK_MS);
@@ -1239,7 +1241,7 @@
     if (!sp) return null;
     return { hist: sp.hist, at: sp.at || 0, store: sp.store || '' };
   }
-  // ---------- c11：啟動頁（一般瀏覽器分頁從 QR 碼打開 → 先按「開始打卡」→ window.open 開新視窗，離開時才關得掉） ----------
+  // ---------- c11／c21：啟動頁（一般瀏覽器分頁從 QR 碼打開 → 先按「開始打卡」→ c21 起在「同一個分頁」直接打卡，不再 window.open；離開 → 原地顯示「工作階段已結束」） ----------
   function inStandalone() {
     var o = window.wwdClockStandaloneOverride_; if (typeof o === 'boolean') return o;
     try { if (window.navigator.standalone === true) return true; } catch (e) {}
@@ -1250,12 +1252,7 @@
     try { return !!window.opener; } catch (e) { return false; }
   }
   function needLauncher() { return STANDALONE && !inStandalone() && !isChildWindow() && !inFrame(); }
-  function childUrl() {
-    var u = String(location.href || '').split('#')[0];
-    return u + (u.indexOf('?') >= 0 ? (/[?&]$/.test(u) ? '' : '&') : '?') + 'w=1';
-  }
-  /** 一定要在使用者按下按鈕的當下呼叫 window.open（iOS Safari 擋掉沒有手勢的）。被擋（回傳 null 或丟錯）→ 就在這個分頁繼續打卡。
-   *  c14：打卡成功後，打卡視窗按「離開」會直接把自己關掉（成功畫面沒機會出現）。所以打卡一成功，子視窗就把結果丟回這個啟動頁（postMessage＋同網域 localStorage＋storage 事件），啟動頁自己顯示「工號 在 店名 時間 上班／下班打卡已成功」。 */
+  /** c14：打卡成功時把結果交給「開啟它的那個頁面」（postMessage＋同網域 localStorage＋storage 事件）。c21 起開始打卡不再開子分頁，所以正常流程沒有接收端；這段保留只為了相容舊連結（?w=1），不會開分頁，也不會畫出舊結果（launchedAt 永遠是 0）。 */
   var PUNCH_KEY = 'wwd-clock-last-punch-v1', PUNCH_MSG = 'wwd-punch-result';
   function wallMs() { return Date.now(); }   // 子視窗與啟動頁在同一支手機，用手機真實時間比先後（不吃測試用的假時鐘）
   /** 只收格式正確的結果；欄位一律當純文字（textContent），不收姓名。 */
@@ -1325,6 +1322,7 @@
   /** c18：紀錄一回來就交給啟動頁（即使已經按了離開、或結束畫面已出現）。彈窗若已打開，就更新彈窗內容。 */
   function applyLoadedHistory(pub, h) {
     h = h || { ok: false };
+    if (state.launchExpired) { state.historyPending = null; return; }   // c21：工作階段已結束（離開／進背景）→ 晚到的紀錄不送出、不畫
     publishHistory(pub, h);   // 一定送出：離開等 3 秒也罷、頁面已 dead 也罷，啟動頁只要還在就能收到
     state.historyPending = null;
     if (state.sessionPunch && pub && state.sessionPunch.at === pub.at) {
@@ -1335,7 +1333,7 @@
   }
   function onExitClick() {   // 離開：若還在向伺服器要紀錄，最多等 3 秒（打卡頁一關掉，紀錄就送不回啟動頁了）
     var hp = state.historyPending;
-    if (!hp || state.dead) { exitApp(); return; }
+    if (!hp || state.dead || state.inline) { exitApp(); return; }   // c21：同一頁不需要等紀錄送回別的分頁
     var done = false, go = function () { if (done) return; done = true; exitApp(); };
     hp.then(go, go); setTimeout(go, HISTORY_EXIT_WAIT_MS);
   }
@@ -1479,10 +1477,43 @@
     paint();
     return true;
   }
+  /** c21：同一個分頁打卡。打卡結果（成功畫面）已在前景顯示後才「上保險」；之後進背景／離開頁面就清掉這一輪的資料，原地顯示「工作階段已結束」。 */
+  function armInlineExpiry() {
+    if (!state.inline || state.launcher || state.dead || state.launchExpired || !state.sessionPunch) return;
+    if (!pageIsVisible()) return;
+    state.inlineArmed = true;
+  }
+  /** 清掉這一輪打卡留在畫面與記憶體的資料（姓名、工號、今天紀錄、打卡紀錄彈窗、訊息）。手機綁定（IndexedDB）不動，下次掃 QR 才能繼續打卡。 */
+  function wipeSessionData() {
+    state.sessionPunch = null; state.today = null; state.todayFor = ''; state.todayErr = ''; state.todayErrKey = '';
+    state.completed = null; state.justIn = ''; state.refusal = false; state.refusalFor = ''; state.historyPending = null; state.histSheetOpen = false;
+    ['who-last', 'who-first', 'who-sub', 'punch-title', 'd-id', 'd-name', 'd-store', 'd-in', 'd-out', 'd-note', 'workline', 'punch-note', 'result', 'dist-note', 'diag', 'status', 'in-details-title', 'hist-sheet-who', 'hist-sheet-period', 'hist-sheet-body', 'scan-hint', 'scan-diag', 'bind-msg', 'bind-who'].forEach(function (id) {
+      var e = $(id); if (e) { e.textContent = ''; }
+    });
+    ['first-name', 'last-name', 'emp-id', 'bind-id', 'bind-staff'].forEach(function (id) { var e = $(id); if (e && 'value' in e) e.value = ''; });
+    var sheet = $('hist-sheet'); if (sheet) sheet.hidden = true;
+    var so = $('scan-overlay'); if (so) so.hidden = true;
+  }
+  /** c21：同一頁的打卡結束（按離開、或結果顯示後進背景／離開頁面）：清資料，顯示 c19 的「工作階段已結束」畫面（沒有開始打卡按鈕；要再打卡請重新掃 QR）。 */
+  function expireInlineSession() {
+    if (state.dead || state.launchExpired || !state.inline) return false;
+    var punchAt = (state.sessionPunch && state.sessionPunch.at) || 0;
+    wipeSessionData();
+    state.inline = false; state.inlineArmed = false;
+    state.launcher = true; state.launchExpired = true; state.launchExpireArmed = false;
+    state.expiredPunchAt = punchAt; state.launchResult = null; state.waiting = false; state.launchedAt = 0;
+    dropLauncherTab();
+    try { var cur = readStoredPunch(); if (cur && (!punchAt || cur.at <= punchAt)) localStorage.removeItem(PUNCH_KEY); } catch (e0) {}
+    try { sessionStorage.setItem(EXPIRED_KEY, JSON.stringify({ v: 1, punchAt: punchAt })); } catch (e1) {}
+    paint();
+    return true;
+  }
   function onLauncherHidden() {
     if (state.launchExpireArmed) expireLaunchSession();
+    else if (state.inlineArmed) expireInlineSession();
   }
   function onLauncherVisible() {
+    if (state.inline && !state.launcher) { armInlineExpiry(); return; }
     if (!state.launcher || state.dead) return;
     if (state.launchResult && !state.launchExpired) armLaunchExpiry();
     if (state.launchedAt && !state.launchExpired) { var r = readStoredPunch(); if (r) acceptPunchResult(r); }
@@ -1515,19 +1546,14 @@
       dropLauncherTab();
       return;
     }
-    var e = loadLauncherTabs()[state.tabId];
-    if (!e) return;
-    state.launchedAt = e.at;
-    if (e.res) { state.launchResult = e.res; state.waiting = false; return; }
-    var r = readStoredPunch();
-    if (r && r.at >= e.at) { state.launchResult = r; state.waiting = false; saveLauncherTab(); }
+    dropLauncherTab();   // c21：不再還原舊版（c20 以前）留下的成功畫面／交接結果；重新載入（沒有過期旗標）回到「開始打卡」
   }
+  /** c21：開始打卡永遠在「這一個分頁」直接進入打卡流程（不 window.open、不開子分頁）。 */
   function onLaunch() {
     if (state.launchExpired) return false;   // c19：過期畫面沒有開始打卡按鈕；同一分頁維持已結束，要再打卡請重新掃 QR
-    var w = null, at = wallMs();
-    try { w = window.open(childUrl(), '_blank'); } catch (e) { w = null; }   // '_blank'：子視窗的 window.name 是空的，不會蓋掉啟動頁的分頁代號
-    if (w) { if (!state.launchedAt) state.launchedAt = at; state.launchResult = null; state.waiting = true; saveLauncherTab(); paint(); return true; }
-    state.launcher = false; state.inline = true; paint(); startApp(); return false;
+    state.launcher = false; state.inline = true; state.inlineArmed = false;
+    paint(); startApp(); preloadEngine();
+    return true;
   }
   function serverHasDeviceTime() { var m = /^c(\d+)/.exec(String(state.serverVersion || '')); return !!m && Number(m[1]) >= 10; }
   /** 被擋的原因（null = 沒被擋）。載入時用權限政策先判斷；Safari 沒有這個 API，就等第一次失敗再判斷。 */
@@ -3009,13 +3035,13 @@
       launcherSync();
     });
     document.addEventListener('visibilitychange', function () {
-      if (!state.launcher || state.dead) return;
+      if ((!state.launcher && !state.inline) || state.dead) return;
       if (document.hidden) onLauncherHidden();
       else onLauncherVisible();
     });
-    window.addEventListener('pagehide', function () { if (state.launcher) onLauncherHidden(); });
+    window.addEventListener('pagehide', function () { if (state.launcher || state.inline) onLauncherHidden(); });
     window.addEventListener('blur', function () {   // 備用：只有頁面已經是 hidden 才清，避免點一下位址列就過期
-      if (state.launcher && document.hidden) onLauncherHidden();
+      if ((state.launcher || state.inline) && document.hidden) onLauncherHidden();
     });
     document.addEventListener('visibilitychange', function () { if (!document.hidden && !state.dead && !state.launcher && getProfile()) refreshToday(); });   // 回到這一頁時重新向伺服器確認今天的狀態
     window.addEventListener('online', function () { if (!state.dead && !state.launcher && getProfile()) refreshToday(); });
@@ -3053,7 +3079,7 @@
     onEnrollScan: onEnrollScan, onFaceBack: onFaceBack, localLoad: localLoad, enrollLoad: enrollLoad, enrollSave: enrollSave, FACEID_ENABLED: FACEID_ENABLED,
     scanHint: scanHint, averageDescriptor: averageDescriptor, scanFace: scanFace, onSaveInfo: onSaveInfo, onScanPunch: onScanPunch, onFaceIdPunch: onFaceIdPunch,
     defaultType: defaultType, faceIdCreate: faceIdCreate, faceIdGet: faceIdGet,
-    exitApp: exitApp, showEnded: showEnded, endedScreenText: endedScreenText, punchResultText: punchResultText, cleanHistory: cleanHistory, historyFromServer: historyFromServer, fillHistoryDays: fillHistoryDays, histNextDay: histNextDay, publishHistory: publishHistory, loadHistory: loadHistory, applyLoadedHistory: applyLoadedHistory, onExitClick: onExitClick, todayHistoryDay: todayHistoryDay, histHmToMin: histHmToMin, histLunchOverlapMin: histLunchOverlapMin, histNetMinutes: histNetMinutes, histHoursText: histHoursText, renderHistList: renderHistList, renderLaunchToday: renderLaunchToday, openHistSheet: openHistSheet, closeHistSheet: closeHistSheet, paintHistSheet: paintHistSheet, sessionWhoLabel: sessionWhoLabel, mountHistSheet: mountHistSheet, punchHistResult: punchHistResult, publishPunchResult: publishPunchResult, acceptPunchResult: acceptPunchResult, launcherSync: launcherSync, launcherStage: launcherStage, armLaunchExpiry: armLaunchExpiry, expireLaunchSession: expireLaunchSession, onLauncherHidden: onLauncherHidden, onLauncherVisible: onLauncherVisible, dropLauncherTab: dropLauncherTab, pageIsVisible: pageIsVisible, navigationType: navigationType, shouldKeepLauncherSession: shouldKeepLauncherSession, resetLauncherForNavigate: resetLauncherForNavigate, EXPIRED_KEY: EXPIRED_KEY, cleanPunchResult: cleanPunchResult, PUNCH_KEY: PUNCH_KEY, PUNCH_MSG: PUNCH_MSG, LAUNCHER_KEY: LAUNCHER_KEY, TAB_KEY: TAB_KEY, loadLauncherTabs: loadLauncherTabs, fmtEndedTime: fmtEndedTime, endedStoreLabel: endedStoreLabel, onLaunch: onLaunch, needLauncher: needLauncher, inStandalone: inStandalone, isChildWindow: isChildWindow, childUrl: childUrl, refreshToday: refreshToday, todayLoadKey: todayLoadKey, EXIT_FALLBACK_MS: EXIT_FALLBACK_MS,
+    exitApp: exitApp, showEnded: showEnded, endedScreenText: endedScreenText, punchResultText: punchResultText, cleanHistory: cleanHistory, historyFromServer: historyFromServer, fillHistoryDays: fillHistoryDays, histNextDay: histNextDay, publishHistory: publishHistory, loadHistory: loadHistory, applyLoadedHistory: applyLoadedHistory, onExitClick: onExitClick, todayHistoryDay: todayHistoryDay, histHmToMin: histHmToMin, histLunchOverlapMin: histLunchOverlapMin, histNetMinutes: histNetMinutes, histHoursText: histHoursText, renderHistList: renderHistList, renderLaunchToday: renderLaunchToday, openHistSheet: openHistSheet, closeHistSheet: closeHistSheet, paintHistSheet: paintHistSheet, sessionWhoLabel: sessionWhoLabel, mountHistSheet: mountHistSheet, punchHistResult: punchHistResult, publishPunchResult: publishPunchResult, acceptPunchResult: acceptPunchResult, launcherSync: launcherSync, launcherStage: launcherStage, armLaunchExpiry: armLaunchExpiry, expireLaunchSession: expireLaunchSession, onLauncherHidden: onLauncherHidden, onLauncherVisible: onLauncherVisible, dropLauncherTab: dropLauncherTab, pageIsVisible: pageIsVisible, navigationType: navigationType, shouldKeepLauncherSession: shouldKeepLauncherSession, resetLauncherForNavigate: resetLauncherForNavigate, EXPIRED_KEY: EXPIRED_KEY, cleanPunchResult: cleanPunchResult, PUNCH_KEY: PUNCH_KEY, PUNCH_MSG: PUNCH_MSG, LAUNCHER_KEY: LAUNCHER_KEY, TAB_KEY: TAB_KEY, loadLauncherTabs: loadLauncherTabs, fmtEndedTime: fmtEndedTime, endedStoreLabel: endedStoreLabel, onLaunch: onLaunch, needLauncher: needLauncher, inStandalone: inStandalone, isChildWindow: isChildWindow, armInlineExpiry: armInlineExpiry, expireInlineSession: expireInlineSession, wipeSessionData: wipeSessionData, refreshToday: refreshToday, todayLoadKey: todayLoadKey, EXIT_FALLBACK_MS: EXIT_FALLBACK_MS,
     detectEnv: detectEnv, probeFaceId: probeFaceId, SCAN: SCAN, cartoonTarget: cartoonTarget, cartoonState: cartoon, drawCartoon: drawCartoon, loadEngine: loadEngine, detectFrame: detectFrameWithFaceApi, grabFrame: grabFrame, rotateCanvas: rotateCanvas, scanOrient: scanOrient, withTimeout: withTimeout, HINT_KEYS: HINT_KEYS, stylizePixels: stylizePixels, liveFrame: liveFrame, liveCrop: liveCrop, rawToPreviewBox: rawToPreviewBox, liveState: live, scanGrabState: scanGrab, setFormGender: setFormGender, cartoonGender: cartoonGender };
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -3064,7 +3090,7 @@
     initialBlocks();
     probeFaceId();
     var saved = lsGet(LANG_KEY) || ((getProfile() || {}).lang) || 'zh';
-    if (needLauncher()) { state.launcher = true; launcherRestore(); applyLang(saved); return; }   // c11：一般瀏覽器分頁 → 只顯示「開始打卡」；按下去才 window.open（不自動開）
+    if (needLauncher()) { state.launcher = true; launcherRestore(); applyLang(saved); return; }   // c11／c21：一般瀏覽器分頁 → 只顯示「開始打卡」；按下去在同一分頁直接開始（不開新分頁）
     applyLang(saved);
     startApp();
     preloadEngine();   // c12：背景預載＋預熱（測試網址原本不預載）
