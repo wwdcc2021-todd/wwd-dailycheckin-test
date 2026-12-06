@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>五味鼎 員工打卡</title>
+<title>五味鼎員工打卡系統</title>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="員工打卡">
 <meta name="application-name" content="員工打卡">
 <meta name="theme-color" content="#1f4e79">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="wwd-standalone" content="c21">
+<meta name="wwd-standalone" content="c22">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script src="config.js?v=c21"></script>
+<script src="config.js?v=c22"></script>
 <style>
   :root { --brand:#1f4e79; --bg:#f4f6f9; --line:#d9dee5; --ok:#1b7a3a; --err:#b71c1c; }
   * { box-sizing:border-box; }
@@ -60,12 +60,12 @@
   .model { font-size:12px; color:#5f7183; margin:0 0 10px; }
   .testbar { position:sticky; top:0; z-index:9; background:#c62828; color:#fff; font-weight:800; font-size:15px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 14px; }
   .testbar button { background:#fff; color:#c62828; border:0; border-radius:8px; padding:6px 10px; font:inherit; font-size:13px; font-weight:800; }
-  /* c9：測試網址手動選店 */
+  
   .store-picks { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
   .store-picks button { width:100%; min-height:54px; border:1px solid var(--brand); border-radius:12px; background:#fff; color:var(--brand); font:inherit; font-size:17px; font-weight:800; cursor:pointer; padding:10px 12px; text-align:center; }
   .store-picks button:active { background:#e8edf3; }
   .change-store { margin:8px 0 0; }
-  /* c10：主畫面（姓名、時鐘）、臉部掃描步驟 */
+  
   .names { margin:0; font-size:18px; font-weight:800; line-height:1.5; }
   .names span { display:block; }
   .names .lbl { display:inline; font-size:13px; font-weight:600; color:#5f7183; margin-right:6px; }
@@ -85,7 +85,7 @@
   .exit-row .btn { margin-top:0; flex:1; min-width:0; width:auto; }
   .exit-row.single .btn { flex:1; }
   body.launcher .langs, body.launcher .resetrow, body.launcher .testbar { display:none !important; }
-  body.term .langs, body.term .resetrow:not(.change-store), body.term .testbar { display:none !important; }   /* 測試網址的「更換店別」不藏（只有測試網址才有，正式網址本來就沒有） */
+  body.term .langs, body.term .resetrow:not(.change-store), body.term .testbar { display:none !important; }   
   .ended-page { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px 16px 40px; background:#fff; }
   .ended { text-align:center; font-size:20px; font-weight:700; color:#243b53; max-width:400px; width:100%; }
   .ended-actions { width:100%; max-width:400px; margin-top:20px; }
@@ -95,7 +95,12 @@
   .launch-today { margin:0 2px 22px; padding:14px 2px 0; border-top:1px solid #e3e9ef; }
   .launch-today h3 { margin:0 0 8px; font-size:15px; font-weight:800; color:var(--brand); text-align:center; }
   .launch-expired { margin:0; padding:28px 6px 8px; text-align:center; font-size:22px; font-weight:800; line-height:1.5; color:#243b53; word-break:keep-all; overflow-wrap:anywhere; text-wrap:balance; }
-  .launch-expired-hint { margin:0; padding:0 18px 28px; text-align:center; font-size:16px; font-weight:600; line-height:1.55; color:#4a5868; word-break:keep-all; overflow-wrap:anywhere; text-wrap:balance; }
+  .launch-expired-hint { margin:0; padding:0 18px 16px; text-align:center; font-size:16px; font-weight:600; line-height:1.55; color:#4a5868; word-break:keep-all; overflow-wrap:anywhere; text-wrap:balance; }
+  .launch-session { margin:0 8px 22px; padding:4px 2px 0; border-top:1px solid #e3e9ef; }
+  .launch-session-row { margin:12px 4px 0; padding:12px 14px; background:#fff; border:1px solid #e3e9ef; border-radius:12px; }
+  .launch-session-row dl { margin:0; display:grid; grid-template-columns:auto 1fr; gap:4px 14px; font-size:15px; }
+  .launch-session-row dt { color:#536579; font-weight:600; }
+  .launch-session-row dd { margin:0; color:#1a1a1a; font-weight:700; word-break:break-word; }
   .hist-msg { margin:0; padding:8px 4px 4px; text-align:center; font-size:14px; font-weight:600; color:#4a5868; }
   .hist-list { background:#fff; border-radius:12px; overflow:hidden; border:1px solid #e5e5ea; }
   .hist-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 14px; border-bottom:1px solid #e5e5ea; }
@@ -126,7 +131,7 @@
   .punch-note { margin:12px 0 0; padding:12px; border-radius:12px; background:#eef3f8; border:1px solid #cfdbe7; color:#243b53; font-size:16px; font-weight:700; line-height:1.55; white-space:pre-line; }
   .offline-note { margin:8px 0 0; font-size:12px; color:#8a5a00; }
   .dist-note { margin:6px 0 0; font-size:11px; color:#7a8794; }
-  /* c8：裝置綁定 */
+  
   .tiny { background:none; border:0; color:#8a94a0; font:inherit; font-size:12px; text-decoration:underline; padding:8px 10px; cursor:pointer; }
   .resetrow { text-align:center; margin:18px 0 0; }
   .bind-msg { min-height:20px; margin:10px 0 0; color:var(--err); font-size:15px; font-weight:600; line-height:1.5; }
@@ -156,10 +161,10 @@
   .scan { position:fixed; inset:0; z-index:60; background:#0d1b2a; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px 20px calc(24px + env(safe-area-inset-bottom,0px)); }
   .scan[hidden] { display:none; }
   .scan h2 { margin:0 0 14px; font-size:19px; }
-  .scan { --sw:min(300px, 80vw, calc(55vh * 0.7692)); }   /* c6：相框比 c5 大約 36%（300px 寬，手機小螢幕自動縮到放得下） */
+  .scan { --sw:min(300px, 80vw, calc(55vh * 0.7692)); }   
   .scan-stage { position:relative; width:var(--sw); height:calc(var(--sw) * 1.3); }
   .scan-stage { border-radius:20px; background:rgba(255,255,255,.06); overflow:hidden; }
-  .scan-live { position:absolute; inset:0; width:100%; height:100%; }   /* c12：即時卡通風格預覽（只顯示、不偵測、不存） */
+  .scan-live { position:absolute; inset:0; width:100%; height:100%; }   /* 即時卡通風格預覽（只顯示、不偵測、不存） */
   .scan-cartoon { position:absolute; inset:0; width:100%; height:100%; }
   .scan-face { position:absolute; inset:0; width:100%; height:100%; }
   .scan-face ellipse { fill:none; stroke:rgba(255,255,255,.55); stroke-width:3; stroke-dasharray:6 6; }
@@ -174,7 +179,7 @@
   .scan-bar i { display:block; height:100%; width:0; background:#5be08a; transition:width .2s; }
   .scan .sub { color:#b8c7d6; text-align:center; max-width:300px; }
   .scan .btn.sec { max-width:300px; }
-  /* c12：從 2×2 像素改成 96×96（opacity .01，看不到、不能點）。Safari 對極小／完全透明的 video 可能不更新畫面；偵測也改成先把畫面畫到畫布再辨識。 */
+  /* 從 2×2 像素改成 96×96（opacity .01，看不到、不能點）。Safari 對極小／完全透明的 video 可能不更新畫面；偵測也改成先把畫面畫到畫布再辨識。 */
   .scan-video { position:absolute; left:0; top:0; width:96px; height:96px; object-fit:cover; opacity:.01; pointer-events:none; z-index:-1; }
   .scan .scan-diag { margin:6px 0 0; max-width:320px; font-size:11px; color:#7f93a8; text-align:center; word-break:break-all; }
   footer { position:fixed; left:0; right:0; bottom:0; text-align:center; font-size:11px; font-weight:600; letter-spacing:.06em; color:#536579; background:rgba(246,247,249,.95); border-top:1px solid #e3e9ef; padding:5px 10px calc(5px + env(safe-area-inset-bottom,0px)); }
@@ -184,7 +189,7 @@
 <header>
   <div class="hdr">
     <div>
-      <h1 id="hdr-title" data-i18n="title">五味鼎 員工打卡</h1>
+      <h1 id="hdr-title" data-i18n="title">五味鼎員工打卡系統</h1>
       <div class="store" id="store-label"></div>
     </div>
     <div class="langs" role="group" aria-label="Language">
@@ -197,10 +202,11 @@
 <div class="testbar" id="testbar" hidden><span data-i18n="testBanner">測試模式 · 不檢查定位</span><button type="button" id="test-exit" data-i18n="testExit">離開測試模式</button></div>
 <main>
   <section class="card" id="launch-card" hidden>
-    <h2 id="launch-title" data-i18n="launchTitle">五味鼎 員工打卡記錄</h2>
+    <h2 id="launch-title" data-i18n="launchTitle">五味鼎員工打卡系統</h2>
     <p class="sub" id="launch-intro" data-i18n="launchIntro">按下面的按鈕開始打卡。</p>
     <p class="launch-expired" id="launch-expired" hidden role="status"></p>
     <p class="launch-expired-hint" id="launch-expired-hint" hidden></p>
+    <section class="launch-session" id="launch-session" hidden aria-label="session-record"></section>
     <div class="big-row single" id="launch-row"><button type="button" class="big b-scan" id="launch-btn"><span data-i18n="launchBtn">開始打卡 / Start</span></button></div>
     <p class="launch-result" id="launch-result" role="status" aria-live="polite" hidden></p>
     <p class="launch-note" id="launch-note" hidden></p>
@@ -333,7 +339,7 @@
   <p class="status" id="status" role="status" aria-live="polite"></p>
   <p class="resetrow"><button type="button" class="tiny" id="reset-btn" data-i18n="resetBtn">清除 indexDB</button> <button type="button" class="tiny" id="redo-btn" hidden data-i18n="redoBtn">重新做第一次設定</button></p>
 </main>
-<footer id="appVersion">版本 c21 · 2026-12-05</footer>
+<footer id="appVersion">版本 c22 · 2026-12-05</footer>
 <div class="hist-sheet" id="hist-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="hist-sheet-who">
   <div class="hist-sheet-backdrop" id="hist-sheet-backdrop"></div>
   <div class="hist-sheet-panel">
@@ -387,14 +393,7 @@
 <script>
 (function () {
   'use strict';
-  /**
-   * c5：同一份檔案兩種入口。
-   *  1) Apps Script 網頁（exec 網址，Google 框架裡）：伺服器 doGet 把店、位置規則、版本注入下面三個佔位字，
-   *     伺服器呼叫走 Apps Script 內建的 run 介面（和 c4 完全相同）。
-   *  2) 獨立網域版（GitHub Pages 最上層頁面，checkin.wuweidinchinesecuisine.com）：建置工具把佔位字換成預設值，
-   *     config.js 設 window.WWD_API_URL = exec 網址；店別讀網址 ?store=，伺服器呼叫改用 fetch POST（text/plain，不觸發 CORS 預檢）。
-   *     鏡頭（getUserMedia）和 Face ID（WebAuthn）在最上層頁面才能用（iPhone Safari）。
-   */
+  /** 同一份檔案兩種入口。 * 1) Apps Script 網頁（exec 網址，Google 框架裡）：伺服器 doGet 把店、位置規則、版本注入下面三個佔位字， * 伺服器呼叫走 Apps Script 內建的 run 介面（和 c4 完全相同）。 * 2) 獨立網域版（GitHub Pages 最上層頁面，checkin.wuweidinchinesecuisine.com）：建置工具把佔位字換成預設值， * config.js 設 window.WWD_API_URL = exec 網址；店別讀網址 ?store=，伺服器呼叫改用 fetch POST（text/plain，不觸發 CORS 預檢）。 * 鏡頭（getUserMedia）和 Face ID（WebAuthn）在最上層頁面才能用（iPhone Safari）。 */
   var STORE = null;
   /** 位置規則（伺服器注入，可用指令碼屬性改）：距離 − min(誤差, accuracyMaxM) ≤ radiusM 才通過。 */
   var GPS_RULE = {"radiusM":150,"accuracyMaxM":100};
@@ -404,12 +403,12 @@
   function apiUrl() {
     var u = ''; try { u = String(window.WWD_API_URL || ''); } catch (e) { u = ''; }
     if (/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/(exec|dev)$/.test(u)) return u;
-    if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(u)) return u;   // 本機測試用假伺服器
+    if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(u)) return u;
     return '';
   }
   var STANDALONE = !inAppsScript() && !!apiUrl();
   var API_TIMEOUT_MS = 30000, CONFIG_TIMEOUT_MS = 6000, MIGRATE_WAIT_MS = 9000;
-  /** 店（跟 Code.gs STORES／STORE_COORDS_DEFAULT 相同，測試會比對）。啟動時再向伺服器讀一次（指令碼屬性 STORE_COORDS 改過座標以伺服器為準）；讀不到就用這份。 */
+  
   var STORES_LOCAL = {
     plano1505: { id: 'plano1505', label: 'Plano 1505', lat: 33.0199295, lng: -96.7114207 },
     lewisville2505: { id: 'lewisville2505', label: 'Lewisville 2505', lat: 33.0022266, lng: -96.9655853 },
@@ -432,38 +431,33 @@
   }
   var PROFILE_KEY = 'wwd-clock-profile-v1';
   var LANG_KEY = 'wwd-clock-lang';
+  var SESSION_LANG_KEY = 'wwd-clock-session-lang-v1';
   var LIB_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js';
   var MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/';
-  /** 臉部比對門檻：128 維特徵的歐氏距離 ≤ 0.50 才算同一人（face-api 常用 0.6，這裡收緊）。 */
+  
   var MATCH_THRESHOLD = 0.5;
   var MIN_CONFIDENCE = 0.5;
   var MAX_SIDE = 640;
-  /** c3：三種驗證方式，各自分開登錄。選擇存在手機。 */
-  var SCAN_KEY = 'wwd-clock-scan-v1';       // 自研掃描的臉部特徵（只在這支手機）
-  var FACEID_KEY = 'wwd-clock-faceid-v1';   // Face ID 密碼金鑰的 credential id（不是生物特徵）
+  
+  var SCAN_KEY = 'wwd-clock-scan-v1';       
+  var FACEID_KEY = 'wwd-clock-faceid-v1';   
   var METHODS = ['scan', 'faceid', 'selfie'];
-  /** c10：Face ID（密碼金鑰）預設不顯示——打卡一律掃臉並跟 IndexedDB 裡的臉部模板比對。待 Todd 確認要不要保留 Face ID 當次要選項。 */
+  /** Face ID（密碼金鑰）預設不顯示——打卡一律掃臉並跟 IndexedDB 裡的臉部模板比對。待 Todd 確認要不要保留 Face ID 當次要選項。 */
   var FACEID_ENABLED = false;
-  /** c10：營業日在 04:00（America/Chicago）換日；跟 Code.gs BUSINESS_DAY_ROLLOVER_MIN 相同（測試會比對）。 */
+  
   var BUSINESS_DAY_ROLLOVER_MIN = 240;
-  /**
-   * c10：下班打卡的開放時段（每店）。*** 暫定值，Todd 要確認 ***：目前程式和設定裡找不到任何打烊時間／營業時間，所以三家店先放同一個暫定值。
-   * from = 開始可以下班打卡的時間（America/Chicago 牆上時間）；to = 結束時間，空字串 = 營業日結束（04:00 換日）為止。
-   */
+  /** 下班打卡的開放時段（每店）。*** 暫定值，Todd 要確認 ***：目前程式和設定裡找不到任何打烊時間／營業時間，所以三家店先放同一個暫定值。 * from = 開始可以下班打卡的時間（America/Chicago 牆上時間）；to = 結束時間，空字串 = 營業日結束（04:00 換日）為止。 */
   var STORE_CLOSING = {
     plano1505: { from: '20:00', to: '' },
     lewisville2505: { from: '20:00', to: '' },
     fortworth3840: { from: '20:00', to: '' }
   };
   var STORE_CLOSING_DEFAULT = { from: '20:00', to: '' };
-  /**
-   * 自研掃描參數。臉框位置用「鏡頭原始畫面」座標（前鏡頭 getUserMedia 畫面沒有左右翻轉）：
-   * 臉在原始畫面左邊 = 人偏到自己的右邊 → 提示「請靠左」。MIRROR 設 true 可反過來（iPhone 實測後再定）。
-   */
+  /** 自研掃描參數。臉框位置用「鏡頭原始畫面」座標（前鏡頭 getUserMedia 畫面沒有左右翻轉）： * 臉在原始畫面左邊 = 人偏到自己的右邊 → 提示「請靠左」。MIRROR 設 true 可反過來（iPhone 實測後再定）。 */
   var SCAN = { minSize: 0.28, maxSize: 0.70, centerTolX: 0.13, centerTolY: 0.13, targetY: 0.45, maxMove: 0.05,
     needSteady: 3, samples: 5, maxSpread: 0.35, intervalMs: 120, timeoutMs: 25000, MIRROR: false,
-    // c12：每次偵測最多等 detectTimeoutMs（超過算「太慢」，重試；連續 maxDetectTimeouts 次就結束）；整個偵測迴圈 timeoutMs 由獨立計時器強制；
-    // 模型載入最多等 engineWaitMs；抓畫面時長邊縮到 grabMaxSide；連續 rotateAfterMisses 次找不到臉 → 輪流試 90/270/180 度。
+    
+    
     liveFps: 24, liveW: 176, liveH: 229, liveSrcMax: 320, detectTimeoutMs: 8000, maxDetectTimeouts: 2, engineWaitMs: 30000, engineLoadMaxMs: 45000, warmUpMaxMs: 15000, grabMaxSide: 640, rotateAfterMisses: 3 };
 
   var I18N = {
@@ -490,7 +484,7 @@
       help3: '往下找到「Safari 網站」› 選「使用 App 期間」，並打開「準確位置」', help4: '回到這裡按「重試」；如果 Safari 問要不要允許位置，選「允許」',
       testBanner: '測試模式 · 不檢查定位', testExit: '離開測試模式', testTitle: '測試模式', testCancel: '取消', testOk: '確定',
       testChecking: '確認中…', testExpired: '測試模式已過期或無效，已回到一般模式。',
-      title: '五味鼎 員工打卡', badStoreTitle: 'QR 碼不正確', badStoreText: '請掃描店裡張貼的打卡 QR 碼再打開。',
+      title: '五味鼎員工打卡系統', badStoreTitle: 'QR 碼不正確', badStoreText: '請掃描店裡張貼的打卡 QR 碼再打開。',
       setupTitle: '第一次使用：設定',
       consent1: '打卡時用前鏡頭（自研掃描或自拍）或 iPhone Face ID 確認本人，比對只在這支手機上做。臉部資料只存在這支手機，照片和臉部資料都不會上傳。',
       consent2: '位置也只在這支手機上確認，座標不會上傳。伺服器只記錄你的姓名、工號、性別、店別和打卡時間。',
@@ -565,7 +559,7 @@
       help3: 'Scroll to "Safari Websites" › choose "While Using the App" and turn on "Precise Location"', help4: 'Come back and tap Retry. If Safari asks about your location, tap Allow.',
       testBanner: 'TEST MODE · location not checked', testExit: 'Exit test mode', testTitle: 'Test mode', testCancel: 'Cancel', testOk: 'OK',
       testChecking: 'Checking…', testExpired: 'Test mode expired or is invalid. Back to normal mode.',
-      title: 'Wu Wei Din Clock-in', badStoreTitle: 'Wrong QR code', badStoreText: 'Please scan the clock-in QR code posted in the store.',
+      title: 'Wu Wei Din Clock-in System', badStoreTitle: 'Wrong QR code', badStoreText: 'Please scan the clock-in QR code posted in the store.',
       setupTitle: 'First-time setup',
       consent1: 'To clock in, the front camera (custom scan or selfie) or iPhone Face ID confirms it is you, and matching happens on this phone only. Your face data stays on this phone; no photo or face data is uploaded.',
       consent2: 'Your location is also checked on this phone only; coordinates are not uploaded. The server only records your name, employee ID, gender, store and punch time.',
@@ -640,7 +634,7 @@
       help3: 'Busque "Sitios web de Safari" › elija "Al usar la app" y active "Ubicación exacta"', help4: 'Regrese y toque Reintentar. Si Safari pregunta por la ubicación, toque Permitir.',
       testBanner: 'MODO DE PRUEBA · no se revisa la ubicación', testExit: 'Salir del modo de prueba', testTitle: 'Modo de prueba', testCancel: 'Cancelar', testOk: 'Aceptar',
       testChecking: 'Revisando…', testExpired: 'El modo de prueba venció o no es válido. Volvió al modo normal.',
-      title: 'Wu Wei Din Registro de asistencia', badStoreTitle: 'Código QR incorrecto', badStoreText: 'Escanee el código QR de asistencia que está en la tienda.',
+      title: 'Sistema de marcación Wu Wei Din', badStoreTitle: 'Código QR incorrecto', badStoreText: 'Escanee el código QR de asistencia que está en la tienda.',
       setupTitle: 'Configuración inicial',
       consent1: 'Para marcar, la cámara frontal (escaneo propio o selfie) o Face ID del iPhone confirma que es usted, y la comparación se hace solo en este teléfono. Los datos de su cara se quedan en este teléfono; no se sube ninguna foto ni dato facial.',
       consent2: 'La ubicación también se revisa solo en este teléfono; no se suben coordenadas. El servidor solo guarda su nombre, número de empleado, género, tienda y hora.',
@@ -721,7 +715,7 @@
     }
   };
   if (STANDALONE) Object.keys(STANDALONE_I18N).forEach(function (l) { Object.keys(STANDALONE_I18N[l]).forEach(function (k) { I18N[l][k] = STANDALONE_I18N[l][k]; }); });
-  /** c10：完整設定（資料＋掃臉）、主畫面、非本人訊息。最後合併，蓋掉舊字串。 */
+  
   var C10_I18N = {
     zh: {
       consent1: '打卡時用前鏡頭掃臉確認本人，比對只在這支手機上做。臉部資料只存在這支手機（IndexedDB），照片和臉部資料都不會上傳。',
@@ -787,9 +781,9 @@
       reenrollStart: 'Se borraron los datos de este teléfono. Haga la primera configuración otra vez.'
     }
   };
-  /** c11：啟動頁、離開、今天的打卡明細（伺服器紀錄）、下班完成、工時。 */
+  
   var C11_I18N = {
-    zh: { launchTitle: '五味鼎 員工打卡記錄', launchIntro: '按下面的按鈕開始打卡。', launchBtn: '開始打卡 / Start', launchNote: '打卡完成，可以關閉 Safari 了。', launchExpired: '工作階段已結束（Session expired）', launchExpiredHint: '要再打卡請重新掃店裡的 QR 碼。', histTitle: '{from}–{to} 打卡紀錄', histDate: '日期', histIn: '上班', histOut: '下班', histPending: '待補', histUnavail: '紀錄暫時讀不到', histLoading: '紀錄載入中…', histWd: '週日|週一|週二|週三|週四|週五|週六', histBtn: '打卡紀錄 / Check Record', histClose: '關閉', histPeriod: '{from}–{to}', histTodayTitle: '今天打卡', histTestTag: '測試', histHoursUnit: '小時',
+    zh: { launchTitle: '五味鼎員工打卡系統', recordTitle: '五味鼎員工打卡記錄', sessType: '類型', sessTime: '時間', sessStore: '店別', sessEmployee: '員工', launchIntro: '按下面的按鈕開始打卡。', launchBtn: '開始打卡 / Start', launchNote: '打卡完成，可以關閉 Safari 了。', launchExpired: '工作階段已結束（Session expired）', launchExpiredHint: '要再打卡請重新掃店裡的 QR 碼。', histTitle: '{from}–{to} 打卡紀錄', histDate: '日期', histIn: '上班', histOut: '下班', histPending: '待補', histUnavail: '紀錄暫時讀不到', histLoading: '紀錄載入中…', histWd: '週日|週一|週二|週三|週四|週五|週六', histBtn: '打卡紀錄 / Check Record', histClose: '關閉', histPeriod: '{from}–{to}', histTodayTitle: '今天打卡', histTestTag: '測試', histHoursUnit: '小時',
       exitBtn: '離開 / Exit', endedText: '已結束，請關閉此頁 / Session ended, you can close this page',
       endedOkIn: '{id} 在 {store} {time} 上班打卡已成功', endedOkOut: '{id} 在 {store} {time} 下班打卡已成功', endedTestSuffix: '（{tag}）',
       dEmpId: '工號', dName: '姓名', dStore: '店別', dIn: '上班時間', dOut: '下班時間', testTag: '測試',
@@ -800,7 +794,7 @@
       unknownNote: '為了避免重複或漏打，沒有確認前不能打卡。請確認網路後重新開啟本頁（會自動重試）。',
       punchTitleNoRec: '找不到你的上班紀錄', noRecordNote: '找不到你的上班紀錄，所以不能下班。', noRecordOther: '你今天的上班紀錄在另一家店，這家店找不到，所以不能下班。',
       waitNote2: '你今天 {inT} 已上班打卡。\n下班打卡 {from} 開放，現在還不能下班打卡。', confirmNote: '上班紀錄已存到伺服器。要下班時，請在下班時段重新掃 QR 碼或重新開啟本頁。' },
-    en: { launchTitle: 'Wu Wei Din Clock-in Record', launchIntro: 'Tap the button below to start.', launchBtn: 'Start / 開始打卡', launchNote: 'Done. You can close Safari now.', launchExpired: 'Session expired', launchExpiredHint: 'To punch again, scan the store QR code again.', histTitle: 'Clock-in records {from}–{to}', histDate: 'Date', histIn: 'In', histOut: 'Out', histPending: 'To be filled (待補)', histUnavail: 'Records are temporarily unavailable', histLoading: 'Loading records…', histWd: 'Sun|Mon|Tue|Wed|Thu|Fri|Sat', histBtn: 'Check Record', histClose: 'Close', histPeriod: '{from}–{to}', histTodayTitle: 'Today', histTestTag: 'Test', histHoursUnit: 'h',
+    en: { launchTitle: 'Wu Wei Din Clock-in System', recordTitle: 'Wu Wei Din Clock-in Record', sessType: 'Type', sessTime: 'Time', sessStore: 'Store', sessEmployee: 'Employee', launchIntro: 'Tap the button below to start.', launchBtn: 'Start / 開始打卡', launchNote: 'Done. You can close Safari now.', launchExpired: 'Session expired', launchExpiredHint: 'To punch again, scan the store QR code again.', histTitle: 'Clock-in records {from}–{to}', histDate: 'Date', histIn: 'In', histOut: 'Out', histPending: 'To be filled (待補)', histUnavail: 'Records are temporarily unavailable', histLoading: 'Loading records…', histWd: 'Sun|Mon|Tue|Wed|Thu|Fri|Sat', histBtn: 'Check Record', histClose: 'Close', histPeriod: '{from}–{to}', histTodayTitle: 'Today', histTestTag: 'Test', histHoursUnit: 'h',
       exitBtn: 'Exit / 離開', endedText: 'Session ended, you can close this page / 已結束，請關閉此頁',
       endedOkIn: '{id} checked in at {store} at {time}. Clock-in successful.', endedOkOut: '{id} checked out at {store} at {time}. Clock-out successful.', endedTestSuffix: ' ({tag})',
       dEmpId: 'Employee ID', dName: 'Name', dStore: 'Store', dIn: 'Check-in time', dOut: 'Check-out time', testTag: 'TEST',
@@ -811,7 +805,7 @@
       unknownNote: 'To avoid a double or missed punch, you cannot punch until this is confirmed. Check your connection and reopen this page (it retries automatically).',
       punchTitleNoRec: 'No check-in found', noRecordNote: 'No check-in was found for you, so check-out was refused.', noRecordOther: 'Your check-in today is at a different store, so this store cannot find it and check-out was refused.',
       waitNote2: 'You checked in today at {inT}.\nCheck-out opens at {from}. You cannot check out yet.', confirmNote: 'Your check-in is saved on the server. To check out, scan the QR code again or reopen this page during the closing window.' },
-    es: { launchTitle: 'Registro de marcación Wu Wei Din', launchIntro: 'Toque el botón de abajo para empezar.', launchBtn: 'Empezar / Start', launchNote: 'Listo. Ya puede cerrar Safari.', launchExpired: 'Sesión expirada', launchExpiredHint: 'Para marcar de nuevo, escanee otra vez el código QR de la tienda.', histTitle: 'Registros de marcación {from}–{to}', histDate: 'Fecha', histIn: 'Entrada', histOut: 'Salida', histPending: 'Pendiente (待補)', histUnavail: 'Registros no disponibles por ahora', histLoading: 'Cargando registros…', histWd: 'dom|lun|mar|mié|jue|vie|sáb', histBtn: 'Ver registros', histClose: 'Cerrar', histPeriod: '{from}–{to}', histTodayTitle: 'Hoy', histTestTag: 'Prueba', histHoursUnit: 'h',
+    es: { launchTitle: 'Sistema de marcación Wu Wei Din', recordTitle: 'Registro de marcación Wu Wei Din', sessType: 'Tipo', sessTime: 'Hora', sessStore: 'Tienda', sessEmployee: 'Empleado', launchIntro: 'Toque el botón de abajo para empezar.', launchBtn: 'Empezar / Start', launchNote: 'Listo. Ya puede cerrar Safari.', launchExpired: 'Sesión expirada', launchExpiredHint: 'Para marcar de nuevo, escanee otra vez el código QR de la tienda.', histTitle: 'Registros de marcación {from}–{to}', histDate: 'Fecha', histIn: 'Entrada', histOut: 'Salida', histPending: 'Pendiente (待補)', histUnavail: 'Registros no disponibles por ahora', histLoading: 'Cargando registros…', histWd: 'dom|lun|mar|mié|jue|vie|sáb', histBtn: 'Ver registros', histClose: 'Cerrar', histPeriod: '{from}–{to}', histTodayTitle: 'Hoy', histTestTag: 'Prueba', histHoursUnit: 'h',
       exitBtn: 'Salir / Exit', endedText: 'Sesión terminada, puede cerrar esta página / Session ended, you can close this page',
       endedOkIn: '{id} marcó entrada en {store} a las {time} — entrada registrada.', endedOkOut: '{id} marcó salida en {store} a las {time} — salida registrada.', endedTestSuffix: ' ({tag})',
       dEmpId: 'N.º de empleado', dName: 'Nombre', dStore: 'Tienda', dIn: 'Hora de entrada', dOut: 'Hora de salida', testTag: 'PRUEBA',
@@ -832,7 +826,7 @@
     punchType: '', blocked: { scan: null, faceid: null }, bind: '', device: null, bound: null, pendingDeviceId: '', bindEmp: null, bindBusy: false, resetBusy: false, storePicked: false,
     enroll: null, pending: null, localReady: false, offline: false, serverVersion: '', viewKey: '',
     launcher: false, launched: false, inline: false, dead: false, histSheetOpen: false, launchExpired: false, launchExpireArmed: false, inlineArmed: false, expiredPunchAt: 0, sessionStart: 0, navType: '', today: null, todayFor: '', todayErr: '', todayErrKind: '', todayErrKey: '', todayLoading: false, todayDirty: false, todayRetryAt: 0,
-    justIn: '', completed: null, sessionPunch: null, launchedAt: 0, launchResult: null, waiting: false, tabId: '', historyPending: null, histTimer: 0, refusal: false, refusalFor: '', tickTimer: null };
+    justIn: '', completed: null, sessionPunch: null, sessionPunches: [], launchedAt: 0, launchResult: null, waiting: false, tabId: '', historyPending: null, histTimer: 0, refusal: false, refusalFor: '', tickTimer: null };
   function $(id) { return document.getElementById(id); }
   function t(key, vars) {
     var d = I18N[state.lang] || I18N.zh;
@@ -844,14 +838,14 @@
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { localStorage.setItem(k, v); }
   var TEST_KEY = 'wwd-clock-test-token-v1';
-  /** 測試模式權杖（伺服器簽章，12 小時）。手機只看有效期決定畫面；真正的驗證在伺服器。 */
+  
   function testToken() {
     try { var o = JSON.parse(lsGet(TEST_KEY) || 'null'); if (o && o.token && Number(o.exp) > Date.now()) return o.token; } catch (e) {}
     return '';
   }
   function isTestMode() { return !!testToken(); }
   function clearTestToken() { try { localStorage.removeItem(TEST_KEY); } catch (e) {} }
-  /** c10：員工資料＋臉部模板是同一筆 IndexedDB 紀錄（key 'enrollment'）。兩樣都有效才算設定完成；getProfile() 只回傳完成的設定。 */
+  
   function valid128(a) { return Array.isArray(a) && a.length === 128 && a.every(function (x) { return typeof x === 'number' && isFinite(x); }); }
   function validEnroll(o) {
     return !!(o && typeof o === 'object' && typeof o.employeeId === 'string' && o.employeeId && typeof o.firstName === 'string' && typeof o.lastName === 'string' && o.face && valid128(o.face.descriptor));
@@ -861,15 +855,46 @@
   function setStatus(text, kind) { var el = $('status'); el.textContent = text || ''; el.className = 'status' + (kind ? ' ' + kind : ''); }
   function setModel(text) { $('model-status').textContent = text || ''; }
 
-  function applyLang(lang) {
+  function readSessionLang() {
+    try { var s = sessionStorage.getItem(SESSION_LANG_KEY); if (I18N[s]) return s; } catch (e) {}
+    return '';
+  }
+  function readDeviceLang() {
+    var p = getProfile();
+    if (p && I18N[p.lang]) return p.lang;
+    var ls = lsGet(LANG_KEY);
+    if (I18N[ls]) return ls;
+    return 'zh';
+  }
+  function saveDeviceLang(lang) {
+    lang = I18N[lang] ? lang : 'zh';
+    try { lsSet(LANG_KEY, lang); } catch (e) {}
+    return lang;
+  }
+  /** how: 'device' = first-time setup (permanent default); 'session' or omitted = 中/EN/ES mid-session only (discarded on the next QR scan); 'boot' = apply, do not write. Do not write LANG_KEY on landing. */
+  function applyLang(lang, how) {
     state.lang = I18N[lang] ? lang : 'zh';
-    try { lsSet(LANG_KEY, state.lang); } catch (e) {}
+    if (how === 'device') {
+      saveDeviceLang(state.lang);
+      try { sessionStorage.removeItem(SESSION_LANG_KEY); } catch (e0) {}
+    } else if (how !== 'boot') {
+      try { sessionStorage.setItem(SESSION_LANG_KEY, state.lang); } catch (e1) {}
+    }
     document.documentElement.lang = state.lang === 'zh' ? 'zh-Hant' : state.lang;
     Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
     Array.prototype.forEach.call(document.querySelectorAll('.langs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-lang') === state.lang); });
     var sel = $('lang-select'); if (sel) sel.value = state.lang;
     if (state.gate && state.gate !== 'ok' && STORE) showGate(state.gate, state.lastLoc); else paint();
     if (state.histSheetOpen) paintHistSheet();
+  }
+  function syncDeviceLangFromEnroll() {
+    return enrollLoad().then(function (e) {
+      var rec = validEnroll(e.rec) ? e.rec : null;
+      if (!rec || !I18N[rec.lang]) return rec;
+      if (lsGet(LANG_KEY) !== rec.lang) saveDeviceLang(rec.lang);
+      if (!readSessionLang() && state.lang !== rec.lang) applyLang(rec.lang, 'boot');
+      return rec;
+    }, function () { return null; });
   }
 
   var UUID_RE_PUNCH = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -881,7 +906,7 @@
     return (dev + (m ? ' ' + m[1] + (m[2] ? '.' + m[2] : '') : '') + ' ' + br + (STANDALONE ? ' · web' : '')).slice(0, 80);
   }
 
-  /** 送到伺服器的打卡內容：沒有照片、臉部特徵、座標或距離。 */
+  
   function buildPunchPayload(profile, storeId, type, locationCode, tt, method) {
     var o = {
       store: String(storeId || ''),
@@ -895,15 +920,15 @@
       method: METHODS.indexOf(method) >= 0 ? method : 'selfie'
     };
     if (tt) o.testToken = String(tt);
-    if (state.device && UUID_RE_PUNCH.test(String(state.device.deviceId || ''))) o.deviceId = state.device.deviceId;   // c8：手機綁定的 device_id（表頭有 Device ID 欄才會寫進紀錄）
+    if (state.device && UUID_RE_PUNCH.test(String(state.device.deviceId || ''))) o.deviceId = state.device.deviceId;   
     if (isTestDomain() && state.storePicked) { o.entry = 'test-domain'; o.location = 'manual'; }
-    if (serverHasDeviceTime()) {   // c10 伺服器才收（c9 伺服器會拒絕不認得的欄位）。手機本機時間只供稽核，伺服器時間才是正式時間。
+    if (serverHasDeviceTime()) {   
       var dv = new Date(nowMs()), z2 = function (n) { return (n < 10 ? '0' : '') + n; };
       o.deviceTime = z2(dv.getHours()) + ':' + z2(dv.getMinutes()) + ':' + z2(dv.getSeconds()); o.deviceIso = dv.toISOString();
     }
     return o;
   }
-  /** 送到伺服器的登錄內容：姓名、工號、語言、性別（c6）。 */
+  
   function buildEmployeePayload(profile, storeId, action, tt) {
     var o = {
       store: String(storeId || ''), employeeId: profile.employeeId, firstName: profile.firstName, lastName: profile.lastName,
@@ -914,7 +939,7 @@
     return o;
   }
 
-  /** Apps Script 版走內建的 run 介面；獨立網域版用 fetch POST（text/plain，跟隨 302）→ Code.gs doPost 的白名單 JSON API。回傳值與 Apps Script 的 run 介面相同。 */
+  
   function apiCall(method, args, ms) {
     return new Promise(function (resolve, reject) {
       var body; try { body = JSON.stringify({ api: 'clock', v: 1, method: method, args: args || [] }); } catch (e0) { reject(e0); return; }
@@ -942,7 +967,7 @@
       google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fn](arg);
     });
   }
-  /** 獨立網域版啟動時讀伺服器設定（店座標、位置規則）。讀不到（逾時、離線）就用內建的預設值，不擋打卡。 */
+  
   function loadConfig() {
     if (!STANDALONE || !STORE) return Promise.resolve(null);
     return apiCall('getClockConfig', [STORE.id], CONFIG_TIMEOUT_MS).then(function (c) {
@@ -959,7 +984,7 @@
     }, function () { state.config = 'local'; return null; });
   }
 
-  // ---------- 臉部（只在手機上） ----------
+  
   function loadScript(url) {
     return new Promise(function (res, rej) {
       var s = document.createElement('script'); s.src = url; s.async = true; s.crossOrigin = 'anonymous';
@@ -967,7 +992,7 @@
       document.head.appendChild(s);
     });
   }
-  /** c12：任何一步最多等 ms 毫秒；逾時就以 { code, name:'Timeout' } 拒絕（原本的工作不會被中止，只是不再等它）。 */
+  
   function withTimeout(p, ms, code) {
     return new Promise(function (resolve, reject) {
       var done = false, id = setTimeout(function () { if (!done) { done = true; reject({ code: code || 'timeout', name: 'Timeout' }); } }, ms);
@@ -975,7 +1000,7 @@
         function (e) { if (!done) { done = true; clearTimeout(id); reject(e); } });
     });
   }
-  /** c12：預熱。用小畫布各跑一次三個網路（第一次執行會編譯 WebGL 程式，iPhone 上可能要好幾秒），之後第一次真正偵測就不會卡住。任何錯誤都吞掉（預熱失敗不影響使用）。 */
+  /** 預熱。用小畫布各跑一次三個網路（第一次執行會編譯 WebGL 程式，iPhone 上可能要好幾秒），之後第一次真正偵測就不會卡住。任何錯誤都吞掉（預熱失敗不影響使用）。 */
   function warmUpEngine(fa) {
     var t0 = Date.now();
     function cv(n) { var c = document.createElement('canvas'); c.width = n; c.height = n; var g = c.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, n, n); return c; }
@@ -1005,7 +1030,7 @@
     state.enginePromise = withTimeout(loadEngineRaw(), SCAN.engineLoadMaxMs, 'engine').catch(function (err) { state.enginePromise = null; state.engineReady = false; setModel(t('modelFail')); throw err; });
     return state.enginePromise;
   }
-  /** c12：頁面一打開就在背景預先載入＋預熱（測試網址原本完全不預載，第一次掃描才開始下載模型）。省流量模式不預載。 */
+  /** 頁面一打開就在背景預先載入＋預熱（測試網址原本完全不預載，第一次掃描才開始下載模型）。省流量模式不預載。 */
   function preloadEngine() {
     if (window.wwdClockEngineOverride_) return;
     try { var c = navigator.connection; if (c && c.saveData) return; } catch (e) {}
@@ -1023,7 +1048,7 @@
       img.src = url;
     });
   }
-  /** 臉太大、塞滿畫面時偵測器會找不到；第二次把照片放在加白邊的畫布中間再試。 */
+  
   function padCanvas(c) {
     var p = document.createElement('canvas'), m = Math.round(Math.max(c.width, c.height) * 0.6);
     p.width = c.width + 2 * m; p.height = c.height + 2 * m;
@@ -1048,15 +1073,15 @@
   }
   function faceCountMsg(n) { return !n ? t('noFace') : (n > 1 ? t('manyFaces', { n: n }) : ''); }
 
-  // ---------- c4：兩個按鈕（自研掃描、Face ID）；自拍只在被擋時自動出現 ----------
-  var LAST_KEY = 'wwd-clock-last-v1';        // 這支手機今天最後一次成功打卡 {type, day, employeeId, store, in, out}（c10：決定主畫面顯示上班或下班）
+  
+  var LAST_KEY = 'wwd-clock-last-v1';        
   function readJson(k) { try { return JSON.parse(lsGet(k) || 'null'); } catch (e) { return null; } }
   function scanEntry(p) { return validEnroll(p) ? { employeeId: p.employeeId, descriptor: p.face.descriptor } : null; }
   function faceIdEntry(p) { var o = readJson(FACEID_KEY); return (o && p && o.employeeId === p.employeeId && o.credId) ? o : null; }
-  // ---------- c10：店內時間、營業日、下班開放時段 ----------
+  
   function nowMs() { var f = window.wwdClockNowOverride_; if (typeof f === 'function') { var v = Number(f()); if (isFinite(v)) return v; } return Date.now(); }
   var CHI_FMT = null;
-  /** America/Chicago 的牆上時間（店內時間）。Intl 不能用才退回手機本機時間。 */
+  
   function chicagoParts(ms) {
     var d = new Date(ms), o = null;
     try {
@@ -1068,10 +1093,10 @@
     if (!o) o = { y: String(d.getFullYear()), mo: z(d.getMonth() + 1), d: z(d.getDate()), h: d.getHours(), m: d.getMinutes(), s: d.getSeconds() };
     return { date: o.y + '-' + o.mo + '-' + o.d, h: o.h, m: o.m, s: o.s, minOfDay: o.h * 60 + o.m, text: z(o.h) + ':' + z(o.m) + ':' + z(o.s) };
   }
-  /** 營業日（'yyyy-MM-dd'）：04:00 之前算前一天。 */
+  
   function todayKey() { return chicagoParts(nowMs() - BUSINESS_DAY_ROLLOVER_MIN * 60000).date; }
   function hmToMin(hm) { var m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || '')); return m ? Number(m[1]) * 60 + Number(m[2]) : NaN; }
-  /** 這家店現在可不可以下班打卡。回傳 { open, from }。 */
+  
   function checkoutOpen(ms, storeId) {
     var c = STORE_CLOSING[storeId] || STORE_CLOSING_DEFAULT, roll = BUSINESS_DAY_ROLLOVER_MIN;
     var biz = (chicagoParts(ms).minOfDay - roll + 1440) % 1440;
@@ -1079,36 +1104,29 @@
     var toBiz = c.to ? ((hmToMin(c.to) - roll + 1440) % 1440 || 1440) : 1440;
     return { open: biz >= fromBiz && biz < toBiz, from: c.from };
   }
-  // ---------- c11：今天的狀態一律來自伺服器（getTodayStatus 或打卡成功的回應）；手機上的 wwd-clock-last-v1 旗標不再決定畫面 ----------
-  /** 載入／重載今天狀態的鍵：員工、店、線（正式 P／測試模式 T／測試網址 D）、營業日。任何一個變了就重新向伺服器問。 */
+  // ---------- 今天的狀態一律來自伺服器（getTodayStatus 或打卡成功的回應）；手機上的 wwd-clock-last-v1 旗標不再決定畫面 ----------
+  
   function todayLoadKey(p) {
     var lane = isTestMode() ? 'T' : (isTestDomain() && state.storePicked ? 'D' : 'P');
     return [p ? p.employeeId : '', STORE ? STORE.id : '', lane, todayKey()].join('|');
   }
-  /**
-   * 主畫面現在該顯示什麼（只看伺服器狀態＋時間）：
-   *   loading（還在問伺服器）、unknown（連不上伺服器，不能打卡）、checkin（今天還沒上班）、confirm（這次開啟剛上班成功：只有「離開」）、
-   *   wait（今天已上班，但還沒到下班時段：只有「離開」）、checkout（今天已上班、在下班時段：先顯示伺服器上的上班紀錄，再掃臉下班）、
-   *   done（今天已完成：只有「離開」）、norecord（找不到上班紀錄，不能下班：只有「離開」）。
-   */
+  
   function punchView(p) {
     var key = todayLoadKey(p), w = checkoutOpen(nowMs(), STORE ? STORE.id : '');
-    if (isTestMode()) w.open = true;   // 連點頁尾 5 下的測試模式：下班時段不限制（伺服器的規則照常）
+    if (isTestMode()) w.open = true;   
     var td = state.todayFor === key ? state.today : null, mode, ci = null, co = null, work = null;
     if (state.refusal && state.refusalFor === key) mode = 'norecord';
     else if (state.completed && state.completed.key === key) { mode = 'done'; ci = state.completed.checkin; co = state.completed.checkout; work = state.completed.work; }
     else if (!td) mode = (state.todayErr && state.todayErrKey === key) ? 'unknown' : 'loading';
     else if (td.today === 'done') { mode = 'done'; ci = td.checkin; co = td.checkout; work = td.work; }
-    else if (td.today === 'in') { ci = td.checkin; mode = (state.justIn && state.justIn === key) ? 'confirm' : (w.open ? 'checkout' : 'wait'); }
+    else if (td.today === 'in') { ci = td.checkin; mode = (w.open ? 'checkout' : ((state.justIn && state.justIn === key) ? 'confirm' : 'wait')); }
     else mode = td.otherStore ? 'norecord' : 'checkin';
     return { mode: mode, inT: ci ? ci.time : '', outT: co ? co.time : '', from: w.from, ci: ci, co: co, work: work, other: !!(td && td.otherStore) };
   }
   function viewKeyOf(p) { var v = punchView(p); return v.mode + '|' + v.inT + '|' + v.outT; }
   function defaultType() { var p = getProfile(); return (p && punchView(p).mode === 'checkout') ? '下班' : '上班'; }
   function timeFromAt(at) { var m = / (\d{2}:\d{2}(?::\d{2})?)$/.exec(String(at || '')); return m ? m[1] : ''; }
-  /**
-   * 舊版（c10）的本機旗標：只在伺服器確認「真的寫入」之後才寫（out.written !== false），純粹為了回退到 c10 時還看得懂；c11 的畫面完全不讀它。
-   */
+  
   function setLast(p, patch) {
     var cur = readJson(LAST_KEY) || {};
     var rec = { type: patch.type || cur.type || '上班', day: todayKey(), employeeId: p.employeeId, store: STORE ? STORE.id : '', in: cur.in || '', out: cur.out || '' };
@@ -1116,7 +1134,7 @@
     if (patch.out != null) rec.out = patch.out;
     try { lsSet(LAST_KEY, JSON.stringify(rec)); } catch (e) {}
   }
-  /** 向伺服器問今天的狀態（getTodayStatus）。同一個鍵只問一次；連不上 → state.todayErr（畫面顯示「連不上伺服器」，10 秒後自動重試）。 */
+  
   function ensureToday(p) {
     if (state.dead || !p || !STORE || state.todayLoading) return;
     var key = todayLoadKey(p);
@@ -1140,12 +1158,12 @@
     });
   }
   function refreshToday() { state.todayFor = ''; state.todayDirty = state.todayLoading; ensureToday(getProfile()); }
-  /** 打卡被伺服器拒絕：下班找不到上班紀錄 → 「找不到上班紀錄」畫面（只有離開）；其他拒絕 → 重新向伺服器問狀態（例如已經上班、今天已完成）。 */
+  
   function onPunchRefused(p, type, out) {
     if (type === '下班' && out && (out.code === 'NO_CHECKIN' || out.code === 'NO_CHECKIN_TODAY')) { state.refusal = true; state.refusalFor = todayLoadKey(p); }
     refreshToday();
   }
-  /** 打卡成功（伺服器已寫入）：用伺服器回的紀錄更新畫面。上班 → 確認＋只有離開；下班 → 完成畫面（工時由伺服器算）。 */
+  
   function applyPunchSuccess(p, type, out) {
     var key = todayLoadKey(p);
     state.refusal = false; state.todayErr = ''; state.todayErrKey = '';
@@ -1167,14 +1185,25 @@
       time: String((out && out.time) || '').trim(),
       type: type,
       test: !!(out && out.test),
-      name: who.slice(0, 80)
+      name: who.slice(0, 80),
+      date: String((out && out.date) || (out && out.checkin && out.checkin.date) || '').trim()
     };
+    if (!state.sessionPunches) state.sessionPunches = [];
+    state.sessionPunches.push({
+      type: state.sessionPunch.type,
+      time: state.sessionPunch.time,
+      store: state.sessionPunch.store,
+      employeeId: state.sessionPunch.employeeId,
+      name: state.sessionPunch.name,
+      test: state.sessionPunch.test,
+      date: state.sessionPunch.date
+    });
     var pubd = publishPunchResult(state.sessionPunch);
     if (pubd) { state.sessionPunch.at = pubd.at; loadHistory(pubd); }
     paint();
-    armInlineExpiry();   // c21：結果已在前景顯示 → 之後進背景就清掉並顯示「工作階段已結束」
+    armInlineExpiry();   
   }
-  /** 離開：關閉這個程式。先試 window.close()（腳本開的視窗會成功）；iOS Safari／主畫面 App 常常不讓關 → 300 毫秒後頁面還在，就換成一個沒有按鈕的結束畫面（重新開啟或重新整理才會再回來）。c13：若這一輪已成功打卡，畫面改顯示工號、店別、時間、上下班與「打卡已成功」（不顯示姓名）；沒有成功打卡則沿用原來的「已結束」文字。 */
+  /** 離開：關閉這個程式。先試 window.close()（腳本開的視窗會成功）；iOS Safari／主畫面 App 常常不讓關 → 300 毫秒後頁面還在，就換成一個沒有按鈕的結束畫面（重新開啟或重新整理才會再回來）。若這一輪已成功打卡，畫面改顯示工號、店別、時間、上下班與「打卡已成功」（不顯示姓名）；沒有成功打卡則沿用原來的「已結束」文字。 */
   var EXIT_FALLBACK_MS = 300;
   var ENDED_TEXT = '已結束，請關閉此頁 / Session ended, you can close this page';
   function endedStoreLabel(raw) {
@@ -1200,7 +1229,7 @@
     return (am ? '上午 ' : '下午 ') + h12 + ':' + min;
   }
   function endedScreenText() { return punchResultText(state.sessionPunch) || ENDED_TEXT; }
-  /** 「工號 在 店名 時間 上班／下班打卡已成功」（只有工號，沒有姓名；測試打卡加（測試））。沒有工號 → 空字串。c14：離開畫面與啟動頁共用。 */
+  
   function punchResultText(p) {
     var id = p && String(p.employeeId || '').trim();
     if (!id) return '';
@@ -1211,9 +1240,9 @@
   }
   function exitApp() {
     if (state.dead) return;
-    if (state.inline && !state.launcher) { expireInlineSession(); return; }   // c21：同一個分頁打卡 → 分頁關不掉，原地改成「工作階段已結束」（不嘗試 window.close）
+    if (state.inline && !state.launcher) { expireInlineSession(); return; }   // 同一個分頁打卡 → 分頁關不掉，原地改成「工作階段已結束」（不嘗試 window.close）
     try { window.close(); } catch (e) {}
-    try { if (window.opener || history.length <= 1) window.close(); } catch (e2) {}   // 腳本開的分頁（有 opener）再試一次
+    try { if (window.opener || history.length <= 1) window.close(); } catch (e2) {}   
     setTimeout(function () { if (!state.dead) showEnded(); }, EXIT_FALLBACK_MS);
   }
   function showEnded() {
@@ -1241,7 +1270,7 @@
     if (!sp) return null;
     return { hist: sp.hist, at: sp.at || 0, store: sp.store || '' };
   }
-  // ---------- c11／c21：啟動頁（一般瀏覽器分頁從 QR 碼打開 → 先按「開始打卡」→ c21 起在「同一個分頁」直接打卡，不再 window.open；離開 → 原地顯示「工作階段已結束」） ----------
+  
   function inStandalone() {
     var o = window.wwdClockStandaloneOverride_; if (typeof o === 'boolean') return o;
     try { if (window.navigator.standalone === true) return true; } catch (e) {}
@@ -1252,10 +1281,10 @@
     try { return !!window.opener; } catch (e) { return false; }
   }
   function needLauncher() { return STANDALONE && !inStandalone() && !isChildWindow() && !inFrame(); }
-  /** c14：打卡成功時把結果交給「開啟它的那個頁面」（postMessage＋同網域 localStorage＋storage 事件）。c21 起開始打卡不再開子分頁，所以正常流程沒有接收端；這段保留只為了相容舊連結（?w=1），不會開分頁，也不會畫出舊結果（launchedAt 永遠是 0）。 */
+  /** 打卡成功時把結果交給「開啟它的那個頁面」（postMessage＋同網域 localStorage＋storage 事件）。c21 起開始打卡不再開子分頁，所以正常流程沒有接收端；這段保留只為了相容舊連結（?w=1），不會開分頁，也不會畫出舊結果（launchedAt 永遠是 0）。 */
   var PUNCH_KEY = 'wwd-clock-last-punch-v1', PUNCH_MSG = 'wwd-punch-result';
-  function wallMs() { return Date.now(); }   // 子視窗與啟動頁在同一支手機，用手機真實時間比先後（不吃測試用的假時鐘）
-  /** 只收格式正確的結果；欄位一律當純文字（textContent），不收姓名。 */
+  function wallMs() { return Date.now(); }   
+  
   function cleanPunchResult(o) {
     if (!o || typeof o !== 'object') return null;
     var id = String(o.employeeId == null ? '' : o.employeeId).trim(), type = o.type === '下班' ? '下班' : (o.type === '上班' ? '上班' : '');
@@ -1266,7 +1295,7 @@
     if (o.hist != null) { var h = cleanHistory(o.hist); if (h) r.hist = h; }
     return r;
   }
-  /** c16／c17：這個半個月的打卡紀錄（精簡格式）。{ok:true, from, to, today?, days:[{d:'yyyy-MM-dd', i:'HH:mm', is:店, o:'HH:mm', os:店}]} 或 {ok:false}（讀不到）。today 是伺服器給的芝加哥營業日，用來把表格補滿 from 到今天；沒有 today 就只顯示有紀錄的日子。只收格式正確的；沒有姓名、沒有工號。 */
+  
   var HIST_DATE_RE = /^\d{4}-\d{2}-\d{2}$/, HIST_TIME_RE = /^\d{1,2}:\d{2}$/;
   function cleanHistory(h) {
     if (!h || typeof h !== 'object') return null;
@@ -1284,13 +1313,13 @@
     if (HIST_DATE_RE.test(String(h.today))) out.today = String(h.today);
     return out;
   }
-  /** 伺服器 getMyPunchHistory 的回傳 → 精簡格式；不是 ok:true（沒有這個函式的舊後端、沒有權限、逾時）→ {ok:false}。 */
+  
   function historyFromServer(res) {
     if (!res || res.ok !== true || !Array.isArray(res.days)) return { ok: false };
     var days = res.days.map(function (x) { x = x || {}; var inn = x['in'], out = x.out; return { d: x.date, i: inn ? inn.time : '', is: inn ? inn.store : '', o: out ? out.time : '', os: out ? out.store : '', it: !!(x.it || (inn && inn.test)), ot: !!(x.ot || (out && out.test)) }; });
     return cleanHistory({ ok: true, from: res.from, to: res.to, today: res.today, days: days }) || { ok: false };
   }
-  /** 子視窗：打卡成功當下就送出（不等「離開」）。 */
+  
   function publishPunchResult(sp) {
     var r = cleanPunchResult({ employeeId: sp && sp.employeeId, store: sp && sp.store, time: sp && sp.time, type: sp && sp.type, test: sp && sp.test, at: wallMs() });
     if (!r) return null;
@@ -1298,7 +1327,7 @@
     try { if (window.opener && window.opener !== window) window.opener.postMessage({ tag: PUNCH_MSG, result: r }, location.origin); } catch (e2) {}
     return r;
   }
-  /** 子視窗：打卡成功後，用「這支手機的綁定」向伺服器要這個半個月的紀錄（只有自己的；伺服器會核對 deviceId 與工號），再用同一條路（postMessage＋localStorage）交給啟動頁。讀不到／沒綁定／舊後端 → 交 {ok:false}。 */
+  
   var HISTORY_TIMEOUT_MS = 8000, HISTORY_EXIT_WAIT_MS = 3000;
   function publishHistory(pub, h) {
     var r = cleanPunchResult(Object.assign({}, pub, { hist: h || { ok: false } }));
@@ -1319,11 +1348,11 @@
     state.historyPending = pr;
     return pr;
   }
-  /** c18：紀錄一回來就交給啟動頁（即使已經按了離開、或結束畫面已出現）。彈窗若已打開，就更新彈窗內容。 */
+  
   function applyLoadedHistory(pub, h) {
     h = h || { ok: false };
-    if (state.launchExpired) { state.historyPending = null; return; }   // c21：工作階段已結束（離開／進背景）→ 晚到的紀錄不送出、不畫
-    publishHistory(pub, h);   // 一定送出：離開等 3 秒也罷、頁面已 dead 也罷，啟動頁只要還在就能收到
+    if (state.launchExpired) { state.historyPending = null; return; }   
+    publishHistory(pub, h);   
     state.historyPending = null;
     if (state.sessionPunch && pub && state.sessionPunch.at === pub.at) {
       state.sessionPunch.hist = h;
@@ -1331,16 +1360,14 @@
       if (state.histSheetOpen) paintHistSheet();
     }
   }
-  function onExitClick() {   // 離開：若還在向伺服器要紀錄，最多等 3 秒（打卡頁一關掉，紀錄就送不回啟動頁了）
+  function onExitClick() {   
     var hp = state.historyPending;
-    if (!hp || state.dead || state.inline) { exitApp(); return; }   // c21：同一頁不需要等紀錄送回別的分頁
+    if (!hp || state.dead || state.inline) { exitApp(); return; }   
     var done = false, go = function () { if (done) return; done = true; exitApp(); };
     hp.then(go, go); setTimeout(go, HISTORY_EXIT_WAIT_MS);
   }
   function launcherStage() { return state.launchExpired ? 'expired' : (state.launchResult ? 'done' : (state.waiting ? 'waiting' : 'ready')); }
-  /** c15：啟動頁「這個分頁」的記憶。分頁代號放在 window.name 和 sessionStorage；按過「開始打卡」的時間與成功結果以分頁代號為鍵存在 localStorage。子視窗不碰 window.name。
-   *  c19：iOS 掃店裡 QR 可能在「同一個已開的分頁」載入（舊的 window.name／sessionStorage 還在），所以不能只靠新分頁代號。
-   *  用 navigation type：navigate（掃 QR、打網址、點連結）→ 清掉這個分頁的過期／成功狀態並當成第一次進來；只有 reload 與 back_forward（含 bfcache pageshow persisted）才保留過期畫面。 */
+  /** 啟動頁「這個分頁」的記憶。分頁代號放在 window.name 和 sessionStorage；按過「開始打卡」的時間與成功結果以分頁代號為鍵存在 localStorage。子視窗不碰 window.name。 * iOS 掃店裡 QR 可能在「同一個已開的分頁」載入（舊的 window.name／sessionStorage 還在），所以不能只靠新分頁代號。 * 用 navigation type：navigate（掃 QR、打網址、點連結）→ 清掉這個分頁的過期／成功狀態並當成第一次進來；只有 reload 與 back_forward（含 bfcache pageshow persisted）才保留過期畫面。 */
   var LAUNCHER_KEY = 'wwd-clock-launcher-v1', TAB_KEY = 'wwd-clock-launcher-tab-v1', EXPIRED_KEY = 'wwd-clock-launcher-expired-v1', TAB_RE = /^wwd-l-[0-9a-z]{8,24}$/, LAUNCHER_KEEP_MS = 24 * 3600 * 1000, LAUNCHER_KEEP_N = 6;
   function newTabId() {
     var a = '';
@@ -1366,7 +1393,7 @@
   function shouldKeepLauncherSession(nav) {
     return nav === 'reload' || nav === 'back_forward';
   }
-  /** 掃 QR／打網址進來：清掉這個分頁留下的過期旗標、成功紀錄、交過來的 PUNCH_KEY，換新的分頁代號，畫面回到第一次進來的「開始打卡」。 */
+  
   function resetLauncherForNavigate() {
     var oldId = '', n = '', ss = '', flag = null, oldEntry = null;
     try { n = String(window.name || ''); } catch (e0) {}
@@ -1386,6 +1413,8 @@
     }
     try { sessionStorage.removeItem(EXPIRED_KEY); } catch (e5) {}
     try { sessionStorage.removeItem(TAB_KEY); } catch (e6) {}
+    try { sessionStorage.removeItem(SESSION_LANG_KEY); } catch (e6b) {}
+    state.sessionPunches = [];
     var id = newTabId();
     try { window.name = id; } catch (e7) {}
     try { sessionStorage.setItem(TAB_KEY, id); } catch (e8) {}
@@ -1415,7 +1444,7 @@
       if (!Object.prototype.hasOwnProperty.call(o.tabs, k) || !TAB_RE.test(k)) continue;
       e = o.tabs[k]; if (!e || typeof e !== 'object') continue;
       var at = Number(e.at), upd = Number(e.upd);
-      if (!isFinite(at) || at <= 0 || !isFinite(upd) || now - upd > LAUNCHER_KEEP_MS) continue;   // 超過 24 小時的舊紀錄清掉（只是整理空間，不是畫面倒數）
+      if (!isFinite(at) || at <= 0 || !isFinite(upd) || now - upd > LAUNCHER_KEEP_MS) continue;   
       res = e.res ? cleanPunchResult(e.res) : null;
       out[k] = { at: at, res: res, upd: upd };
     }
@@ -1429,13 +1458,13 @@
     var keep = {}; keys.forEach(function (k) { keep[k] = all[k]; });
     try { lsSet(LAUNCHER_KEY, JSON.stringify({ v: 1, tabs: keep })); } catch (e) {}
   }
-  /** 啟動頁：只收「按下開始打卡之後」的結果（舊的打卡不顯示）；多筆取最新；成功結果立刻存起來（重新載入回到同一個成功畫面）。 */
+  
   function acceptPunchResult(o) {
     var r = cleanPunchResult(o);
     if (!r || !state.launcher || !state.launchedAt || r.at < state.launchedAt) return false;
-    if (state.launchExpired || (state.expiredPunchAt && r.at <= state.expiredPunchAt)) return false;   // c18：過期後，同一筆（含晚到的紀錄）不再顯示
+    if (state.launchExpired || (state.expiredPunchAt && r.at <= state.expiredPunchAt)) return false;   
     var cur = state.launchResult;
-    if (cur && !(r.at > cur.at || (r.at === cur.at && r.hist && !cur.hist))) return false;   // c16：同一筆打卡晚到的「紀錄」可以補上去
+    if (cur && !(r.at > cur.at || (r.at === cur.at && r.hist && !cur.hist))) return false;   
     state.launchResult = r; state.waiting = false; saveLauncherTab(); paint(); return true;
   }
   function readStoredPunch() { try { return cleanPunchResult(JSON.parse(lsGet(PUNCH_KEY) || 'null')); } catch (e) { return null; } }
@@ -1443,7 +1472,7 @@
     try { if (document.visibilityState) return document.visibilityState === 'visible'; } catch (e) {}
     return !document.hidden;
   }
-  /** 成功畫面已經畫出來，而且這一頁當下是看得見的，才解除保險：之後進背景才會清掉。打卡子視窗開著、啟動頁被藏起來時，還不能清。 */
+  
   function armLaunchExpiry() {
     if (!state.launcher || state.dead || state.launchExpired || !state.launchResult) return;
     if (!pageIsVisible()) return;
@@ -1456,7 +1485,7 @@
     delete all[state.tabId];
     try { lsSet(LAUNCHER_KEY, JSON.stringify({ v: 1, tabs: all })); } catch (e) {}
   }
-  /** c18/c19：啟動頁已顯示今天的打卡、且曾在前景看過之後，進背景就清掉畫面與記憶（不分頁關掉）。c19 過期畫面只留訊息與重新掃 QR 的提示，沒有開始打卡按鈕。 */
+  
   function expireLaunchSession() {
     if (!state.launcher || state.dead || state.launchExpired || !state.launchExpireArmed) return false;
     var punchAt = (state.launchResult && state.launchResult.at) || state.launchedAt || 0;
@@ -1477,16 +1506,17 @@
     paint();
     return true;
   }
-  /** c21：同一個分頁打卡。打卡結果（成功畫面）已在前景顯示後才「上保險」；之後進背景／離開頁面就清掉這一輪的資料，原地顯示「工作階段已結束」。 */
+  
   function armInlineExpiry() {
     if (!state.inline || state.launcher || state.dead || state.launchExpired || !state.sessionPunch) return;
     if (!pageIsVisible()) return;
     state.inlineArmed = true;
   }
-  /** 清掉這一輪打卡留在畫面與記憶體的資料（姓名、工號、今天紀錄、打卡紀錄彈窗、訊息）。手機綁定（IndexedDB）不動，下次掃 QR 才能繼續打卡。 */
+  
   function wipeSessionData() {
     state.sessionPunch = null; state.today = null; state.todayFor = ''; state.todayErr = ''; state.todayErrKey = '';
     state.completed = null; state.justIn = ''; state.refusal = false; state.refusalFor = ''; state.historyPending = null; state.histSheetOpen = false;
+    /* sessionPunches kept: the ended screen shows this session's punches read-only */
     ['who-last', 'who-first', 'who-sub', 'punch-title', 'd-id', 'd-name', 'd-store', 'd-in', 'd-out', 'd-note', 'workline', 'punch-note', 'result', 'dist-note', 'diag', 'status', 'in-details-title', 'hist-sheet-who', 'hist-sheet-period', 'hist-sheet-body', 'scan-hint', 'scan-diag', 'bind-msg', 'bind-who'].forEach(function (id) {
       var e = $(id); if (e) { e.textContent = ''; }
     });
@@ -1494,7 +1524,7 @@
     var sheet = $('hist-sheet'); if (sheet) sheet.hidden = true;
     var so = $('scan-overlay'); if (so) so.hidden = true;
   }
-  /** c21：同一頁的打卡結束（按離開、或結果顯示後進背景／離開頁面）：清資料，顯示 c19 的「工作階段已結束」畫面（沒有開始打卡按鈕；要再打卡請重新掃 QR）。 */
+  
   function expireInlineSession() {
     if (state.dead || state.launchExpired || !state.inline) return false;
     var punchAt = (state.sessionPunch && state.sessionPunch.at) || 0;
@@ -1504,7 +1534,14 @@
     state.expiredPunchAt = punchAt; state.launchResult = null; state.waiting = false; state.launchedAt = 0;
     dropLauncherTab();
     try { var cur = readStoredPunch(); if (cur && (!punchAt || cur.at <= punchAt)) localStorage.removeItem(PUNCH_KEY); } catch (e0) {}
-    try { sessionStorage.setItem(EXPIRED_KEY, JSON.stringify({ v: 1, punchAt: punchAt })); } catch (e1) {}
+    try {
+      sessionStorage.setItem(EXPIRED_KEY, JSON.stringify({
+        v: 2, punchAt: punchAt, lang: state.lang,
+        punches: (state.sessionPunches || []).map(function (p) {
+          return { type: p.type, time: p.time, store: p.store, employeeId: p.employeeId, name: p.name, test: !!p.test, date: p.date || '' };
+        })
+      }));
+    } catch (e1) {}
     paint();
     return true;
   }
@@ -1515,16 +1552,16 @@
   function onLauncherVisible() {
     if (state.inline && !state.launcher) { armInlineExpiry(); return; }
     if (!state.launcher || state.dead) return;
+    if (state.launchExpired) { paint(); return; }
     if (state.launchResult && !state.launchExpired) armLaunchExpiry();
     if (state.launchedAt && !state.launchExpired) { var r = readStoredPunch(); if (r) acceptPunchResult(r); }
   }
-  /** 回到這一頁時重新讀（尚未過期才收）。c18：成功畫面曾在前景顯示過之後，進背景就結束工作階段。 */
+  
   function launcherSync() {
     if (!state.launcher || state.dead || state.launchExpired) return;
     onLauncherVisible();
   }
-  /** 載入啟動頁時：用這個分頁的代號找記憶。有成功結果 → 直接顯示成功畫面；只有「按過開始」→ 看打卡頁有沒有留下比開始更新的結果，有就顯示成功，沒有就回到「開始打卡」（只有成功畫面會一直留著；
-   *  但保留「按過開始的時間」，之後打卡頁才完成的結果仍然收得到）。沒有代號（新開的分頁）→ 一定是「開始打卡」。 */
+  
   function launcherRestore() {
     var nav = navigationType();
     state.navType = nav;
@@ -1536,21 +1573,25 @@
     state.tabId = resolveTabId();
     var flag = null;
     try { flag = JSON.parse(sessionStorage.getItem(EXPIRED_KEY) || 'null'); } catch (e0) { flag = null; }
-    if (flag && flag.v === 1) {   // 同一分頁重新載入／往返：只顯示「工作階段已結束」，不再還原舊的打卡
+    if (flag && (flag.v === 1 || flag.v === 2)) {
       state.launchExpired = true;
       state.launchExpireArmed = false;
       state.expiredPunchAt = Number(flag.punchAt) || 0;
       state.launchResult = null;
       state.waiting = false;
       state.launchedAt = 0;
+      state.sessionPunches = (flag.v === 2 && Array.isArray(flag.punches)) ? flag.punches.filter(function (p) { return p && p.type && p.time; }) : [];
+      if (flag.lang && I18N[flag.lang]) {
+        try { sessionStorage.setItem(SESSION_LANG_KEY, flag.lang); } catch (e1) {}
+      }
       dropLauncherTab();
       return;
     }
-    dropLauncherTab();   // c21：不再還原舊版（c20 以前）留下的成功畫面／交接結果；重新載入（沒有過期旗標）回到「開始打卡」
+    dropLauncherTab();   
   }
-  /** c21：開始打卡永遠在「這一個分頁」直接進入打卡流程（不 window.open、不開子分頁）。 */
+  
   function onLaunch() {
-    if (state.launchExpired) return false;   // c19：過期畫面沒有開始打卡按鈕；同一分頁維持已結束，要再打卡請重新掃 QR
+    if (state.launchExpired) return false;   
     state.launcher = false; state.inline = true; state.inlineArmed = false;
     paint(); startApp(); preloadEngine();
     return true;
@@ -1587,8 +1628,7 @@
     }, function () { state.faceIdSupport = 'noplatform'; return state.faceIdSupport; }).then(function (v) { paint(); return v; });
   }
 
-  // ---------- 選項 A：自研掃描（c12：顯示卡通風格的即時畫面，只在這支手機；不拍照、不存圖、不上傳） ----------
-  /** 由臉框算提示。det = { count, box:{x,y,width,height}, w, h }（原始畫面座標）。 */
+
   function scanHint(det) {
     if (!det || !det.count) return 'none';
     if (det.count > 1) return 'many';
@@ -1617,13 +1657,13 @@
   }
   var HINT_KEYS = { start: 'hintStart', none: 'hintNone', many: 'hintMany', left: 'hintLeft', right: 'hintRight', up: 'hintUp', down: 'hintDown',
     closer: 'hintCloser', farther: 'hintFarther', hold: 'hintHold', ok: 'hintOk',
-    loading: 'hintLoading', detecting: 'hintDetecting', slow: 'hintSlow' };   // c12：載入模型／正在找臉／太慢重試（start = 正在開啟鏡頭）
-  // ---------- c6：卡通臉（取代鏡頭畫面；只用臉框的位置和大小，不畫任何鏡頭影像）----------
-  /** 臉框 → 卡通臉在相框（220×286）裡的位置。左右鏡像（像照鏡子：人往左，卡通臉也往左）。回傳 null = 沒有單一臉。 */
+    loading: 'hintLoading', detecting: 'hintDetecting', slow: 'hintSlow' };   
+  
+  
   var CARTOON = { W: 220, H: 286, midSizeW: 128, ease: 0.35 };
   function cartoonTarget(det) {
     if (!det || det.count !== 1 || !det.box || !det.w || !det.h) return null;
-    var b = det.box, k = (CARTOON.midSizeW / ((SCAN.minSize + SCAN.maxSize) / 2)) / det.w;   // 每個鏡頭像素對應多少相框像素（x、y 同一個比例，臉不會變形）
+    var b = det.box, k = (CARTOON.midSizeW / ((SCAN.minSize + SCAN.maxSize) / 2)) / det.w;   
     var w = b.width * k, h = Math.max(w * 1.0, Math.min(w * 1.4, b.height * k));
     var cx = b.x + b.width / 2, cy = b.y + b.height / 2;
     return { x: CARTOON.W / 2 + (det.w / 2 - cx) * k, y: CARTOON.H / 2 + (SCAN.targetY * det.h - cy) * k, w: w, h: h };
@@ -1650,7 +1690,7 @@
       cartoon.raf = raf(frame);
     })();
   }
-  /** 畫一張簡單的卡通臉：臉型、眉毛、眼睛（瞳孔看向框中央）、鼻子、嘴巴。f = 位置剛好時嘴巴笑開、臉變綠。 */
+  
   function drawCartoon(cv, f, good, gender) {
     if (!cv || !cv.getContext) return;
     var g = cv.getContext('2d'); if (!g) return;
@@ -1661,36 +1701,36 @@
     var w = f.w, h = f.h, rx = w / 2, ry = h / 2, lw = Math.max(2, w * 0.035);
     g.save(); g.translate(f.x, f.y); g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = lw;
     var ink = good ? '#14532d' : '#3b2a1a', hair = gender === 'F' ? '#7a4a24' : '#4a3426';
-    if (gender === 'F') {   // 女：長髮（畫在臉後面）
+    if (gender === 'F') {   
       g.beginPath(); g.moveTo(-rx * 1.12, -ry * 0.1); g.bezierCurveTo(-rx * 1.3, ry * 0.9, -rx * 1.0, ry * 1.25, -rx * 0.62, ry * 1.18);
       g.lineTo(rx * 0.62, ry * 1.18); g.bezierCurveTo(rx * 1.0, ry * 1.25, rx * 1.3, ry * 0.9, rx * 1.12, -ry * 0.1);
       g.ellipse(0, -ry * 0.08, rx * 1.12, ry * 1.08, 0, 0, Math.PI, true); g.closePath(); g.fillStyle = hair; g.fill();
     }
-    g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);   // 臉
+    g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);   
     g.fillStyle = good ? '#bff0c9' : '#ffd9a8'; g.fill(); g.strokeStyle = good ? '#2fbf62' : '#c98a4b'; g.lineWidth = lw * 1.4; g.stroke(); g.lineWidth = lw;
-    if (gender === 'M' || gender === 'F') {   // 瀏海：男＝短髮、旁分；女＝中分長瀏海
+    if (gender === 'M' || gender === 'F') {   
       g.beginPath(); g.moveTo(-rx * 1.02, -ry * 0.12); g.ellipse(0, -ry * 0.06, rx * 1.04, ry * 1.04, 0, Math.PI, Math.PI * 2);
       if (gender === 'M') { g.lineTo(rx * 0.98, -ry * 0.3); g.quadraticCurveTo(rx * 0.75, -ry * 0.62, rx * 0.15, -ry * 0.7); g.quadraticCurveTo(-rx * 0.5, -ry * 0.78, -rx * 0.98, -ry * 0.3); }
       else { g.lineTo(rx * 1.0, ry * 0.25); g.quadraticCurveTo(rx * 0.7, -ry * 0.55, 0, -ry * 0.72); g.quadraticCurveTo(-rx * 0.7, -ry * 0.55, -rx * 1.0, ry * 0.25); }
       g.closePath(); g.fillStyle = hair; g.fill();
-      if (gender === 'F') {   // 蝴蝶結
+      if (gender === 'F') {   
         g.beginPath(); g.moveTo(rx * 0.55, -ry * 0.86); g.lineTo(rx * 0.95, -ry * 1.0); g.lineTo(rx * 0.95, -ry * 0.66); g.closePath();
         g.moveTo(rx * 0.55, -ry * 0.86); g.lineTo(rx * 0.15, -ry * 1.0); g.lineTo(rx * 0.15, -ry * 0.66); g.closePath(); g.fillStyle = good ? '#2fbf62' : '#ff6f91'; g.fill(); g.lineWidth = lw * 0.6; g.strokeStyle = ink; g.stroke(); g.lineWidth = lw;
       }
     }
     var ex = rx * 0.40, ey = -ry * 0.12, er = rx * 0.17;
     [-1, 1].forEach(function (s) {
-      g.beginPath(); g.ellipse(s * ex, ey, er, er * 1.15, 0, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = ink; g.stroke();   // 眼白
-      g.beginPath(); g.arc(s * ex - s * er * 0.25, ey + er * 0.1, er * 0.5, 0, Math.PI * 2); g.fillStyle = ink; g.fill();                        // 瞳孔（微微看向中央）
-      if (gender === 'F') { g.beginPath(); g.moveTo(s * ex + s * er * 0.9, ey - er * 0.5); g.lineTo(s * ex + s * er * 1.55, ey - er * 0.95); g.moveTo(s * ex + s * er * 1.0, ey); g.lineTo(s * ex + s * er * 1.7, ey - er * 0.2); g.strokeStyle = ink; g.stroke(); }   // 睫毛
-      g.beginPath(); g.moveTo(s * ex - er * 1.1, ey - er * 1.9); g.quadraticCurveTo(s * ex, ey - er * 2.5, s * ex + er * 1.1, ey - er * 1.9); g.strokeStyle = ink; g.stroke();   // 眉毛
+      g.beginPath(); g.ellipse(s * ex, ey, er, er * 1.15, 0, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = ink; g.stroke();   
+      g.beginPath(); g.arc(s * ex - s * er * 0.25, ey + er * 0.1, er * 0.5, 0, Math.PI * 2); g.fillStyle = ink; g.fill();                        
+      if (gender === 'F') { g.beginPath(); g.moveTo(s * ex + s * er * 0.9, ey - er * 0.5); g.lineTo(s * ex + s * er * 1.55, ey - er * 0.95); g.moveTo(s * ex + s * er * 1.0, ey); g.lineTo(s * ex + s * er * 1.7, ey - er * 0.2); g.strokeStyle = ink; g.stroke(); }   
+      g.beginPath(); g.moveTo(s * ex - er * 1.1, ey - er * 1.9); g.quadraticCurveTo(s * ex, ey - er * 2.5, s * ex + er * 1.1, ey - er * 1.9); g.strokeStyle = ink; g.stroke();   
     });
-    g.beginPath(); g.moveTo(0, ry * 0.02); g.quadraticCurveTo(rx * 0.14, ry * 0.2, 0, ry * 0.26); g.strokeStyle = ink; g.stroke();   // 鼻子
-    g.beginPath();                                                                                                                   // 嘴巴
+    g.beginPath(); g.moveTo(0, ry * 0.02); g.quadraticCurveTo(rx * 0.14, ry * 0.2, 0, ry * 0.26); g.strokeStyle = ink; g.stroke();   
+    g.beginPath();                                                                                                                   
     if (good) { g.moveTo(-rx * 0.34, ry * 0.46); g.quadraticCurveTo(0, ry * 0.8, rx * 0.34, ry * 0.46); g.closePath(); g.fillStyle = '#fff'; g.fill(); }
     else { g.moveTo(-rx * 0.26, ry * 0.52); g.quadraticCurveTo(0, ry * 0.62, rx * 0.26, ry * 0.52); }
     g.strokeStyle = (gender === 'F' && !good) ? '#d6335f' : ink; g.stroke();
-    if (gender === 'F') { g.fillStyle = 'rgba(255,111,145,.35)'; [-1, 1].forEach(function (s) { g.beginPath(); g.ellipse(s * rx * 0.58, ry * 0.3, rx * 0.15, rx * 0.1, 0, 0, Math.PI * 2); g.fill(); }); }   // 腮紅
+    if (gender === 'F') { g.fillStyle = 'rgba(255,111,145,.35)'; [-1, 1].forEach(function (s) { g.beginPath(); g.ellipse(s * rx * 0.58, ry * 0.3, rx * 0.15, rx * 0.1, 0, 0, Math.PI * 2); g.fill(); }); }   
     g.restore();
   }
   function showScan(hint, progress) {
@@ -1700,7 +1740,7 @@
     $('scan-hint').setAttribute('data-hint', hint);
     $('scan-bar').style.width = Math.round(Math.max(0, Math.min(1, progress || 0)) * 100) + '%';
   }
-  /** c12：網址加 ?scandiag=1 才顯示的小字診斷（階段、畫面大小、轉向、偵測毫秒、臉數、臉寬比例）。平常看不到。 */
+  
   function scanDiagOn() { try { return /[?&]scandiag=1(&|#|$)/.test(String(location.search || '')); } catch (e) { return false; } }
   function setScanDiag(extra) {
     var el = $('scan-diag'); if (!el || !scanDiagOn()) return;
@@ -1709,10 +1749,10 @@
     el.textContent = ['stage=' + (d.stage || ''), 'video=' + (d.vw || 0) + 'x' + (d.vh || 0), 'frame=' + (d.w || 0) + 'x' + (d.h || 0), 'rot=' + (d.rot || 0), 'ms=' + (d.ms == null ? '' : d.ms),
       'faces=' + (d.faces == null ? '' : d.faces), 'size=' + (d.size == null ? '' : d.size), 'warm=' + (state.warmMs == null ? '' : state.warmMs) + 'ms', 'timeouts=' + (d.slow || 0)].join(' ');
   }
-  // ---------- c12：即時卡通風格預覽（只顯示；偵測與臉部特徵永遠用原始畫面，絕不使用這張畫布）----------
-  /** 預覽專用的畫布與狀態：live.blur／live.lum 是濾鏡暫存，結束時全部清掉。這些畫布與緩衝不會被傳給 face-api，也不會被輸出成圖片。 */
+  
+  
   var live = { active: false, raf: 0, last: 0, tmp: null, tmp2: null, lum: null, blur: null, frames: 0, fail: 0 };
-  /** 分離式 3-tap box blur（先橫後直），用在 176×229 預覽上做一點膚質平滑。整數平均，結果可重現。 */
+  
   function previewBlur3(d, w, h, tmp) {
     var x, y, o, p, q, r, up, dn;
     for (y = 0; y < h; y++) {
@@ -1742,9 +1782,7 @@
       }
     }
   }
-  /** 把「預覽用小畫面」（RGBA）原地改成卡通風格。c20：先 3-tap 平滑，再較多階、較柔的 posterize，加一點暖色提亮，邊緣較細較淡。
-   *  參數（c19 → c20）：階數 4 → 7；提亮 1.08+8（各通道相同）→ R 1.12+16 / G 1.09+12 / B 1.02+6；
-   *  邊緣門檻 (e-22)/38、最深 0.85 混向 30 → (e-40)/48、最深 0.42 混向 50；量化改為 22% 原值 + 78% 階值（仍明顯分階）。只看這一張小圖，不碰偵測。 */
+  
   function stylizePixels(d, w, h) {
     var n = w * h, i, x, y;
     var tmp = (live.blur && live.blur.length === n * 4) ? live.blur : (live.blur = new Uint8ClampedArray(n * 4));
@@ -1770,14 +1808,13 @@
     }
     return d;
   }
-  /** 預覽的取景範圍：把影像裁成跟相框（220×286）同樣比例（置中、cover）。回傳來源影像上的矩形。 */
+  
   function liveCrop(vw, vh) {
     var A = CARTOON.W / CARTOON.H, sw, sh;
     if (vw / vh > A) { sh = vh; sw = vh * A; } else { sw = vw; sh = vw / A; }
     return { sx: (vw - sw) / 2, sy: (vh - sh) / 2, sw: sw, sh: sh };
   }
-  /** 原始畫面（偵測用座標）的臉框 → 預覽畫布座標：先照 liveCrop 裁切，再左右鏡像（像自拍）。只給診斷框用；偵測本身完全不看預覽。
-   *  c20：預覽永不旋轉。若偵測是在轉過的畫布上做的（deg 為 90／180／270），臉框屬於旋轉座標，畫在直立預覽上會錯位 → 回傳 null（不畫框）。 */
+  /** 原始畫面（偵測用座標）的臉框 → 預覽畫布座標：先照 liveCrop 裁切，再左右鏡像（像自拍）。只給診斷框用；偵測本身完全不看預覽。 * 預覽永不旋轉。若偵測是在轉過的畫布上做的（deg 為 90／180／270），臉框屬於旋轉座標，畫在直立預覽上會錯位 → 回傳 null（不畫框）。 */
   function rawToPreviewBox(box, w, h, pw, ph, deg) {
     if (!box || deg) return null;
     var cr = liveCrop(w, h), k = pw / cr.sw, k2 = ph / cr.sh;
@@ -1787,10 +1824,10 @@
     var cv = $('scan-live'), W = SCAN.liveW, H = SCAN.liveH, vw = video.videoWidth, vh = video.videoHeight;
     if (!cv || !cv.getContext || !vw || !vh || video.readyState < 2) return false;
     var g = cv.getContext('2d'); if (!g) return false;
-    // c20：預覽永遠畫原始鏡頭畫面、不旋轉（偵測仍可在自己的畫布上試 90／270／180 度）。左右鏡像不變。
+    // 預覽永遠畫原始鏡頭畫面、不旋轉（偵測仍可在自己的畫布上試 90／270／180 度）。左右鏡像不變。
     var cr = liveCrop(vw, vh);
     if (cv.width !== W) cv.width = W; if (cv.height !== H) cv.height = H;
-    g.setTransform(-1, 0, 0, 1, W, 0);   // 左右鏡像（自拍視角）
+    g.setTransform(-1, 0, 0, 1, W, 0);   
     g.drawImage(video, cr.sx, cr.sy, cr.sw, cr.sh, 0, 0, W, H);
     g.setTransform(1, 0, 0, 1, 0, 0);
     var img = g.getImageData(0, 0, W, H);
@@ -1811,12 +1848,12 @@
         var ok = false;
         try { ok = liveFrame(video); } catch (e) { ok = false; }
         if (ok) { live.frames++; live.fail = 0; if (!live.active) { live.active = true; $('scan-live').hidden = false; } }
-        else if (++live.fail > 40 && live.active) { live.active = false; $('scan-live').hidden = true; }   // 連續畫不出來 → 退回舊的卡通臉
+        else if (++live.fail > 40 && live.active) { live.active = false; $('scan-live').hidden = true; }   
       }
       live.raf = raf(frame);
     })();
   }
-  /** 鏡頭結束：停掉預覽、把畫布清空並縮到最小（不留任何畫面）。 */
+  
   function stopLive() {
     live.active = false; live.last = 0;
     try { if (live.raf && window.cancelAnimationFrame) window.cancelAnimationFrame(live.raf); } catch (e) {}
@@ -1826,9 +1863,9 @@
     [live.tmp, live.tmp2, scanGrab.a, scanGrab.b].forEach(function (c) { if (c) { try { c.getContext('2d').clearRect(0, 0, c.width, c.height); } catch (e) {} c.width = 1; c.height = 1; } });
     live.lum = null; live.blur = null;
   }
-  // ---------- c12：抓畫面（先畫到畫布再辨識；方向由畫布決定）----------
+  
   var scanGrab = { a: null, b: null }, scanOrient = { deg: 0, misses: 0 }, ROT_TRY = [0, 90, 270, 180];
-  /** 把 video 目前的畫面畫到畫布（長邊最多 SCAN.grabMaxSide，直式 480×640 就是 480×640）。失敗回 null。 */
+  
   function grabFrame(video) {
     var vw = video.videoWidth, vh = video.videoHeight;
     if (!vw || !vh) return null;
@@ -1840,7 +1877,7 @@
       return c;
     } catch (e) { return null; }
   }
-  /** 轉 deg 度（順時針 90／180／270）。回傳的畫布就是「轉正後」的畫面；偵測的臉框、w、h 都用這個畫面的座標（提示、卡通臉也都以它為準）。 */
+  
   function rotateCanvas(src, deg, dst) {
     if (!deg) return src;
     var swap = deg === 90 || deg === 270, c = dst || scanGrab.b || (scanGrab.b = document.createElement('canvas'));
@@ -1852,12 +1889,12 @@
     g.drawImage(src, 0, 0);
     return c;
   }
-  /** 這一次要用幾度：平常用上次成功的角度；連續找不到臉 rotateAfterMisses 次之後，每次輪流試 0、90、270、180 度。 */
+  
   function pickRotation() {
     if (scanOrient.misses < SCAN.rotateAfterMisses) return scanOrient.deg;
     return ROT_TRY[(scanOrient.misses - SCAN.rotateAfterMisses) % ROT_TRY.length];
   }
-  /** 只在記憶體裡偵測：face-api 讀的是畫布（不存檔）；回傳的 w、h = 這張畫布的大小（原始畫面座標，臉框同一個座標系）。 */
+  
   function detectFrameWithFaceApi(video, wantDescriptor) {
     var fa = window.faceapi, t0 = Date.now(), vw = video.videoWidth, vh = video.videoHeight;
     var src = grabFrame(video), deg = src ? pickRotation() : 0, input = src ? rotateCanvas(src, deg) : video;
@@ -1890,7 +1927,7 @@
       (function chk() { if (video.readyState >= 2 && video.videoWidth > 0) res(); else if (Date.now() - t0 > 8000) rej({ code: 'nocam', name: 'NoFrames' }); else setTimeout(chk, 60); })();
     });
   }
-  /** c12：單次偵測最多等 SCAN.detectTimeoutMs；逾時回 { timedOut:true }（原本那次偵測若之後才回來，結果直接丟掉）。 */
+  
   function capDetect(p) {
     return new Promise(function (resolve, reject) {
       var done = false, id = setTimeout(function () { if (!done) { done = true; resolve({ timedOut: true }); } }, SCAN.detectTimeoutMs);
@@ -1898,11 +1935,7 @@
         function (e) { if (!done) { done = true; clearTimeout(id); reject(e); } });
     });
   }
-  /**
-   * 回傳 { ok:true, descriptor } 或 { ok:false, code }。鏡頭一結束就關。
-   * c12：階段提示分開（loading 載入模型／start 正在開啟鏡頭／detecting 正在找臉／slow 太慢重試）；取消、逾時（整個偵測迴圈、模型載入、單次偵測）
-   * 都由獨立計時器或按鈕「立刻」結束並關鏡頭，不再等卡住的偵測回來。鏡頭和模型同時開始（在點擊裡同步呼叫 getUserMedia，保住 iPhone 的使用者手勢）。
-   */
+  /** 回傳 { ok:true, descriptor } 或 { ok:false, code }。鏡頭一結束就關。 * 階段提示分開（loading 載入模型／start 正在開啟鏡頭／detecting 正在找臉／slow 太慢重試）；取消、逾時（整個偵測迴圈、模型載入、單次偵測） * 都由獨立計時器或按鈕「立刻」結束並關鏡頭，不再等卡住的偵測回來。鏡頭和模型同時開始（在點擊裡同步呼叫 getUserMedia，保住 iPhone 的使用者手勢）。 */
   function scanFace() {
     if (state.scanning) return Promise.resolve({ ok: false, code: 'busy' });
     state.scanning = true;
@@ -1921,7 +1954,7 @@
     function stage(name) { state.scanDiag.stage = name; setCartoon(null, name); showScan(name, 0); setScanDiag(); }
     function loop(eng) {
       var t0 = Date.now(), steady = 0, last = null, samples = [], slow = 0;
-      timers.push(setTimeout(function () { finish({ ok: false, code: 'timeout' }); }, SCAN.timeoutMs));   // 獨立的總逾時：不管偵測有沒有回來
+      timers.push(setTimeout(function () { finish({ ok: false, code: 'timeout' }); }, SCAN.timeoutMs));   
       stage('detecting');
       function tick() {
         if (finished) return;
@@ -1958,12 +1991,12 @@
     }
     var engineReady = !!(state.engineReady || window.wwdClockEngineOverride_);
     stage(engineReady ? 'start' : 'loading');
-    var camP = openCamera().then(function (s) {   // 同步開始（點擊裡）；結果回來時若已經結束（取消／逾時）→ 馬上關掉
+    var camP = openCamera().then(function (s) {   
       if (finished) { stopStream(s); return null; }
       stream = s; state.cameraOn = true; return s;
     });
     var engP = withTimeout(loadEngine(), SCAN.engineWaitMs, 'engine').then(null, function (e) { var err = { code: 'engine', name: (e && e.name) || 'EngineError' }; throw err; });
-    camP.then(null, function () {}); engP.then(null, function () {});   // 避免「未處理的拒絕」；真正的錯誤在下面的 Promise.all 處理
+    camP.then(null, function () {}); engP.then(null, function () {});   
     Promise.all([engP, camP]).then(function (both) {
       var eng = both[0], s = both[1];
       if (finished || !s) return;
@@ -2023,7 +2056,7 @@
     try {
       p = navigator.credentials.create({ publicKey: {
         challenge: randBytes(32),
-        rp: { name: '五味鼎 員工打卡' },   // 不指定 rp.id → 瀏覽器用目前網頁（框架）的網域
+        rp: { name: '五味鼎 員工打卡' },   
         user: { id: randBytes(16), name: 'wwd-clock-' + profile.employeeId, displayName: '五味鼎 打卡 · ' + name },
         pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
         authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred', requireResidentKey: false },
@@ -2032,7 +2065,7 @@
     } catch (e) { p = Promise.reject(e); }
     return Promise.resolve(p).then(function (cred) {
       if (!cred || !cred.rawId) return { ok: false, msg: t('faceidFail'), code: 'empty' };
-      // 建立時就要求 Face ID（userVerification required）；讀得到 authenticatorData 就檢查 UV 位元，當作這一次的驗證。
+      
       var ad = null; try { if (cred.response && cred.response.getAuthenticatorData) ad = cred.response.getAuthenticatorData(); } catch (e) { ad = null; }
       var uv = ad ? !!(new Uint8Array(ad)[32] & 0x04) : null;
       return { ok: true, uv: uv, entry: { v: 1, employeeId: profile.employeeId, credId: b64u(cred.rawId), rpId: location.hostname, at: nowText() } };
@@ -2056,12 +2089,12 @@
       if (!a || !a.rawId || b64u(a.rawId) !== entry.credId) return { ok: false, msg: t('faceidWrong'), code: 'wrongcred' };
       var ad = a.response && a.response.authenticatorData;
       var flags = ad ? new Uint8Array(ad)[32] : 0;
-      if (!(flags & 0x04)) return { ok: false, msg: t('faceidNoUv'), code: 'nouv' };   // UV 位元：真的有做 Face ID／密碼
+      if (!(flags & 0x04)) return { ok: false, msg: t('faceidNoUv'), code: 'nouv' };   
       return { ok: true };
     }, function (e) { state.lastFaceIdError = (e && e.name) || 'Error'; return { ok: false, msg: t(faceIdErrorKey(e, 'get')), code: (e && e.name) || 'Error' }; });
   }
 
-  // ---------- GPS（只在手機上） ----------
+  
   function haversineM(lat1, lng1, lat2, lng2) {
     var R = 6371000, r = Math.PI / 180, dLat = (lat2 - lat1) * r, dLng = (lng2 - lng1) * r;
     var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
@@ -2079,7 +2112,7 @@
   function locationPasses(meters, accuracy) {
     return (meters - Math.min(Math.max(Number(accuracy) || 0, 0), GPS_ACCURACY_MAX_M)) <= GPS_RADIUS_M;
   }
-  /** 用店的固定座標（STORE，來自伺服器）判斷。回傳 { code: ok|far|fail|denied, meters, fix }。座標留在手機，不送出。 */
+  
   function checkLocation() {
     return getPosition().then(function (p) {
       var m = haversineM(p.lat, p.lng, STORE.lat, STORE.lng);
@@ -2087,7 +2120,7 @@
     }, function (e) { return { code: e && e.code === 1 ? 'denied' : 'fail', meters: null, fix: null }; });
   }
 
-  // ---------- GPS 關卡：每次打開先過，沒過就不能設定、不能打卡 ----------
+  
   function showGate(kind, loc) {
     state.gate = kind;
     var card = $('gate-card');
@@ -2107,13 +2140,13 @@
     showGate('checking');
     return checkLocation().then(function (loc) {
       state.lastLoc = loc;
-      if (isTestMode()) { state.gate = 'ok'; paint(); return loc; } // 檢查中途開了測試模式
+      if (isTestMode()) { state.gate = 'ok'; paint(); return loc; } 
       if (loc.code === 'ok') { state.gate = 'ok'; paint(); if (!window.wwdClockEngineOverride_) loadEngine().catch(function () {}); return loc; }
       showGate(loc.code, loc);
       return loc;
     });
   }
-  /** 打開時：已允許 → 直接檢查；已拒絕 → 顯示開啟步驟；還沒問 → 先說明為什麼，再按鈕請求。 */
+  
   function startGate() {
     if (isTestDomain()) { state.gate = 'ok'; paint(); return Promise.resolve(); }
     if (!STORE) { paint(); return Promise.resolve(); }
@@ -2136,7 +2169,7 @@
     state.storePicked = true;
     state.gate = 'ok';
     paint();
-    // Already bound / already on the punch screen: only switch the store, do not re-run binding (avoids hiding the punch card).
+    
     if (getProfile() || state.bind === 'ok') return Promise.resolve(true);
     if (STANDALONE) {
       return loadConfig().then(function () { return initBinding(); });
@@ -2144,10 +2177,10 @@
     return Promise.resolve(initBinding());
   }
 
-  // ---------- 畫面 ----------
+  
   function displayNames(p) {
     var b = state.bound;
-    if (b && b.employeeId === p.employeeId && (b.lastName || b.firstName)) return { first: b.firstName || '', last: b.lastName || '' };   // 伺服器（員工名單）的姓名優先
+    if (b && b.employeeId === p.employeeId && (b.lastName || b.firstName)) return { first: b.firstName || '', last: b.lastName || '' };   
     return { first: p.firstName || '', last: p.lastName || '' };
   }
   function fmtClock(pb) { return !pb || !pb.time ? '—' : (pb.noSeconds ? String(pb.time).slice(0, 5) : pb.time); }
@@ -2187,7 +2220,7 @@
     var w = wd[new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))).getUTCDay()] || '';
     return lang === 'zh' ? histMd(ymd) + ' ' + w : w + ' ' + histMd(ymd);
   }
-  /** c17：從 h.from 走到 min(h.today, h.to)（含），每天一列；有紀錄的日子併進去，沒有的兩邊都是空（畫面顯示 待補）。沒有 today 就退回伺服器給的紀錄列。不會超過今天、也不會超過 h.to。由早到晚（跟 c16 一樣，1 日在上）。 */
+  
   function histNextDay(ymd) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
     if (!m) return '';
@@ -2211,7 +2244,7 @@
     }
     return out;
   }
-  /** 找出歷史裡「今天」那一列（用伺服器給的 today）。沒有 today 或紀錄讀不到 → null（啟動頁就只顯示成功那一行）。 */
+  
   function todayHistoryDay(h) {
     if (!h || h.ok !== true) return null;
     var key = h.today && HIST_DATE_RE.test(String(h.today)) ? String(h.today) : '';
@@ -2220,7 +2253,7 @@
     for (i = 0; i < days.length; i++) { d = days[i]; if (d && d.d === key) return d; }
     return { d: key, i: '', is: '', o: '', os: '', it: false, ot: false };
   }
-  /** c19：彈窗工時用畫面顯示的 HH:mm（不含秒）計算，方便員工對着手錶核對。跨午夜（下班鐘點 < 上班鐘點）加 24 小時。午餐 15:00–16:00 只扣重疊的分鐘。小數兩位無條件捨去（不是四捨五入）。缺任一側 → null（畫面寫待補）。負數夾成 0。 */
+  
   function histHmToMin(t) {
     var m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '').trim());
     if (!m) return null;
@@ -2293,7 +2326,7 @@
     }
     list.appendChild(row);
   }
-  /** 彈窗內的半月列表（iPhone 群組列表；c17 規則：from 到今天每天一列，缺的寫待補）。純文字，不讀姓名。載入中／讀不到只寫在彈窗裡。 */
+  
   function renderHistList(body, r) {
     if (!body) return;
     body.textContent = '';
@@ -2311,7 +2344,7 @@
     days.forEach(function (d) { appendDayRow(list, d, r.store || '', true); });
     body.appendChild(list);
   }
-  /** 啟動頁成功畫面：只顯示今天的上下班（有 today 那一列就用；否則只留成功那一行與 Safari 說明）。不再列出半個月。 */
+  
   function renderLaunchToday(r) {
     var box = $('launch-today'), body = $('hist-body'), title = $('hist-title');
     if (!box) return;
@@ -2373,23 +2406,55 @@
     state.histSheetOpen = false;
     if (sheet) sheet.hidden = true;
   }
+  function sessionEmployeeLabel(p) {
+    var id = String((p && p.employeeId) || '').trim();
+    var name = String((p && p.name) || '').trim();
+    if (id && name) return name + '（' + id + '）';
+    return name || id || '';
+  }
+  function renderLaunchSession(show) {
+    var box = $('launch-session');
+    if (!box) return;
+    var rows = (show && state.sessionPunches && state.sessionPunches.length) ? state.sessionPunches : [];
+    box.hidden = !rows.length;
+    box.innerHTML = '';
+    if (!rows.length) return;
+    rows.forEach(function (p) {
+      var wrap = document.createElement('div'); wrap.className = 'launch-session-row';
+      var dl = document.createElement('dl');
+      function add(k, v) {
+        var dt = document.createElement('dt'); dt.textContent = t(k);
+        var dd = document.createElement('dd'); dd.textContent = v || '—';
+        dl.appendChild(dt); dl.appendChild(dd);
+      }
+      var typ = p.type === '下班' ? t('histOut') : t('histIn');
+      if (p.test) typ += '（' + t('testTag') + '）';
+      add('sessType', typ);
+      add('sessTime', fmtEndedTime(p.time, state.lang));
+      add('sessStore', p.store || endedStoreLabel(''));
+      add('sessEmployee', sessionEmployeeLabel(p));
+      wrap.appendChild(dl);
+      box.appendChild(wrap);
+    });
+  }
   function paint() {
     if (state.dead) return;
     $('launch-card').hidden = !state.launcher;
     document.body.classList.toggle('launcher', !!state.launcher);
-    var hdr = $('hdr-title'), want = t(state.launcher ? 'launchTitle' : 'title');
+    var hdr = $('hdr-title'), want = t(state.launchExpired ? 'recordTitle' : 'title');
     if (hdr && hdr.textContent !== want) hdr.textContent = want;
-    try { var dt = state.launcher ? want : DOC_TITLE0; if (document.title !== dt) document.title = dt; } catch (e) {}
+    try { if (document.title !== want) document.title = want; } catch (e) {}
     if (state.launcher) {
       var stg = launcherStage(), lr = $('launch-result'), ex = $('launch-expired');
       $('launch-intro').hidden = stg !== 'ready';
-      var lt = $('launch-title'); if (lt) lt.hidden = stg === 'expired';
+      var lt = $('launch-title'); if (lt) { lt.hidden = stg === 'expired'; if (stg !== 'expired') lt.textContent = t('launchTitle'); }
       $('launch-row').hidden = stg !== 'ready';
       $('launch-btn').hidden = stg !== 'ready';
       lr.hidden = stg !== 'done'; lr.textContent = stg === 'done' ? punchResultText(state.launchResult) : '';
       var ln = $('launch-note'); ln.hidden = stg !== 'done'; ln.textContent = stg === 'done' ? t('launchNote') : '';
       if (ex) { ex.hidden = stg !== 'expired'; ex.textContent = stg === 'expired' ? t('launchExpired') : ''; }
       var eh = $('launch-expired-hint'); if (eh) { eh.hidden = stg !== 'expired'; eh.textContent = stg === 'expired' ? t('launchExpiredHint') : ''; }
+      renderLaunchSession(stg === 'expired');
       renderLaunchToday(stg === 'done' ? state.launchResult : null);
       if (stg === 'done') armLaunchExpiry();
       ['store-pick-card', 'bad-store-card', 'gate-card', 'bind-card', 'bind-wait-card', 'setup-card', 'face-card', 'punch-card'].forEach(function (id) { var e = $(id); if (e) e.hidden = true; });
@@ -2407,10 +2472,10 @@
     var ch = $('store-change-btn'); if (ch) ch.hidden = !(testDom && state.storePicked && !pickPending);
     $('bad-store-card').hidden = !badStore || testDom;
     $('gate-card').hidden = testDom || badStore || gateOk || !state.gate;
-    var bs = state.bind, bindPending = !!bs && bs !== 'ok' && bs !== 'skip';   // c8：手機還沒綁定好之前，不顯示設定／打卡畫面
+    var bs = state.bind, bindPending = !!bs && bs !== 'ok' && bs !== 'skip';   
     $('bind-card').hidden = badStore || !gateOk || bs !== 'need' || pickPending;
     $('bind-wait-card').hidden = badStore || !gateOk || pickPending || !(bs === 'checking' || bs === 'nostorage' || bs === 'error');
-    // c10：本機資料讀完（state.localReady）之後，才決定顯示「設定」或「主畫面」。設定要資料＋掃臉都完成（getProfile() 有值）才算完成。
+    
     var open = !badStore && gateOk && !pickPending && !bindPending && state.localReady;
     var stage = open && !p ? (state.pending ? 'face' : 'form') : '';
     $('setup-card').hidden = stage !== 'form';
@@ -2437,7 +2502,7 @@
       }
       $('punch-title').textContent = t({ checkin: 'punchTitleIn', checkout: 'punchTitleOut', wait: 'punchTitleWait', confirm: 'punchTitleWait', done: 'punchTitleDone2', loading: 'punchTitleLoading', unknown: (state.todayErrKind === 'server' ? 'punchTitleUnknown2' : 'punchTitleUnknown'), norecord: 'punchTitleNoRec' }[v.mode]);
       paintDetails(p, v);
-      if (v.mode === 'norecord') { $('result').hidden = true; $('dist-note').hidden = true; }   // 拒絕畫面只留一句說明（不再疊上伺服器的紅字）
+      if (v.mode === 'norecord') { $('result').hidden = true; $('dist-note').hidden = true; }   
       $('punch-row').hidden = !showRow;
       $('scan-label').textContent = t(v.mode === 'checkout' ? 'scanOutBtn' : 'scanInBtn');
       $('scan-sub').textContent = '';
@@ -2468,7 +2533,7 @@
     tickClock(true);
     if (open && p) ensureToday(p);
   }
-  /** c10：主畫面的即時時鐘（店內時間，每秒更新）。時間到了下班時段、或過了換日，會自動重畫主畫面。 */
+  
   function tickClock(fromPaint) {
     if (state.dead) return;
     var c = chicagoParts(nowMs());
@@ -2477,8 +2542,8 @@
     if (de) de.textContent = c.date + ' · ' + t('clockZone');
     if (fromPaint) return;
     var p = getProfile();
-    if (p && state.todayErr && state.todayErrKind === 'net' && !state.todayLoading && Date.now() >= state.todayRetryAt && !$('punch-card').hidden) { state.todayFor = ''; state.todayRetryAt = Date.now() + 10000; ensureToday(p); }   // 連不上伺服器 → 每 10 秒自動重試
-    if (p && !$('punch-card').hidden && viewKeyOf(p) !== state.viewKey) { $('result').hidden = true; $('dist-note').hidden = true; paint(); }   // 時間讓畫面換狀態（到下班時段、換日）→ 清掉上一個結果訊息
+    if (p && state.todayErr && state.todayErrKind === 'net' && !state.todayLoading && Date.now() >= state.todayRetryAt && !$('punch-card').hidden) { state.todayFor = ''; state.todayRetryAt = Date.now() + 10000; ensureToday(p); }   
+    if (p && !$('punch-card').hidden && viewKeyOf(p) !== state.viewKey) { $('result').hidden = true; $('dist-note').hidden = true; paint(); }   
   }
   function nowText() {
     var d = new Date(); function z(n) { return (n < 10 ? '0' : '') + n; }
@@ -2496,7 +2561,7 @@
     return { v: 1, firstName: $('first-name').value.trim().slice(0, 30), lastName: $('last-name').value.trim().slice(0, 30),
       employeeId: $('emp-id').value.trim().slice(0, 40), lang: $('lang-select').value || state.lang, gender: state.formGender === 'F' ? 'F' : 'M' };
   }
-  /** c6：性別（男 M／女 F）。只在第一次設定時選；存在手機的設定資料裡，並隨登錄資料送到伺服器（員工分頁最後一欄）。舊資料沒有性別 → 中性卡通臉。 */
+  
   function setFormGender(g) {
     state.formGender = g === 'F' ? 'F' : (g === 'M' ? 'M' : '');
     Array.prototype.forEach.call(document.querySelectorAll('#gender-group button'), function (b) {
@@ -2504,11 +2569,7 @@
     });
   }
   function cartoonGender() { var p = getProfile(); return p && (p.gender === 'M' || p.gender === 'F') ? p.gender : ''; }
-  /**
-   * c10：第一次設定分兩步。第 1 步（onSaveInfo）只把表單資料記在記憶體（state.pending），什麼都不存、不送伺服器。
-   * 第 2 步（onEnrollScan）掃臉成功後，員工資料＋臉部模板用「一筆」IndexedDB 紀錄存起來（enrollSave）——存好才算設定完成，
-   * 然後才呼叫伺服器 registerEmployee（姓名、工號、性別；不含臉部資料）。掃臉失敗、取消、存不進去：什麼都沒存、不顯示 setupDone、不送伺服器。
-   */
+  
   function onSaveInfo() {
     if (state.busy || !STORE || state.gate !== 'ok') return Promise.resolve();
     var pre = enrollPrecheck(); if (pre) { setStatus(pre); return Promise.resolve(); }
@@ -2543,7 +2604,9 @@
       state.enroll = rec; state.pending = null;
       try { lsSet('wwd-clock-consent-v1', nowText()); localStorage.removeItem('wwd-clock-reenroll'); } catch (e) {}
       clearLegacyKeys();
-      if (rec.lang !== state.lang) applyLang(rec.lang);
+      saveDeviceLang(rec.lang || 'zh');
+      try { sessionStorage.removeItem(SESSION_LANG_KEY); } catch (e2) {}
+      if (rec.lang && rec.lang !== state.lang) applyLang(rec.lang, 'boot');
       paint();
       return server('registerEmployee', buildEmployeePayload(rec, STORE.id, action, testToken())).then(function (res) {
         if (res && res.code === 'TEST_TOKEN_INVALID') { testExpired(); return rec; }
@@ -2555,10 +2618,7 @@
   function failResult(type) { return t(type === '下班' ? 'checkOutFail' : 'checkInFail'); }
   var SCAN_BLOCK_KEYS = { blocked: 'fbScanBlocked', unsupported: 'fbScanUnsupported', denied: 'fbScanDenied', nocam: 'fbScanNoCam' };
 
-  /**
-   * 掃臉打卡（上班、下班都一樣）。一律跟 IndexedDB 裡的臉部模板比對；沒有模板 → 不掃、回到完整設定。
-   * c10：打卡時絕不會把這次掃描存成新模板（c9「第一次打卡存臉」的路徑已刪除）。不符 → 「非本人」，什麼都不存、不改綁定、不送伺服器。
-   */
+  
   function onScanPunch(type) {
     return punchWith(type, 'scan', function (p) {
       var entry = scanEntry(p);
@@ -2593,16 +2653,16 @@
         lsSet(FACEID_KEY, JSON.stringify(c.entry));
         if (c.uv === true) return { ok: true, note: t('firstFaceIdSaved') };
         if (c.uv === false) return fail({ msg: t('faceidNoUv'), code: 'nouv' });
-        return faceIdGet(c.entry).then(function (v) { return v.ok ? { ok: true, note: t('firstFaceIdSaved') } : fail(v); });   // 讀不到旗標才再驗一次
+        return faceIdGet(c.entry).then(function (v) { return v.ok ? { ok: true, note: t('firstFaceIdSaved') } : fail(v); });   
       });
     });
   }
-  /** 共同打卡流程：本人驗證（手機上）→ 位置（手機上）→ 只送工號、類型、驗證方式代碼。 */
+  
   function punchWith(type, method, verify) {
     var p = getProfile();
     if (state.dead || state.launcher || state.busy || !STORE || !p || state.gate !== 'ok') return Promise.resolve(null);
     var vw = punchView(p);
-    if (vw.mode !== 'checkin' && vw.mode !== 'checkout') return Promise.resolve(null);   // c10：不在可打卡的狀態（今天已上班但還沒到下班時段、或今天已完成）
+    if (vw.mode !== 'checkin' && vw.mode !== 'checkout') return Promise.resolve(null);   
     type = vw.mode === 'checkout' ? '下班' : '上班';
     var res = $('result'); res.hidden = true; $('dist-note').hidden = true;
     var label = type === '下班' ? t('clockOut') : t('clockIn');
@@ -2612,7 +2672,7 @@
     return Promise.resolve(v0).then(function (v) {
       if (!v || !v.ok) {
         if (v && v.big) { res.className = 'result fail'; res.hidden = false; res.textContent = v.big; }
-        if (v && v.dist != null && (isTestDomain() || isTestMode())) { var dn = $('dist-note'); dn.textContent = t('notMeSub', { d: v.dist.toFixed(2), t: MATCH_THRESHOLD.toFixed(2) }); dn.hidden = false; }   // 距離只在測試網址／測試模式當小字
+        if (v && v.dist != null && (isTestDomain() || isTestMode())) { var dn = $('dist-note'); dn.textContent = t('notMeSub', { d: v.dist.toFixed(2), t: MATCH_THRESHOLD.toFixed(2) }); dn.hidden = false; }   
         setStatus((v && v.msg) || '');
         return null;
       }
@@ -2622,7 +2682,7 @@
       return ((isTestDomain() && state.storePicked) ? Promise.resolve({ code: 'manual', meters: null, fix: null }) : (tt ? Promise.resolve({ code: 'skipped', meters: null, fix: null }) : checkLocation())).then(function (loc) {
         state.lastLoc = loc;
         if (loc.code !== 'ok' && loc.code !== 'skipped' && loc.code !== 'manual') {
-          // 位置不對：只在手機上顯示，不送出、不記錄。
+          
           res.className = 'result fail'; res.hidden = false;
           res.textContent = (type === '下班' ? t('outFail') : t('inFail'));
           setStatus(loc.code === 'far' ? t('locFar', { m: loc.meters, store: '五味鼎 ' + STORE.label, r: GPS_RADIUS_M }) : (loc.code === 'denied' ? t('locDenied') : t('locNoFix')));
@@ -2636,7 +2696,7 @@
           if (out.written === false) { setStatus(t('sendFail')); refreshToday(); return null; }   // 伺服器沒有寫入 → 不當成成功、不設任何「已打卡」狀態
           res.className = 'result ok'; res.hidden = false;
           res.textContent = (type === '下班' ? t('outOk') : t('inOk')) + '\n' + t('okLine', { label: label, date: out.date, time: out.time, store: out.store });
-          setLast(p, type === '下班' ? { type: '下班', out: out.time || '--' } : { type: '上班', in: out.time || '--', out: '' });   // 只有伺服器確認寫入（written !== false）才到這裡
+          setLast(p, type === '下班' ? { type: '下班', out: out.time || '--' } : { type: '上班', in: out.time || '--', out: '' });   // 只有伺服器確認寫入（written !== false）才到這裡   
           applyPunchSuccess(p, type, out);
           setStatus(note, note ? 'ok' : '');
           return out;
@@ -2645,7 +2705,7 @@
     }).catch(function () { setStatus(t('faceFail')); return null; }).then(function (o) { setBusy(false); return o; });
   }
 
-  /** c10：「重新做第一次設定」（頁面最下面的小連結，不在主畫面上）。刪掉這支手機上的員工資料、臉部資料、綁定紀錄，從頭做：綁定 → 資料 → 掃臉。 */
+  
   function onRedo() {
     if (state.busy) return false;
     if (!window.confirm(t('redoConfirm'))) return false;
@@ -2660,9 +2720,9 @@
     return true;
   }
 
-  // ---------- c8：手機綁定（第一版）。第一次由店裡打卡人員在現場幫員工綁定；之後每次打開自動認出這支手機。 ----------
+  
   var DEVICE_DB = 'wwd-clock-device', DEVICE_OS = 'device', DEVICE_KEY = 'record', DEVICE_LS_KEY = 'wwd-clock-device-v1';
-  var BIND_STORE_IDS = { plano1505: 1, lewisville2505: 1 };   // Fort Worth 第一版不開放（跟 Code.gs BINDING_STORE_IDS 相同，測試會比對）
+  var BIND_STORE_IDS = { plano1505: 1, lewisville2505: 1 };   
   var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   function newUuid() {
     try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
@@ -2672,7 +2732,7 @@
     var h = Array.prototype.map.call(b, function (x) { return (x < 16 ? '0' : '') + x.toString(16); }).join('');
     return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
   }
-  /** 開 IndexedDB。不能用（沒有、私密模式擋掉、逾時）→ reject。 */
+  
   function idbOpen() {
     return new Promise(function (resolve, reject) {
       var idb = null; try { idb = window.indexedDB; } catch (e) { idb = null; }
@@ -2717,9 +2777,9 @@
       try { localStorage.setItem(DEVICE_LS_KEY, JSON.stringify(rec)); return 'ls'; } catch (e) { throw new Error('nostorage'); }
     });
   }
-  // ---------- c10：員工資料＋臉部模板（同一個 IndexedDB 資料庫 wwd-clock-device、同一個 object store 'device'，key 'enrollment'；綁定紀錄仍在 key 'record'） ----------
+  // ---------- 員工資料＋臉部模板（同一個 IndexedDB 資料庫 wwd-clock-device、同一個 object store 'device'，key 'enrollment'；綁定紀錄仍在 key 'record'） ----------
   var ENROLL_KEY = 'enrollment', ENROLL_LS_KEY = 'wwd-clock-enroll-v1';   // localStorage 只在 IndexedDB 不能用時當備援
-  var LEGACY_KEYS = [PROFILE_KEY, SCAN_KEY, FACEID_KEY];                   // c9 以前放在 localStorage 的設定、臉部模板、Face ID 金鑰編號
+  var LEGACY_KEYS = [PROFILE_KEY, SCAN_KEY, FACEID_KEY];                   
   function enrollLoad() {
     return idbTx('readonly', function (st) { return st.get(ENROLL_KEY); }).then(function (r) { return { rec: r || null, via: 'idb' }; }, function () {
       try { var o = JSON.parse(localStorage.getItem(ENROLL_LS_KEY) || 'null'); return { rec: o, via: 'ls' }; } catch (e) { return { rec: null, via: 'none', error: 'nostorage' }; }
@@ -2735,7 +2795,7 @@
     return idbTx('readwrite', function (st) { return st.delete(ENROLL_KEY); }).catch(function () {});
   }
   function clearLegacyKeys() { try { LEGACY_KEYS.forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {} }
-  /** c9 → c10 升級：有效的綁定紀錄 ＋ localStorage 裡同一位員工的有效資料和臉部模板 → 搬進 IndexedDB 一次。其他情況不搬。 */
+  
   function legacyEnroll(binding) {
     var p = validProfileJson(lsGet(PROFILE_KEY));
     if (!p || !binding || binding.employeeId !== p.employeeId) return null;
@@ -2744,7 +2804,7 @@
     return { v: 1, employeeId: p.employeeId, firstName: p.firstName, lastName: p.lastName, lang: p.lang || 'zh', gender: p.gender, store: p.store || binding.store || '',
       enrolledAt: p.enrolledAt || nowText(), threshold: MATCH_THRESHOLD, migratedFrom: 'c9', face: { descriptor: sc.descriptor, at: sc.at || nowText(), threshold: sc.threshold || MATCH_THRESHOLD } };
   }
-  /** 讀這支手機的本機資料：綁定紀錄＋員工資料/臉部。IndexedDB 裡沒有有效的 enrollment 時，只有上面那個 c9 升級條件成立才搬；其餘 localStorage 舊資料一律清掉，不會讓半套設定復活。 */
+  
   function localLoad() {
     return deviceLoad().then(function (d) {
       if (d.error) return { error: 'nostorage' };
@@ -2758,7 +2818,7 @@
       });
     });
   }
-  /** 清掉這支手機上的綁定紀錄、員工資料＋臉部模板（IndexedDB + localStorage 備援）與這個 App 自己的舊設定資料。 */
+  
   function clearLocalDevice() {
     var p = idbTx('readwrite', function (st) { st.delete(ENROLL_KEY); return st.delete(DEVICE_KEY); }).catch(function () {});
     try { localStorage.removeItem(DEVICE_LS_KEY); localStorage.removeItem(ENROLL_LS_KEY); } catch (e) {}
@@ -2773,11 +2833,11 @@
   function unlockSetupFields() {
     ['first-name', 'last-name', 'emp-id'].forEach(function (id) { var el = $(id); if (el) { el.readOnly = false; el.value = ''; } });
   }
-  /** 已綁定：員工資料帶進設定畫面（名字、姓氏、工號鎖住，名單上的值）；手機上若是別人的設定資料就清掉。 */
+  
   function applyBound(emp) {
     state.bound = emp; state.offline = false;
     var p = getProfile();
-    if (p && p.employeeId !== emp.employeeId) { state.enroll = null; enrollDelete(); }   // 伺服器說這支手機屬於另一位員工 → 本機的設定作廢，重做
+    if (p && p.employeeId !== emp.employeeId) { state.enroll = null; enrollDelete(); }   
     $('first-name').value = emp.firstName || ''; $('last-name').value = emp.lastName || ''; $('emp-id').value = emp.employeeId || '';
     ['first-name', 'last-name', 'emp-id'].forEach(function (id) { $(id).readOnly = true; });
     if (emp.gender === 'M' || emp.gender === 'F') setFormGender(emp.gender);
@@ -2786,13 +2846,7 @@
   function bindWait(kind, title, text, retry) {
     state.bind = kind; $('bind-wait-title').textContent = title; $('bind-wait-text').textContent = text; $('bind-retry').hidden = !retry; paint();
   }
-  /**
-   * 打開頁面時（c10）：先讀這支手機的 IndexedDB（綁定紀錄＋員工資料＋臉部模板）。
-   *  - 需要綁定的店（Plano、Lewisville）：綁定紀錄、員工資料、有效臉部模板「三樣都有、工號一致」才算設定完成 → 問伺服器這支手機還有沒有效（同時拿員工的姓、名）。
-   *    缺任何一樣 → 整個本機資料清掉，從頭做完整設定（綁定 → 資料 → 掃臉）。
-   *  - 不需要綁定的店（Fort Worth 等）：只看員工資料＋臉部模板；沒有就做設定（資料 → 掃臉）。
-   * 伺服器說這支手機已停用／不認得 → 清掉本機資料、不顯示打卡按鈕、要重新設定。連不上伺服器 → 用手機上存的姓名＋小字「離線」。
-   */
+  
   function initBinding() {
     state.localReady = false;
     if (!STORE) { state.bind = 'skip'; state.localReady = true; paint(); return Promise.resolve('skip'); }
@@ -2812,10 +2866,10 @@
       if (!complete) return backToSetup((r.rec || r.hadEnroll || r.leftovers) ? t('setupIncomplete') : '');
       return server('getDeviceBinding', { store: STORE.id, deviceId: r.rec.deviceId, lang: state.lang }).then(function (res) {
         if (res && res.ok && res.bound) { applyBound(res); return 'ok'; }
-        if (res && res.ok) return backToSetup(res.error || t('bindStale'));   // 停用、不認得、員工已被排除
+        if (res && res.ok) return backToSetup(res.error || t('bindStale'));   
         state.localReady = true; bindWait('error', t('bindErrTitle'), (res && res.error) || t('netFail'), true); return 'error';
       }, function () {
-        state.bound = null; state.offline = true; state.bind = 'ok'; state.localReady = true; paint(); return 'offline';   // 連不上伺服器：用手機上存的姓名
+        state.bound = null; state.offline = true; state.bind = 'ok'; state.localReady = true; paint(); return 'offline';   
       });
     });
   }
@@ -2848,7 +2902,7 @@
   }
   function onBindNo() { bindResetForm(); }
 
-  // ---------- c8：清除 indexDB（測試用；按鈕或網址 ?reset=1）。伺服器只允許測試員工（TEST_EMPLOYEE_IDS，預設 03-0015）；其他人被拒絕、什麼都不清。 ----------
+  
   function openResetModal() {
     $('reset-msg').textContent = ''; $('reset-msg').style.color = ''; $('reset-ok').hidden = false; $('reset-modal').hidden = false;
   }
@@ -2863,7 +2917,7 @@
       return server('resetDeviceBinding', { store: STORE.id, deviceId: rec.deviceId, lang: state.lang }).then(function (res) { return { res: res }; });
     }).then(function (o) {
       var res = o.res;
-      if (!(res && res.ok)) { $('reset-msg').style.color = ''; $('reset-msg').textContent = (res && res.error) || t('sendFail'); return; }   // 被拒絕：什麼都不清
+      if (!(res && res.ok)) { $('reset-msg').style.color = ''; $('reset-msg').textContent = (res && res.error) || t('sendFail'); return; }   
       return clearLocalDevice().then(function () {
         state.device = null; state.bound = null; state.enroll = null; state.pending = null; state.pendingDeviceId = ''; state.bindEmp = null; state.punchType = '';
         try { $('result').hidden = true; } catch (e) {}
@@ -2874,10 +2928,10 @@
     }, function (err) { $('reset-msg').style.color = ''; $('reset-msg').textContent = (err && err.message) || t('netFail'); }).then(function () { state.resetBusy = false; });
   }
 
-  // ---------- 測試模式（頁尾版本字 3 秒內連點 5 下） ----------
+  
   var footTaps = [];
   function onFooterTap() {
-    if (state.launcher) return;   // c14：啟動頁沒有任何可點的東西（包含頁尾的隱藏測試入口）
+    if (state.launcher) return;   
     var now = Date.now();
     footTaps = footTaps.filter(function (x) { return now - x < 3000; });
     footTaps.push(now);
@@ -2921,7 +2975,7 @@
   }
 
   // ---------- 搬家：把舊版（Google 框架裡）這支手機存的設定帶到新網址（只在這支手機，只送給我們自己的網域） ----------
-  /** Apps Script 版這一端：頁面載入時，如果是被放在我們自己網域的頁面裡（外殼或新版網頁的隱藏框架），把設定用 postMessage 只傳給那個網域。 */
+  
   var MIGRATE_TARGETS = ['https://checkin.wuweidinchinesecuisine.com'];
   var MIGRATE_KEYS = [PROFILE_KEY, SCAN_KEY, LANG_KEY, LAST_KEY, 'wwd-clock-consent-v1'];
   function exportToTop() {
@@ -2929,7 +2983,7 @@
       if (STANDALONE || !inFrame()) return;
       var items = {};
       if (getProfile()) MIGRATE_KEYS.forEach(function (k) { var v = lsGet(k); if (v != null) items[k] = v; });
-      var targets = window.wwdClockMigrateTargets_ || MIGRATE_TARGETS;   // 測試可換成本機網址
+      var targets = window.wwdClockMigrateTargets_ || MIGRATE_TARGETS;   
       targets.forEach(function (o) { try { window.top.postMessage({ type: 'wwd-clock-export', v: 1, items: items }, o); } catch (e) {} });
     } catch (e) {}
   }
@@ -2951,7 +3005,7 @@
       return o;
     } catch (e) { return null; }
   }
-  /** 檢查過才存；沒有有效的設定資料就什麼都不存。回傳 true = 有搬進來。Face ID 金鑰綁網域，搬不過來（要重新設定）。 */
+  
   function importExport(items) {
     if (!items || typeof items !== 'object' || getProfile()) return false;
     var p = validProfileJson(items[PROFILE_KEY]);
@@ -2972,7 +3026,7 @@
     if (typeof window.wwdClockMigrateOriginOk_ === 'function') return !!window.wwdClockMigrateOriginOk_(o);
     return /^https:\/\/([a-z0-9-]+\.)*googleusercontent\.com$/.test(String(o || ''));
   }
-  /** 獨立網域版這一端：這支手機還沒有設定資料時，開一個看不見的框架載入 Apps Script 版，等它用 postMessage 傳來設定。最多等 MIGRATE_WAIT_MS，最多試 3 次。 */
+  
   function migrateFromGoogle() {
     var from = window.WWD_MIGRATE_FROM ? apiUrl() : '';
     if (!STANDALONE || !from || getProfile()) return Promise.resolve(false);
@@ -3023,7 +3077,7 @@
     if ($('hist-btn')) $('hist-btn').addEventListener('click', openHistSheet);
     bindHistSheet($('hist-sheet'));
     $('launch-btn').addEventListener('click', onLaunch);
-    window.addEventListener('message', function (ev) {   // c14：子視窗打卡成功 → 啟動頁收到（只收同網域）
+    window.addEventListener('message', function (ev) {   // 子視窗打卡成功 → 啟動頁收到（只收同網域）
       if (!state.launcher || !ev || ev.origin !== location.origin) return;
       var d = ev.data; if (d && d.tag === PUNCH_MSG) acceptPunchResult(d.result);
     });
@@ -3043,7 +3097,7 @@
     window.addEventListener('blur', function () {   // 備用：只有頁面已經是 hidden 才清，避免點一下位址列就過期
       if ((state.launcher || state.inline) && document.hidden) onLauncherHidden();
     });
-    document.addEventListener('visibilitychange', function () { if (!document.hidden && !state.dead && !state.launcher && getProfile()) refreshToday(); });   // 回到這一頁時重新向伺服器確認今天的狀態
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && !state.dead && !state.launcher && getProfile()) refreshToday(); });   
     window.addEventListener('online', function () { if (!state.dead && !state.launcher && getProfile()) refreshToday(); });
     $('scan-btn').addEventListener('click', function () { onScanPunch(state.punchType || '上班'); });
     $('faceid-btn').addEventListener('click', function () { onFaceIdPunch(state.punchType || '上班'); });
@@ -3069,9 +3123,9 @@
     $('reset-ok').addEventListener('click', function () { runReset(); });
   }
 
-  // 測試用（不含任何伺服器呼叫）。
+  
   window.wwdClock_ = { describeFile: describe, buildPunchPayload: buildPunchPayload, buildEmployeePayload: buildEmployeePayload, distance: distance,
-    haversineM: haversineM, locationPasses: locationPasses, startGate: startGate, runGateCheck: runGateCheck, state: state, isTestMode: isTestMode, exitTestMode: exitTestMode, onReenroll: onRedo, onRedo: onRedo, getProfile: getProfile, applyLang: applyLang,
+    haversineM: haversineM, locationPasses: locationPasses, startGate: startGate, runGateCheck: runGateCheck, state: state, isTestMode: isTestMode, exitTestMode: exitTestMode, onReenroll: onRedo, onRedo: onRedo, getProfile: getProfile, applyLang: applyLang, readDeviceLang: readDeviceLang, readSessionLang: readSessionLang, saveDeviceLang: saveDeviceLang, SESSION_LANG_KEY: SESSION_LANG_KEY, LANG_KEY: LANG_KEY, syncDeviceLangFromEnroll: syncDeviceLangFromEnroll, renderLaunchSession: renderLaunchSession, sessionEmployeeLabel: sessionEmployeeLabel,
     MATCH_THRESHOLD: MATCH_THRESHOLD, GPS_RADIUS_M: GPS_RADIUS_M, I18N: I18N,
     initBinding: initBinding, deviceLoad: deviceLoad, deviceSave: deviceSave, clearLocalDevice: clearLocalDevice, onBindLookup: onBindLookup, onBindYes: onBindYes, runReset: runReset, openResetModal: openResetModal, BIND_STORE_IDS: BIND_STORE_IDS,
     isTestDomain: isTestDomain, TEST_DOMAIN_HOSTS: TEST_DOMAIN_HOSTS, applyPickedStore: applyPickedStore,
@@ -3089,15 +3143,15 @@
     state.env = detectEnv();
     initialBlocks();
     probeFaceId();
-    var saved = lsGet(LANG_KEY) || ((getProfile() || {}).lang) || 'zh';
-    if (needLauncher()) { state.launcher = true; launcherRestore(); applyLang(saved); return; }   // c11／c21：一般瀏覽器分頁 → 只顯示「開始打卡」；按下去在同一分頁直接開始（不開新分頁）
-    applyLang(saved);
+    if (needLauncher()) { state.launcher = true; launcherRestore(); applyLang(readSessionLang() || readDeviceLang(), 'boot'); syncDeviceLangFromEnroll(); return; }
+    applyLang(readSessionLang() || readDeviceLang(), 'boot');
+    syncDeviceLangFromEnroll();
     startApp();
-    preloadEngine();   // c12：背景預載＋預熱（測試網址原本不預載）
+    preloadEngine();
   });
   function startApp() {
     if (isTestDomain() && STANDALONE) {
-      // 測試網址：不跑 GPS，先選店，再走與 c8 相同的綁定／設定／打卡。
+      
       state.gate = 'ok';
       state.storePicked = false;
       state.gateDone = Promise.resolve(migrateFromGoogle()).then(function (moved) {
@@ -3106,7 +3160,7 @@
         if (state.migrated) setStatus(t('migrated'), 'ok');
       });
     } else if (STANDALONE && STORE) {
-      // 獨立網域版：先顯示「檢查位置中」，同時讀伺服器設定、必要時搬家；都結束（或逾時）才跑位置關卡。
+      
       showGate('checking');
       state.gateDone = Promise.all([loadConfig(), migrateFromGoogle()]).then(function (r) {
         if (r[1]) { applyLang(lsGet(LANG_KEY) || (getProfile() || {}).lang || state.lang); }
